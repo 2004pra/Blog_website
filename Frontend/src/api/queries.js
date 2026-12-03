@@ -344,6 +344,19 @@ export function useCreateCommunity() {
   });
 }
 
+export function useUpdateCommunity(slug) {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: ({ id, ...patch }) => api.updateCommunity(id, patch),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['communities'] });
+      if (slug) queryClient.invalidateQueries({ queryKey: ['community', slug] });
+      toast.success('Community updated');
+    },
+    onError: (error) => toast.error(error.message),
+  });
+}
+
 export function useToggleMembership(slug) {
   const queryClient = useQueryClient();
   return useMutation({

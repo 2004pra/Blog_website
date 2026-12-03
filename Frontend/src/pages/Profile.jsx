@@ -12,6 +12,7 @@ import PostItem from '../components/feed/PostItem.jsx';
 import VideoCard from '../components/video/VideoCard.jsx';
 import FollowButton from '../components/FollowButton.jsx';
 import Avatar from '../components/ui/Avatar.jsx';
+import Lightbox from '../components/ui/Lightbox.jsx';
 import Button from '../components/ui/Button.jsx';
 import Menu from '../components/ui/Menu.jsx';
 import Modal from '../components/ui/Modal.jsx';
@@ -93,6 +94,7 @@ export default function Profile() {
   const bannerRef = useRef(null);
   const [bannerBusy, setBannerBusy] = useState(false);
   const [editingName, setEditingName] = useState(false);
+  const [zoom, setZoom] = useState(null);
   const [nameDraft, setNameDraft] = useState('');
   const updateProfile = useUpdateProfile();
   const setBannerMutation = useSetBanner();
@@ -241,9 +243,16 @@ export default function Profile() {
               {loading ? (
                 <span className="skeleton block h-[118px] w-[118px] sm:h-[138px] sm:w-[138px]" />
               ) : (
-                <span className="block overflow-hidden" style={{ clipPath: HEX }}>
+                <button
+                  type="button"
+                  onClick={() => avatar && setZoom(avatar)}
+                  disabled={!avatar}
+                  aria-label={avatar ? 'View profile photo full size' : undefined}
+                  className="block overflow-hidden disabled:cursor-default"
+                  style={{ clipPath: HEX }}
+                >
                   <Avatar name={username} src={avatar} size={138} className="!rounded-none" />
-                </span>
+                </button>
               )}
             </span>
           </span>
@@ -474,6 +483,8 @@ export default function Profile() {
           onPick={() => setPeopleModal(null)}
         />
       </Modal>
+
+      <Lightbox src={zoom} alt={username} onClose={() => setZoom(null)} />
     </Page>
   );
 }

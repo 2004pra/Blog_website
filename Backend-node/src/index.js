@@ -28,6 +28,7 @@ import {
   getCommunity,
   listCommunities,
   toggleMembership,
+  updateCommunity,
 } from './routes/communities.js';
 import {
   myProfile,
@@ -73,6 +74,7 @@ const ROUTES = [
   ['GET', '/communities', listCommunities],
   ['POST', '/communities', createCommunity],
   ['GET', '/communities/:slug', getCommunity],
+  ['PATCH', '/communities/:communityId', updateCommunity],
   ['POST', '/communities/:communityId/join', toggleMembership],
 
   ['GET', '/profile', myProfile],

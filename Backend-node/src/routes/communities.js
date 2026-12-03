@@ -168,6 +168,36 @@ export async function getCommunity(request, env, { slug }, getDb) {
   };
 }
 
+// PATCH /communities/:communityId  — owner edits name, blurb and artwork
+export async function updateCommunity(request, env, { communityId }, getDb) {
+  const userId = await requireAuth(request, env);
+  const db = await getDb();
+  const community = await db
+    .collection('communities')
+    .findOne({ _id: oid(communityId, 'community id') });
+  if (!community) throw notFound('Community not found');
+  if (community.owner_id !== userId) throw forbidden('Only the owner can edit this community');
+
+  const { name, description, avatar_url: avatar, banner_url: banner } = await readJson(request);
+  const patch = {};
+
+  if (name !== undefined) {
+    const clean = String(name).trim();
+    if (clean.length < 3 || clean.length > 40) throw bad('Name must be 3-40 characters');
+    patch.name = clean;
+    // The slug is the public link, so it stays put once created.
+  }
+  if (description !== undefined) patch.description = String(description).trim().slice(0, 240);
+  if (avatar !== undefined) patch.avatar_url = avatar || null;
+  if (banner !== undefined) patch.banner_url = banner || null;
+
+  if (Object.keys(patch).length) {
+    await db.collection('communities').updateOne({ _id: community._id }, { $set: patch });
+  }
+
+  return { message: 'Community updated', ...shape({ ...community, ...patch }) };
+}
+
 // POST /communities/:communityId/join  — toggles membership
 export async function toggleMembership(request, env, { communityId }, getDb) {
   const userId = await requireAuth(request, env);

@@ -1,12 +1,15 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
-import { Plus, Users } from 'lucide-react';
+import { Crown, ImagePlus, Loader2, PenLine, Plus, Users } from 'lucide-react';
+import { toast } from 'sonner';
 import {
   useCommunities,
   useCommunity,
   useCreateCommunity,
   useToggleMembership,
+  useUpdateCommunity,
 } from '../api/queries.js';
+import { uploadToCloudinary } from '../api/client.js';
 import { useAuth } from '../auth/context.js';
 import PageHeader from '../app/PageHeader.jsx';
 import PostItem from '../components/feed/PostItem.jsx';
@@ -17,17 +20,78 @@ import Modal from '../components/ui/Modal.jsx';
 import { EmptyState, Page } from '../components/ui/bits.jsx';
 import { compact, plural, timestamp } from '../lib/format.js';
 
+// Upload one image to Cloudinary and hand back the URL. The hook owns the
+// upload state; PickButton owns the hidden input and its ref, so no ref is
+// ever read while rendering.
+function useImagePick(onDone) {
+  const [busy, setBusy] = useState(false);
+
+  const run = async (file) => {
+    if (!file) return;
+    if (!file.type.startsWith('image/')) return toast.error('Pick an image file');
+    if (file.size > 8 * 1024 * 1024) return toast.error('Images must be under 8 MB');
+    try {
+      setBusy(true);
+      onDone(await uploadToCloudinary(file, 'image'));
+    } catch (err) {
+      toast.error(err.message);
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  return { busy, run };
+}
+
+function PickButton({ picker, label }) {
+  const inputRef = useRef(null);
+
+  return (
+    <>
+      <button
+        type="button"
+        onClick={() => inputRef.current?.click()}
+        disabled={picker.busy}
+        className="pill disabled:opacity-50"
+      >
+        {picker.busy ? <Loader2 size={15} className="animate-spin" /> : <ImagePlus size={15} />}
+        {label}
+      </button>
+      <input
+        ref={inputRef}
+        type="file"
+        accept="image/*"
+        hidden
+        onChange={(e) => {
+          const file = e.target.files?.[0];
+          e.target.value = '';
+          picker.run(file);
+        }}
+      />
+    </>
+  );
+}
+
 /* ── Create ───────────────────────────────────────────────────── */
 function CreateCommunity({ open, onClose }) {
   const create = useCreateCommunity();
   const [name, setName] = useState('');
   const [description, setDescription] = useState('');
+  const [avatar, setAvatar] = useState(null);
+  const [banner, setBanner] = useState(null);
+  const avatarPick = useImagePick(setAvatar);
+  const bannerPick = useImagePick(setBanner);
 
   const submit = (e) => {
     e.preventDefault();
     if (name.trim().length < 3) return;
     create.mutate(
-      { name: name.trim(), description: description.trim() },
+      {
+        name: name.trim(),
+        description: description.trim(),
+        avatar_url: avatar,
+        banner_url: banner,
+      },
       {
         onSuccess: () => {
           setName('');
@@ -68,6 +132,20 @@ function CreateCommunity({ open, onClose }) {
           />
         </label>
 
+        <div>
+          <span className="eyebrow">Artwork</span>
+          <div className="mt-1.5 flex items-center gap-3">
+            <Avatar name={name || 'Community'} src={avatar} size={48} />
+            <div className="flex flex-wrap gap-2">
+              <PickButton picker={avatarPick} label={avatar ? 'Change icon' : 'Icon'} />
+              <PickButton picker={bannerPick} label={banner ? 'Change cover' : 'Cover'} />
+            </div>
+          </div>
+          {banner && (
+            <img src={banner} alt="" className="mt-2 h-20 w-full rounded-xl border border-line object-cover" />
+          )}
+        </div>
+
         <div className="flex justify-end gap-2">
           <Button type="button" variant="ghost" onClick={onClose}>
             Cancel
@@ -83,7 +161,7 @@ function CreateCommunity({ open, onClose }) {
 
 /* ── List ─────────────────────────────────────────────────────── */
 export function CommunityList() {
-  const { isAuthed } = useAuth();
+  const { isAuthed, user } = useAuth();
   const { data: communities = [], isLoading } = useCommunities();
   const join = useToggleMembership();
   const [creating, setCreating] = useState(false);
@@ -127,16 +205,21 @@ export function CommunityList() {
                 </p>
                 <p className="mt-0.5 text-[12px] text-subtle">{compact(c.members)} members</p>
               </div>
-              {isAuthed && (
-                <Button
-                  size="sm"
-                  variant={c.is_member ? 'outline' : 'primary'}
-                  onClick={() => join.mutate(c.id)}
-                  loading={join.isPending}
-                >
-                  {c.is_member ? 'Joined' : 'Join'}
-                </Button>
-              )}
+              {isAuthed &&
+                (c.owner_id === user?.id ? (
+                  <span className="chip !border-amber/40 !text-amber">
+                    <Crown size={13} /> Owner
+                  </span>
+                ) : (
+                  <Button
+                    size="sm"
+                    variant={c.is_member ? 'outline' : 'primary'}
+                    onClick={() => join.mutate(c.id)}
+                    loading={join.isPending}
+                  >
+                    {c.is_member ? 'Leave' : 'Join'}
+                  </Button>
+                ))}
             </div>
           ))}
         </div>
@@ -150,9 +233,13 @@ export function CommunityList() {
 /* ── One community ────────────────────────────────────────────── */
 export default function Community() {
   const { slug } = useParams();
-  const { isAuthed } = useAuth();
+  const { isAuthed, user } = useAuth();
   const { data: community, isLoading, error } = useCommunity(slug);
   const join = useToggleMembership(slug);
+  const update = useUpdateCommunity(slug);
+  const isOwner = Boolean(community && community.owner_id === user?.id);
+  const avatarPick = useImagePick((url) => update.mutate({ id: community.id, avatar_url: url }));
+  const bannerPick = useImagePick((url) => update.mutate({ id: community.id, banner_url: url }));
 
   if (isLoading) {
     return (
@@ -201,15 +288,34 @@ export default function Community() {
               <p className="mt-1 text-[14px] leading-relaxed text-muted">{community.description}</p>
             )}
           </div>
-          {isAuthed && (
-            <Button
-              variant={community.is_member ? 'outline' : 'primary'}
-              onClick={() => join.mutate(community.id)}
-              loading={join.isPending}
-            >
-              {community.is_member ? 'Joined' : 'Join'}
-            </Button>
-          )}
+          <div className="flex flex-wrap items-center gap-2">
+            {isOwner && (
+              <>
+                <span className="chip !border-amber/40 !text-amber">
+                  <Crown size={13} /> Owner
+                </span>
+                <PickButton picker={avatarPick} label="Icon" />
+                <PickButton picker={bannerPick} label="Cover" />
+              </>
+            )}
+            {isAuthed && !isOwner && (
+              <Button
+                variant={community.is_member ? 'outline' : 'primary'}
+                onClick={() => join.mutate(community.id)}
+                loading={join.isPending}
+              >
+                {community.is_member ? 'Leave' : 'Join'}
+              </Button>
+            )}
+            {isAuthed && (community.is_member || isOwner) && (
+              <Button
+                to="/create-post"
+                state={{ communityId: community.id, communityName: community.name }}
+              >
+                <PenLine size={15} /> Write here
+              </Button>
+            )}
+          </div>
         </div>
       </div>
 
@@ -219,7 +325,16 @@ export default function Community() {
             icon={Users}
             title="Nothing posted here yet"
             body={community.is_member ? 'Write the first story in this community.' : 'Join to start posting.'}
-            action={community.is_member ? <Button to="/create-post">Write a story</Button> : null}
+            action={
+              community.is_member || isOwner ? (
+                <Button
+                  to="/create-post"
+                  state={{ communityId: community.id, communityName: community.name }}
+                >
+                  Write a story
+                </Button>
+              ) : null
+            }
           />
         ) : (
           feed.map((item, i) =>

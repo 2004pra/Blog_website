@@ -4,7 +4,7 @@ import { motion } from 'motion/react';
 import { FileQuestion, ImagePlus, Loader2, X } from 'lucide-react';
 import { toast } from 'sonner';
 import { useAuth } from '../auth/context.js';
-import { useCreatePost, usePosts, useUpdatePost } from '../api/queries.js';
+import { useCommunities, useCreatePost, usePosts, useUpdatePost } from '../api/queries.js';
 import { uploadToCloudinary } from '../api/client.js';
 import PageHeader from '../app/PageHeader.jsx';
 import Avatar from '../components/ui/Avatar.jsx';
@@ -17,7 +17,7 @@ const BODY_MAX = 5000;
 
 const MAX_IMAGES = 6;
 
-function Editor({ initialTitle, initialContent, initialImages = [], editingId }) {
+function Editor({ initialTitle, initialContent, initialImages = [], initialCommunity = null, editingId }) {
   const { user } = useAuth();
   const navigate = useNavigate();
   const createPost = useCreatePost();
@@ -26,6 +26,10 @@ function Editor({ initialTitle, initialContent, initialImages = [], editingId })
   const [content, setContent] = useState(initialContent);
   const [images, setImages] = useState(initialImages);
   const [uploading, setUploading] = useState(0);
+  const [communityId, setCommunityId] = useState(initialCommunity);
+  const { data: communities = [] } = useCommunities();
+  // You can only post into a community you belong to.
+  const mine = communities.filter((c) => c.is_member);
   const fileRef = useRef(null);
 
   // Upload straight to Cloudinary, then keep only the returned URLs.
@@ -78,7 +82,7 @@ function Editor({ initialTitle, initialContent, initialImages = [], editingId })
   const publish = (e) => {
     e.preventDefault();
     if (!valid) return;
-    const payload = { title: title.trim(), content: content.trim(), images };
+    const payload = { title: title.trim(), content: content.trim(), images, communityId };
     const options = {
       onSuccess: () => {
         toast.success(editingId ? 'Story updated' : 'Your story is live');
@@ -181,6 +185,24 @@ function Editor({ initialTitle, initialContent, initialImages = [], editingId })
           {uploading > 0 && (
             <span className="text-[13px] text-subtle">Uploading {uploading}…</span>
           )}
+
+          {!editingId && mine.length > 0 && (
+            <label className="ml-auto flex items-center gap-2 text-[13px] text-muted">
+              Post to
+              <select
+                value={communityId || ''}
+                onChange={(e) => setCommunityId(e.target.value || null)}
+                className="h-9 rounded-xl border border-line bg-elevated px-2.5 text-[13.5px] text-text focus:border-ember focus:outline-none"
+              >
+                <option value="">Your feed</option>
+                {mine.map((c) => (
+                  <option key={c.id} value={c.id}>
+                    {c.name}
+                  </option>
+                ))}
+              </select>
+            </label>
+          )}
         </div>
       </motion.div>
 
@@ -207,7 +229,11 @@ export default function PostEditor() {
     const draft = location.state || {};
     return (
       <Page>
-        <Editor initialTitle={draft.title || ''} initialContent={draft.content || ''} />
+        <Editor
+          initialTitle={draft.title || ''}
+          initialContent={draft.content || ''}
+          initialCommunity={draft.communityId || null}
+        />
       </Page>
     );
   }

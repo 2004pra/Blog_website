@@ -55,6 +55,8 @@ export const api = {
   communities: () => request('/communities'),
   createCommunity: (body) => request('/communities', { method: 'POST', body, auth: true }),
   community: (slug) => request(`/communities/${slug}`),
+  updateCommunity: (id, patch) =>
+    request(`/communities/${id}`, { method: 'PATCH', body: patch, auth: true }),
   toggleMembership: (id) => request(`/communities/${id}/join`, { method: 'POST', auth: true }),
 
   // Profiles and follows
