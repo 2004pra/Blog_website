@@ -1,0 +1,180 @@
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { useNavigate } from 'react-router-dom';
+import { AnimatePresence, motion } from 'motion/react';
+import { CheckCircle2, CloudUpload, Film, X } from 'lucide-react';
+import { toast } from 'sonner';
+import { uploadToCloudinary } from '../api/client.js';
+import { useCreateVideo } from '../api/queries.js';
+import PageHeader from '../app/PageHeader.jsx';
+import Button from '../components/ui/Button.jsx';
+import { Page } from '../components/ui/bits.jsx';
+import { cn } from '../lib/format.js';
+
+const MAX_MB = 100;
+
+export default function UploadVideo() {
+  const navigate = useNavigate();
+  const createVideo = useCreateVideo();
+  const inputRef = useRef(null);
+  const [file, setFile] = useState(null);
+  const [dragging, setDragging] = useState(false);
+  const [title, setTitle] = useState('');
+  const [description, setDescription] = useState('');
+  const [progress, setProgress] = useState(null); // null = idle, 0–100 uploading
+  const [done, setDone] = useState(false);
+
+  // Local preview of the chosen file (the URL is released when the file changes)
+  const preview = useMemo(() => (file ? URL.createObjectURL(file) : ''), [file]);
+  useEffect(() => () => preview && URL.revokeObjectURL(preview), [preview]);
+
+  const pick = (candidate) => {
+    if (!candidate) return;
+    if (!candidate.type.startsWith('video/')) return toast.error('That isn’t a video file');
+    if (candidate.size > MAX_MB * 1024 * 1024) return toast.error(`Videos must be under ${MAX_MB} MB`);
+    setFile(candidate);
+    if (!title) setTitle(candidate.name.replace(/\.[^.]+$/, '').replace(/[-_]+/g, ' ').slice(0, 100));
+  };
+
+  const uploading = progress != null && !done;
+  const valid = file && title.trim() && description.trim();
+
+  const submit = async (e) => {
+    e.preventDefault();
+    if (!valid || uploading) return;
+    try {
+      setProgress(0);
+      const url = await uploadToCloudinary(file, 'video', setProgress);
+      await createVideo.mutateAsync({ title: title.trim(), description: description.trim(), url });
+      setDone(true);
+      toast.success('Your video is live');
+      setTimeout(() => navigate('/videos'), 900);
+    } catch (err) {
+      setProgress(null);
+      toast.error(err.message);
+    }
+  };
+
+  return (
+    <Page>
+      <form onSubmit={submit}>
+        <PageHeader title="Upload a video" back actions={false}>
+          <Button type="submit" size="sm" disabled={!valid} loading={uploading}>
+            Publish
+          </Button>
+        </PageHeader>
+
+        {!file ? (
+          <motion.button
+            type="button"
+            initial={{ opacity: 0, y: 16 }}
+            animate={{ opacity: 1, y: 0 }}
+            onClick={() => inputRef.current?.click()}
+            onDragOver={(e) => {
+              e.preventDefault();
+              setDragging(true);
+            }}
+            onDragLeave={() => setDragging(false)}
+            onDrop={(e) => {
+              e.preventDefault();
+              setDragging(false);
+              pick(e.dataTransfer.files?.[0]);
+            }}
+            className={cn(
+              'group relative flex aspect-video w-full flex-col items-center justify-center overflow-hidden rounded-[28px] border-2 border-dashed transition-all duration-300',
+              dragging ? 'scale-[1.01] border-brand bg-brand/10' : 'border-line-strong bg-surface/50 hover:border-brand/50 hover:bg-surface'
+            )}
+          >
+            <motion.span
+              animate={dragging ? { y: -8, scale: 1.1 } : { y: 0, scale: 1 }}
+              className="mb-5 flex h-20 w-20 items-center justify-center rounded-3xl bg-gradient-to-br from-brand/30 to-violet/20 text-[#9cc5ff]"
+            >
+              <CloudUpload size={36} />
+            </motion.span>
+            <span className="font-display text-2xl font-semibold">
+              {dragging ? 'Drop it here' : 'Drag a video here'}
+            </span>
+            <span className="mt-1.5 text-sm text-muted">or click to choose a file · MP4, MOV, WebM up to {MAX_MB} MB</span>
+            <span className="pointer-events-none absolute -bottom-24 h-48 w-2/3 rounded-full bg-brand/20 blur-3xl transition-opacity group-hover:opacity-100" />
+          </motion.button>
+        ) : (
+          <motion.div initial={{ opacity: 0, scale: 0.98 }} animate={{ opacity: 1, scale: 1 }} className="relative">
+            <video src={preview} controls playsInline className="aspect-video w-full rounded-[28px] border border-line bg-black object-contain" />
+            {!uploading && !done && (
+              <button
+                type="button"
+                onClick={() => setFile(null)}
+                aria-label="Remove video"
+                className="absolute right-3 top-3 flex h-9 w-9 items-center justify-center rounded-full bg-black/60 text-white backdrop-blur hover:bg-black/80"
+              >
+                <X size={18} />
+              </button>
+            )}
+            <p className="mt-2 flex items-center gap-2 px-1 text-xs text-subtle">
+              <Film size={13} /> {file.name} · {(file.size / (1024 * 1024)).toFixed(1)} MB
+            </p>
+          </motion.div>
+        )}
+        <input ref={inputRef} type="file" accept="video/*" hidden onChange={(e) => pick(e.target.files?.[0])} />
+
+        <AnimatePresence>
+          {progress != null && (
+            <motion.div
+              initial={{ opacity: 0, height: 0 }}
+              animate={{ opacity: 1, height: 'auto' }}
+              exit={{ opacity: 0, height: 0 }}
+              className="mt-5 overflow-hidden rounded-2xl border border-line bg-surface/70 p-4"
+            >
+              <div className="mb-2 flex items-center justify-between text-sm">
+                <span className="flex items-center gap-2 font-semibold">
+                  {done ? (
+                    <>
+                      <CheckCircle2 size={17} className="text-mint" /> Published
+                    </>
+                  ) : progress < 100 ? (
+                    'Uploading…'
+                  ) : (
+                    'Finishing up…'
+                  )}
+                </span>
+                <span className="tabular-nums text-muted">{progress}%</span>
+              </div>
+              <div className="h-2 overflow-hidden rounded-full bg-elevated">
+                <motion.div
+                  className="h-full rounded-full bg-[linear-gradient(90deg,#3b8cff,#9b6bff,#ff4d7e)]"
+                  animate={{ width: `${progress}%` }}
+                  transition={{ ease: 'easeOut' }}
+                />
+              </div>
+            </motion.div>
+          )}
+        </AnimatePresence>
+
+        <div className="mt-6 space-y-4">
+          <label className="block">
+            <span className="mb-2 block text-sm font-semibold text-soft">Title</span>
+            <input
+              value={title}
+              onChange={(e) => setTitle(e.target.value)}
+              maxLength={100}
+              placeholder="What’s this video about?"
+              className="h-12 w-full rounded-2xl border border-line bg-surface/70 px-4 text-[15px] placeholder:text-subtle transition-colors focus:border-brand/60 focus:outline-none"
+            />
+          </label>
+          <label className="block">
+            <span className="mb-2 flex justify-between text-sm font-semibold text-soft">
+              Description <span className="font-normal text-subtle">{description.length}/1000</span>
+            </span>
+            <textarea
+              value={description}
+              onChange={(e) => setDescription(e.target.value)}
+              maxLength={1000}
+              rows={4}
+              placeholder="Add some context for viewers"
+              className="w-full resize-none rounded-2xl border border-line bg-surface/70 px-4 py-3 text-[15px] leading-relaxed placeholder:text-subtle transition-colors focus:border-brand/60 focus:outline-none"
+            />
+          </label>
+        </div>
+      </form>
+    </Page>
+  );
+}
