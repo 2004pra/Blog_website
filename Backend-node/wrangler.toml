@@ -1,0 +1,15 @@
+name = "koma-api"
+main = "src/index.js"
+
+# 2025-03-20 is the first compatibility date where node:net / node:tls work in
+# Workers, which is what the MongoDB driver needs to open its TCP connection.
+compatibility_date = "2025-03-20"
+compatibility_flags = ["nodejs_compat"]
+
+[observability]
+enabled = true
+
+# Public, non-secret values. Secrets (MONGO_URI, SECRET_KEY, CLOUDINARY_API_SECRET)
+# are set with `wrangler secret put NAME` and never live in this file.
+[vars]
+ALLOWED_ORIGINS = "http://localhost:5173,https://koma-7.vercel.app"

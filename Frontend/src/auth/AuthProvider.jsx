@@ -72,24 +72,17 @@ export default function AuthProvider({ children }) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  const login = useCallback(
-    async (username, password) => {
-      const data = await api.login(username.trim(), password);
+  // `credential` is the ID token Google hands the browser after sign-in.
+  const signInWithGoogle = useCallback(
+    async (credential) => {
+      const data = await api.googleSignIn(credential);
       localStorage.setItem(TOKEN_KEY, data.token);
       saveUser({ ...data.user, profile_pic_url: '' });
       queryClient.invalidateQueries();
       refreshProfile();
-      return data.user;
+      return data;
     },
     [queryClient, refreshProfile, saveUser]
-  );
-
-  const signup = useCallback(
-    async (username, password) => {
-      await api.signup(username.trim(), password);
-      return login(username, password);
-    },
-    [login]
   );
 
   const logout = useCallback(() => {
@@ -123,8 +116,8 @@ export default function AuthProvider({ children }) {
   }, [logout, user]);
 
   const value = useMemo(
-    () => ({ user, isAuthed: Boolean(user), login, signup, logout, updateProfilePic }),
-    [user, login, signup, logout, updateProfilePic]
+    () => ({ user, isAuthed: Boolean(user), signInWithGoogle, logout, updateProfilePic }),
+    [user, signInWithGoogle, logout, updateProfilePic]
   );
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;

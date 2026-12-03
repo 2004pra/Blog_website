@@ -1,0 +1,9 @@
+# Copy to `.dev.vars` for local `npm run dev`. Never commit the real file.
+# In production these are set with: wrangler secret put NAME
+
+MONGO_URI="mongodb+srv://..."
+SECRET_KEY="the same value your Flask backend uses"
+CLOUDINARY_CLOUD_NAME="diegxrlfx"
+CLOUDINARY_API_KEY="..."
+CLOUDINARY_API_SECRET="..."
+GOOGLE_CLIENT_ID="....apps.googleusercontent.com"

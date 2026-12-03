@@ -1,0 +1,106 @@
+// Koma API on Cloudflare Workers.
+// Paths mirror the Flask backend exactly so the frontend needs no changes,
+// except that password login is replaced by POST /auth/google.
+
+import { HttpError, corsHeaders, json, resolveOrigin } from './lib/respond.js';
+import { googleSignIn } from './routes/auth.js';
+import { createPost, deletePost, listPosts, updatePost } from './routes/posts.js';
+import {
+  addComment,
+  addView,
+  createVideo,
+  deleteVideo,
+  listComments,
+  listVideos,
+} from './routes/videos.js';
+import { likeCount, likeStatus, toggleLike } from './routes/likes.js';
+import { myProfile, setProfilePic, uploadSignature, userProfile } from './routes/profile.js';
+import { followView, toggleFollow } from './routes/follow.js';
+
+const ROUTES = [
+  ['GET', '/', () => ({ status: 'ok', service: 'koma-api' })],
+
+  ['POST', '/auth/google', googleSignIn],
+
+  ['GET', '/posts', listPosts],
+  ['POST', '/posts/create_post', createPost],
+  ['PUT', '/posts/update/:postId', updatePost],
+  ['DELETE', '/posts/delete/:postId', deletePost],
+
+  ['GET', '/api/videos', listVideos],
+  ['POST', '/api/videos/Upload_video', createVideo],
+  ['DELETE', '/api/videos/delete/:videoId', deleteVideo],
+  ['POST', '/api/videos/videos/views/:videoId', addView],
+  ['GET', '/api/videos/comment/:videoId', listComments],
+  ['POST', '/api/videos/comment/:videoId', addComment],
+
+  ['POST', '/likes/likes/:videoId', toggleLike],
+  ['GET', '/likes/like_count/:videoId', likeCount],
+  ['GET', '/likes/status/:videoId', likeStatus],
+
+  ['GET', '/profile', myProfile],
+  ['POST', '/profilepic', setProfilePic],
+  ['GET', '/users/:userId/profile', userProfile],
+
+  ['POST', '/follow/:targetId', toggleFollow],
+  ['GET', '/follow/view/:targetId', followView],
+
+  ['GET', '/get-signature', uploadSignature],
+];
+
+// Match "/posts/update/:postId" against "/posts/update/abc123".
+function matchPath(pattern, path) {
+  const want = pattern.split('/');
+  const got = path.split('/');
+  if (want.length !== got.length) return null;
+
+  const params = {};
+  for (let i = 0; i < want.length; i += 1) {
+    if (want[i].startsWith(':')) {
+      if (!got[i]) return null;
+      params[want[i].slice(1)] = decodeURIComponent(got[i]);
+    } else if (want[i] !== got[i]) {
+      return null;
+    }
+  }
+  return params;
+}
+
+export default {
+  async fetch(request, env) {
+    const origin = resolveOrigin(request, env);
+
+    if (request.method === 'OPTIONS') {
+      return new Response(null, { status: 204, headers: corsHeaders(origin) });
+    }
+
+    // Treat "/posts/" and "/posts" as the same route.
+    const url = new URL(request.url);
+    const path = url.pathname.length > 1 ? url.pathname.replace(/\/+$/, '') : '/';
+
+    let pathExists = false;
+    for (const [method, pattern, handler] of ROUTES) {
+      const params = matchPath(pattern, path);
+      if (!params) continue;
+      pathExists = true;
+      if (method !== request.method) continue;
+
+      try {
+        const body = await handler(request, env, params);
+        return json(body, 200, origin);
+      } catch (err) {
+        if (err instanceof HttpError) {
+          return json({ error: err.message, message: err.message }, err.status, origin);
+        }
+        console.error(`${request.method} ${path} failed:`, err?.stack || err);
+        return json({ error: 'Something went wrong on our side.' }, 500, origin);
+      }
+    }
+
+    return json(
+      { error: pathExists ? 'Method not allowed' : 'Not found' },
+      pathExists ? 405 : 404,
+      origin
+    );
+  },
+};

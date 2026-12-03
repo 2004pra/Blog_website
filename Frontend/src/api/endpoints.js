@@ -3,8 +3,9 @@ import { request } from './client.js';
 
 export const api = {
   // Auth
-  login: (username, password) => request('/login', { method: 'POST', body: { username, password } }),
-  signup: (username, password) => request('/signup', { method: 'POST', body: { username, password } }),
+  // Google Sign-In: the browser gets a signed token from Google, the backend
+  // verifies it and returns our own session token. No passwords anywhere.
+  googleSignIn: (credential) => request('/auth/google', { method: 'POST', body: { credential } }),
 
   // Posts
   posts: () => request('/posts/'),
