@@ -1,0 +1,131 @@
+import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useQueryClient } from '@tanstack/react-query';
+import { toast } from 'sonner';
+import { api } from '../api/endpoints.js';
+import { getToken, SESSION_EXPIRED_EVENT } from '../api/client.js';
+import { AuthContext } from './context.js';
+
+const USER_KEY = 'user';
+const TOKEN_KEY = 'authToken';
+const PIC_KEY = 'profilePicUrl';
+
+// JWTs carry their expiry; read it so an expired session never looks logged in.
+function isExpired(token) {
+  try {
+    const payload = JSON.parse(atob(token.split('.')[1].replace(/-/g, '+').replace(/_/g, '/')));
+    return !payload.exp || payload.exp * 1000 <= Date.now();
+  } catch {
+    return true;
+  }
+}
+
+function readSession() {
+  const token = getToken();
+  if (!token || isExpired(token)) return null;
+  try {
+    const user = JSON.parse(localStorage.getItem(USER_KEY) || 'null');
+    if (!user?.id) return null;
+    return { ...user, profile_pic_url: user.profile_pic_url || localStorage.getItem(PIC_KEY) || '' };
+  } catch {
+    return null;
+  }
+}
+
+function clearSession() {
+  localStorage.removeItem(TOKEN_KEY);
+  localStorage.removeItem(USER_KEY);
+  localStorage.removeItem(PIC_KEY);
+  localStorage.removeItem('userCharacter'); // left over from the old frontend
+}
+
+export default function AuthProvider({ children }) {
+  const [user, setUser] = useState(readSession);
+  const queryClient = useQueryClient();
+
+  const saveUser = useCallback((next) => {
+    setUser(next);
+    if (next) {
+      localStorage.setItem(USER_KEY, JSON.stringify(next));
+      if (next.profile_pic_url) localStorage.setItem(PIC_KEY, next.profile_pic_url);
+    }
+  }, []);
+
+  // Fill in the profile photo (login doesn't return it)
+  const refreshProfile = useCallback(async () => {
+    try {
+      const data = await api.myProfile();
+      setUser((current) => {
+        if (!current) return current;
+        const next = { ...current, profile_pic_url: data?.user?.profile_pic_url || '' };
+        localStorage.setItem(USER_KEY, JSON.stringify(next));
+        if (next.profile_pic_url) localStorage.setItem(PIC_KEY, next.profile_pic_url);
+        return next;
+      });
+    } catch {
+      /* not critical */
+    }
+  }, []);
+
+  useEffect(() => {
+    if (user && !user.profile_pic_url) refreshProfile();
+    // run once on start-up
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  const login = useCallback(
+    async (username, password) => {
+      const data = await api.login(username.trim(), password);
+      localStorage.setItem(TOKEN_KEY, data.token);
+      saveUser({ ...data.user, profile_pic_url: '' });
+      queryClient.invalidateQueries();
+      refreshProfile();
+      return data.user;
+    },
+    [queryClient, refreshProfile, saveUser]
+  );
+
+  const signup = useCallback(
+    async (username, password) => {
+      await api.signup(username.trim(), password);
+      return login(username, password);
+    },
+    [login]
+  );
+
+  const logout = useCallback(() => {
+    clearSession();
+    setUser(null);
+    queryClient.removeQueries({ queryKey: ['me'] });
+    queryClient.removeQueries({ queryKey: ['likeStatus'] });
+    queryClient.removeQueries({ queryKey: ['comments'] });
+  }, [queryClient]);
+
+  const updateProfilePic = useCallback(
+    (url) => setUser((current) => {
+      if (!current) return current;
+      const next = { ...current, profile_pic_url: url };
+      localStorage.setItem(USER_KEY, JSON.stringify(next));
+      localStorage.setItem(PIC_KEY, url);
+      return next;
+    }),
+    []
+  );
+
+  // The API client fires this when the backend answers 401 (tokens last 1 hour)
+  useEffect(() => {
+    const onExpired = () => {
+      if (!getToken() && !user) return;
+      logout();
+      toast('Your session expired', { description: 'Log in again to keep going.' });
+    };
+    window.addEventListener(SESSION_EXPIRED_EVENT, onExpired);
+    return () => window.removeEventListener(SESSION_EXPIRED_EVENT, onExpired);
+  }, [logout, user]);
+
+  const value = useMemo(
+    () => ({ user, isAuthed: Boolean(user), login, signup, logout, updateProfilePic }),
+    [user, login, signup, logout, updateProfilePic]
+  );
+
+  return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
+}
