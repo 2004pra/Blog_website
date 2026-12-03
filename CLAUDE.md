@@ -1,7 +1,7 @@
 # Koma — project notes for Claude
 
 Social app: written stories + video blogs, likes/comments (videos only), follows.
-Live: https://koma-7.vercel.app (Vercel, auto-deploys on push to `main`) · API: https://blog-website-backend-tkt1.onrender.com (Render free tier, cold start ~15–60s).
+Live: https://koma-7.vercel.app (Vercel, auto-deploys on push to `main`) · API: https://koma-api.prashant37364.workers.dev (Cloudflare Worker in `Backend-node/`, Google Sign-In only, ~1.3s per DB request). `Backend/` (Flask, Render) is kept for learning only.
 
 ## Working rules
 - Run commands yourself (git, npm, dev server, build, lint) — this overrides `.agents/AGENTS.md`. Still ask before pushing or deploying.
@@ -9,7 +9,7 @@ Live: https://koma-7.vercel.app (Vercel, auto-deploys on push to `main`) · API:
 - Keep checks cheap: `npx vite build` + `npx eslint src` from `Frontend/`. Take screenshots only when asked or for a final check.
 
 ## Run locally
-- Frontend: `npm --prefix Frontend run dev` (port 5173). `Frontend/.env.development.local` points it at the Render API; delete it to use a local backend on :5000.
+- Frontend: `npm --prefix Frontend run dev` (port 5173). `Frontend/.env.development.local` sets `VITE_API_URL` + `VITE_GOOGLE_CLIENT_ID`. Worker: `cd Backend-node; npx wrangler dev` (secrets in git-ignored `.dev.vars`); deploy is `npx wrangler deploy` — ask first.
 - Backend (optional): `cd Backend; .\venv\Scripts\Activate.ps1; python hello.py` (reads `Backend/.env`).
 
 ## Frontend stack
@@ -19,7 +19,7 @@ React 19 + Vite, Tailwind CSS v4 (tokens in `src/index.css`), Motion (`motion/re
 - `api/client.js` — `request()` wrapper (base URL, JWT, errors, fires 401 event), `uploadToCloudinary()`
 - `api/endpoints.js` — every backend route in one object `api.*`
 - `api/queries.js` — all data hooks (`usePosts`, `useVideos`, `useToggleLike`, `useMyProfile`…). Components never call `fetch` directly.
-- `auth/` — `AuthProvider` (localStorage keys `authToken`, `user`, `profilePicUrl`; JWT expires in 1h) and `useAuth()`
+- `auth/` — `AuthProvider` (localStorage keys `authToken`, `user`, `profilePicUrl`; session JWT from the Worker lasts 7 days) and `useAuth()`
 - `app/` — `App.jsx` routes, `AppShell` layout (`Rail` icon sidebar, `SidePanel` trending, `TabBar` mobile, `PageHeader`, `CreateModal`)
 - `pages/` — Landing (logged-out `/`), Home (`/`, `/explore`), Videos, Watch (`/watch/:id`), Profile (`/profile`, `/users/:id`), PostEditor (create + edit), UploadVideo, AuthPage, Search, About, Terms, NotFound
 - `components/ui/` — Button, Avatar, Menu, Modal, Logo, `bits.jsx` (Page, Reveal, Tag, EmptyState, WakeNote)
@@ -32,3 +32,8 @@ React 19 + Vite, Tailwind CSS v4 (tokens in `src/index.css`), Motion (`motion/re
 - Comments, views, profiles, follows all require a token.
 - `/users/:id/profile` returns posts/videos without ids — match against the global lists instead.
 - Keep video stream transforms (`q_auto:best,f_auto` etc.); new Cloudinary transforms returned truncated videos.
+
+## Worker notes
+- Workers free plan = 10 ms CPU/request, so no bcrypt; auth is Google ID-token verification (`Backend-node/src/lib/auth.js`).
+- One MongoDB connection per request (Workers forbids reusing sockets across requests) — see `src/lib/db.js`.
+- Pending: reattach old password-account content (batman, kunal022) to their new Google accounts; site redesign to look less AI-made and less oversized.
