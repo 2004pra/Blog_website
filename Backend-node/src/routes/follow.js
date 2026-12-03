@@ -1,13 +1,13 @@
-import { getDb, oid } from '../lib/db.js';
+import { oid } from '../lib/db.js';
 import { requireAuth } from '../lib/auth.js';
 import { bad, notFound } from '../lib/respond.js';
 
 // POST /follow/:targetId  — toggles
-export async function toggleFollow(request, env, { targetId }) {
+export async function toggleFollow(request, env, { targetId }, getDb) {
   const userId = await requireAuth(request, env);
   if (userId === targetId) throw bad('cannot follow yourself');
 
-  const db = await getDb(env);
+  const db = await getDb();
   const users = db.collection('users');
   const [me, target] = await Promise.all([
     users.findOne({ _id: oid(userId, 'user id') }),
@@ -33,9 +33,9 @@ export async function toggleFollow(request, env, { targetId }) {
 }
 
 // GET /follow/view/:targetId  — who follows them, and who they follow
-export async function followView(request, env, { targetId }) {
+export async function followView(request, env, { targetId }, getDb) {
   await requireAuth(request, env);
-  const db = await getDb(env);
+  const db = await getDb();
   const target = await db.collection('users').findOne({ _id: oid(targetId, 'user id') });
   if (!target) throw notFound('user not found');
 

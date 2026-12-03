@@ -3,6 +3,7 @@
 // except that password login is replaced by POST /auth/google.
 
 import { HttpError, corsHeaders, json, resolveOrigin } from './lib/respond.js';
+import { dbProvider } from './lib/db.js';
 import { googleSignIn } from './routes/auth.js';
 import { createPost, deletePost, listPosts, updatePost } from './routes/posts.js';
 import {
@@ -67,7 +68,7 @@ function matchPath(pattern, path) {
 }
 
 export default {
-  async fetch(request, env) {
+  async fetch(request, env, ctx) {
     const origin = resolveOrigin(request, env);
 
     if (request.method === 'OPTIONS') {
@@ -85,8 +86,11 @@ export default {
       pathExists = true;
       if (method !== request.method) continue;
 
+      // One database connection per request, opened only if the handler asks
+      // for it and always closed afterwards — see the note in lib/db.js.
+      const state = {};
       try {
-        const body = await handler(request, env, params);
+        const body = await handler(request, env, params, dbProvider(env, state));
         return json(body, 200, origin);
       } catch (err) {
         if (err instanceof HttpError) {
@@ -94,6 +98,8 @@ export default {
         }
         console.error(`${request.method} ${path} failed:`, err?.stack || err);
         return json({ error: 'Something went wrong on our side.' }, 500, origin);
+      } finally {
+        if (state.client) ctx.waitUntil(state.client.close().catch(() => {}));
       }
     }
 

@@ -1,12 +1,12 @@
-import { getDb, oid, pyDate } from '../lib/db.js';
+import { oid, pyDate } from '../lib/db.js';
 import { requireAuth } from '../lib/auth.js';
 import { bad, notFound, readJson } from '../lib/respond.js';
 import { signUploadParams } from '../lib/cloudinary.js';
 
 // GET /profile  — the signed-in user, with their own posts and videos
-export async function myProfile(request, env) {
+export async function myProfile(request, env, _params, getDb) {
   const userId = await requireAuth(request, env);
-  const db = await getDb(env);
+  const db = await getDb();
   const user = await db.collection('users').findOne({ _id: oid(userId, 'user id') });
   if (!user) throw notFound('User not found');
 
@@ -43,12 +43,12 @@ export async function myProfile(request, env) {
 }
 
 // POST /profilepic  { profile_pic_url }
-export async function setProfilePic(request, env) {
+export async function setProfilePic(request, env, _params, getDb) {
   const userId = await requireAuth(request, env);
   const { profile_pic_url: url } = await readJson(request);
   if (!url) throw bad('No profile photo uploaded');
 
-  const db = await getDb(env);
+  const db = await getDb();
   await db
     .collection('profiles')
     .updateOne({ user_id: userId }, { $set: { user_id: userId, profile_pic_url: url } }, { upsert: true });
@@ -57,9 +57,9 @@ export async function setProfilePic(request, env) {
 }
 
 // GET /users/:userId/profile  — someone else's public profile
-export async function userProfile(request, env, { userId: targetId }) {
+export async function userProfile(request, env, { userId: targetId }, getDb) {
   const viewerId = await requireAuth(request, env);
-  const db = await getDb(env);
+  const db = await getDb();
   const target = await db.collection('users').findOne({ _id: oid(targetId, 'user id') });
   if (!target) throw notFound('User Not found');
 
@@ -92,9 +92,9 @@ export async function userProfile(request, env, { userId: targetId }) {
 }
 
 // GET /get-signature  — lets the browser upload straight to Cloudinary
-export async function uploadSignature(request, env) {
+export async function uploadSignature(request, env, _params, getDb) {
   const userId = await requireAuth(request, env);
-  const db = await getDb(env);
+  const db = await getDb();
   const user = await db.collection('users').findOne({ _id: oid(userId, 'user id') });
 
   const timestamp = Math.floor(Date.now() / 1000);

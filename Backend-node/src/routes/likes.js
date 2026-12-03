@@ -1,11 +1,11 @@
-import { getDb, oid } from '../lib/db.js';
+import { oid } from '../lib/db.js';
 import { requireAuth } from '../lib/auth.js';
 import { notFound } from '../lib/respond.js';
 
 // POST /likes/likes/:videoId  — toggles
-export async function toggleLike(request, env, { videoId }) {
+export async function toggleLike(request, env, { videoId }, getDb) {
   const userId = await requireAuth(request, env);
-  const db = await getDb(env);
+  const db = await getDb();
   const video = await db.collection('videos').findOne({ _id: oid(videoId, 'video id') });
   if (!video) throw notFound('No video found');
 
@@ -26,16 +26,16 @@ export async function toggleLike(request, env, { videoId }) {
 }
 
 // GET /likes/like_count/:videoId  (public)
-export async function likeCount(request, env, { videoId }) {
-  const db = await getDb(env);
+export async function likeCount(request, env, { videoId }, getDb) {
+  const db = await getDb();
   const likes = await db.collection('likes').countDocuments({ video_id: videoId });
   return { likes };
 }
 
 // GET /likes/status/:videoId
-export async function likeStatus(request, env, { videoId }) {
+export async function likeStatus(request, env, { videoId }, getDb) {
   const userId = await requireAuth(request, env);
-  const db = await getDb(env);
+  const db = await getDb();
   const found = await db.collection('likes').findOne({ user_id: userId, video_id: videoId });
   return { liked: Boolean(found) };
 }

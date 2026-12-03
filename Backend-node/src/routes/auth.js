@@ -1,4 +1,3 @@
-import { getDb } from '../lib/db.js';
 import { signSession, verifyGoogleToken } from '../lib/auth.js';
 import { readJson } from '../lib/respond.js';
 
@@ -19,10 +18,10 @@ async function pickUsername(db, profile) {
 }
 
 // POST /auth/google  { credential }  →  { status, token, user, isNew }
-export async function googleSignIn(request, env) {
+export async function googleSignIn(request, env, _params, getDb) {
   const { credential } = await readJson(request);
   const profile = await verifyGoogleToken(credential, env);
-  const db = await getDb(env);
+  const db = await getDb();
   const users = db.collection('users');
 
   let user = await users.findOne({ google_sub: profile.sub });

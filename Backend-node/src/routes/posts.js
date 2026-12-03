@@ -1,10 +1,10 @@
-import { getDb, oid, pyDate, usernameMap } from '../lib/db.js';
+import { oid, pyDate, usernameMap } from '../lib/db.js';
 import { requireAuth } from '../lib/auth.js';
 import { bad, forbidden, notFound, readJson } from '../lib/respond.js';
 
 // GET /posts/  (public)
-export async function listPosts(request, env) {
-  const db = await getDb(env);
+export async function listPosts(request, env, _params, getDb) {
+  const db = await getDb();
   const posts = await db.collection('posts').find().sort({ created_at: -1 }).toArray();
   const names = await usernameMap(db, posts.map((p) => p.user_id));
 
@@ -19,12 +19,12 @@ export async function listPosts(request, env) {
 }
 
 // POST /posts/create_post
-export async function createPost(request, env) {
+export async function createPost(request, env, _params, getDb) {
   const userId = await requireAuth(request, env);
   const { title, content } = await readJson(request);
   if (!title || !content) throw bad('Missing fields');
 
-  const db = await getDb(env);
+  const db = await getDb();
   const result = await db.collection('posts').insertOne({
     title,
     content,
@@ -36,12 +36,12 @@ export async function createPost(request, env) {
 }
 
 // PUT /posts/update/:postId
-export async function updatePost(request, env, { postId }) {
+export async function updatePost(request, env, { postId }, getDb) {
   const userId = await requireAuth(request, env);
   const { title, content } = await readJson(request);
   if (!title || !content) throw bad('Missing fields');
 
-  const db = await getDb(env);
+  const db = await getDb();
   const post = await db.collection('posts').findOne({ _id: oid(postId, 'post id') });
   if (!post) throw notFound('Post not found');
   if (post.user_id !== userId) throw forbidden();
@@ -51,9 +51,9 @@ export async function updatePost(request, env, { postId }) {
 }
 
 // DELETE /posts/delete/:postId
-export async function deletePost(request, env, { postId }) {
+export async function deletePost(request, env, { postId }, getDb) {
   const userId = await requireAuth(request, env);
-  const db = await getDb(env);
+  const db = await getDb();
   const post = await db.collection('posts').findOne({ _id: oid(postId, 'post id') });
   if (!post) throw notFound('Post not found');
   if (post.user_id !== userId) throw forbidden();

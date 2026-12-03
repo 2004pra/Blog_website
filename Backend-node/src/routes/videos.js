@@ -1,10 +1,10 @@
-import { getDb, oid, profilePicMap, pyDate, usernameMap } from '../lib/db.js';
+import { oid, profilePicMap, pyDate, usernameMap } from '../lib/db.js';
 import { requireAuth } from '../lib/auth.js';
 import { bad, forbidden, notFound, readJson } from '../lib/respond.js';
 
 // GET /api/videos/  (public)
-export async function listVideos(request, env) {
-  const db = await getDb(env);
+export async function listVideos(request, env, _params, getDb) {
+  const db = await getDb();
   const videos = await db.collection('videos').find().sort({ created_at: -1 }).toArray();
   const ids = videos.map((v) => v.user_id);
   const [names, pics] = await Promise.all([usernameMap(db, ids), profilePicMap(db, ids)]);
@@ -24,13 +24,13 @@ export async function listVideos(request, env) {
 }
 
 // POST /api/videos/Upload_video
-export async function createVideo(request, env) {
+export async function createVideo(request, env, _params, getDb) {
   const userId = await requireAuth(request, env);
   const { title, description, video_url: videoUrl } = await readJson(request);
   if (!videoUrl) throw bad('No video uploaded from user');
   if (!title || !description) throw bad('Missing feilds');
 
-  const db = await getDb(env);
+  const db = await getDb();
   const result = await db.collection('videos').insertOne({
     title,
     description,
@@ -45,9 +45,9 @@ export async function createVideo(request, env) {
 }
 
 // DELETE /api/videos/delete/:videoId
-export async function deleteVideo(request, env, { videoId }) {
+export async function deleteVideo(request, env, { videoId }, getDb) {
   const userId = await requireAuth(request, env);
-  const db = await getDb(env);
+  const db = await getDb();
   const id = oid(videoId, 'video id');
   const video = await db.collection('videos').findOne({ _id: id });
   if (!video) throw notFound('No video found');
@@ -64,9 +64,9 @@ export async function deleteVideo(request, env, { videoId }) {
 }
 
 // POST /api/videos/videos/views/:videoId
-export async function addView(request, env, { videoId }) {
+export async function addView(request, env, { videoId }, getDb) {
   await requireAuth(request, env);
-  const db = await getDb(env);
+  const db = await getDb();
   const id = oid(videoId, 'video id');
   const result = await db.collection('videos').updateOne({ _id: id }, { $inc: { views: 1 } });
   if (!result.matchedCount) throw notFound('video not found');
@@ -74,9 +74,9 @@ export async function addView(request, env, { videoId }) {
 }
 
 // GET /api/videos/comment/:videoId
-export async function listComments(request, env, { videoId }) {
+export async function listComments(request, env, { videoId }, getDb) {
   await requireAuth(request, env);
-  const db = await getDb(env);
+  const db = await getDb();
   const video = await db.collection('videos').findOne({ _id: oid(videoId, 'video id') });
   if (!video) throw notFound('No video found');
 
@@ -99,11 +99,11 @@ export async function listComments(request, env, { videoId }) {
 }
 
 // POST /api/videos/comment/:videoId
-export async function addComment(request, env, { videoId }) {
+export async function addComment(request, env, { videoId }, getDb) {
   const userId = await requireAuth(request, env);
   const { comment } = await readJson(request);
 
-  const db = await getDb(env);
+  const db = await getDb();
   const video = await db.collection('videos').findOne({ _id: oid(videoId, 'video id') });
   if (!video) throw notFound('No video found');
   if (!comment || !String(comment).trim()) throw bad('comment is empty');

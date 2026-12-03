@@ -1,24 +1,28 @@
 import { MongoClient, ObjectId } from 'mongodb';
 import { bad } from './respond.js';
 
-// One client per Worker isolate, reused across requests. Each cold start pays
-// the TCP + TLS handshake once (~300ms); warm requests reuse the socket.
-let clientPromise = null;
-
-export function getDb(env) {
-  if (!clientPromise) {
-    clientPromise = new MongoClient(env.MONGO_URI, {
-      maxPoolSize: 1, // Workers handle one request per isolate at a time
-      serverSelectionTimeoutMS: 10000,
-    })
-      .connect()
-      .catch((err) => {
-        clientPromise = null; // let the next request retry instead of caching a failure
-        throw err;
-      });
-  }
-  // Same database the Flask backend uses, so both read the same data.
-  return clientPromise.then((client) => client.db('blog_app'));
+// A connection belongs to the request that opened it. Workers gives each
+// request its own I/O context and refuses to let a later request reuse a socket
+// from an earlier one — caching a client across requests makes them hang.
+// So: one client per request, opened lazily, closed by index.js afterwards.
+// That costs a TCP + TLS handshake (~300ms) on requests that touch the
+// database, which is the documented trade-off for MongoDB on Workers.
+export function dbProvider(env, state) {
+  return () => {
+    if (!state.dbPromise) {
+      state.dbPromise = (async () => {
+        const client = new MongoClient(env.MONGO_URI, {
+          maxPoolSize: 1,
+          serverSelectionTimeoutMS: 10000,
+        });
+        state.client = client; // so the caller can close it
+        await client.connect();
+        // Same database the Flask backend uses, so both read the same data.
+        return client.db('blog_app');
+      })();
+    }
+    return state.dbPromise;
+  };
 }
 
 export function oid(id, label = 'id') {
