@@ -29,7 +29,7 @@ export default function VideoPlayer({
   video,
   onFirstPlay,
   className = '',
-  rounded = 'rounded-2xl',
+  rounded = 'rounded-md',
   autoPlay = false,
   preload = 'none',
 }) {
@@ -288,7 +288,7 @@ export default function VideoPlayer({
                     initial={{ opacity: 0, y: 6, scale: 0.95 }}
                     animate={{ opacity: 1, y: 0, scale: 1 }}
                     exit={{ opacity: 0, y: 6, scale: 0.95 }}
-                    className="absolute bottom-11 right-0 w-40 origin-bottom-right rounded-2xl border border-white/10 bg-black/85 p-1.5 backdrop-blur-xl"
+                    className="absolute bottom-11 right-0 w-40 origin-bottom-right rounded-md border border-white/10 bg-black/85 p-1.5 backdrop-blur-xl"
                   >
                     <p className="px-2.5 pb-1 pt-1.5 text-[11px] font-semibold uppercase tracking-wider text-white/50">Quality</p>
                     {QUALITIES.map((q) => (
@@ -302,7 +302,7 @@ export default function VideoPlayer({
                         )}
                       >
                         {q.label}
-                        {quality === q.id && <span className="h-1.5 w-1.5 rounded-full bg-brand" />}
+                        {quality === q.id && <span className="h-1.5 w-1.5 rounded-full bg-ember" />}
                       </button>
                     ))}
                   </motion.div>

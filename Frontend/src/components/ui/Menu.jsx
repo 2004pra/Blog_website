@@ -52,7 +52,7 @@ export default function Menu({ items, label = 'More options', align = 'right', t
             exit={{ opacity: 0, scale: 0.95, y: -4 }}
             transition={{ type: 'spring', stiffness: 500, damping: 32 }}
             className={cn(
-              'glass absolute top-full z-40 mt-1.5 min-w-[180px] origin-top-right rounded-2xl border border-line-strong p-1.5 shadow-2xl shadow-black/40',
+              'absolute top-full z-40 mt-1.5 min-w-[180px] origin-top-right rounded-md border border-line-strong bg-panel p-1 shadow-lg shadow-black/20',
               align === 'right' ? 'right-0' : 'left-0'
             )}
           >

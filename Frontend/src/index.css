@@ -1,50 +1,59 @@
 @import "tailwindcss";
 
 /* ============================================================
-   KOMA DESIGN TOKENS
-   Raw colours live in CSS variables so dark/light themes can swap them.
-   Tailwind utilities (bg-panel, text-muted, border-line …) read them via @theme.
+   KOMA — EMBER
+
+   Warm near-black. No blue or purple anywhere in the greys — every
+   neutral is mixed toward brown, so the screen reads like a lit room
+   rather than a monitor. Ember orange is the only loud colour; gold,
+   rose and green are rationed to meaning (highlight, hearts, presence).
+
+   Four primitives build everything:
+     .panel   chrome — sidebars, headers, wells
+     .card    a piece of content you can click
+     .chip    a small label or filter
+     .eyebrow a section label above a group
    ============================================================ */
 
 :root,
 [data-theme='dark'] {
   color-scheme: dark;
-  --c-bg: #0b0c10;
-  --c-panel: #111217;
-  --c-surface: #16171d;
-  --c-elevated: #1d1f26;
-  --c-hover: #23252d;
-  --c-line: #23252c;
-  --c-line-strong: #33363f;
-  --c-text: #f2f3f6;
-  --c-soft: #c9cbd4;
-  --c-muted: #9a9daa;
-  --c-subtle: #6c6f7c;
-  --c-glass: rgba(17, 18, 23, 0.72);
-  --c-aurora-1: rgba(59, 140, 255, 0.22);
-  --c-aurora-2: rgba(155, 107, 255, 0.2);
-  --c-aurora-3: rgba(255, 77, 126, 0.1);
-  --c-grain-opacity: 0.06;
+
+  --c-bg: #0d0a08;
+  --c-panel: #171210;
+  --c-surface: #1d1715;
+  --c-elevated: #26201a;
+  --c-hover: #322922;
+  --c-line: #2c2420;
+  --c-line-strong: #453a32;
+
+  --c-text: #f5ede6;
+  --c-soft: #d8ccc1;
+  --c-muted: #a8988c;
+  --c-subtle: #756a60;
+
+  --c-ink: #080605;
+  --c-glow: rgba(255, 107, 53, 0.32);
 }
 
 [data-theme='light'] {
   color-scheme: light;
-  --c-bg: #f6f6f9;
+
+  --c-bg: #f8f4ef;
   --c-panel: #ffffff;
-  --c-surface: #ffffff;
-  --c-elevated: #f1f2f6;
-  --c-hover: #eceef3;
-  --c-line: #e6e7ee;
-  --c-line-strong: #d5d7e0;
-  --c-text: #14151a;
-  --c-soft: #34363f;
-  --c-muted: #5f6270;
-  --c-subtle: #8a8d99;
-  --c-glass: rgba(255, 255, 255, 0.75);
-  --c-aurora-1: rgba(59, 140, 255, 0.16);
-  --c-aurora-2: rgba(155, 107, 255, 0.14);
-  --c-aurora-3: rgba(255, 77, 126, 0.08);
-  --c-grain-opacity: 0.035;
+  --c-surface: #fffdfa;
+  --c-elevated: #f1ebe3;
+  --c-hover: #eae2d8;
+  --c-line: #e6ded3;
+  --c-line-strong: #cdc0b2;
+
+  --c-text: #1a1310;
+  --c-soft: #3d332c;
+  --c-muted: #6b5d53;
+  --c-subtle: #948577;
+
+  --c-ink: #1a1310;
+  --c-glow: rgba(217, 78, 23, 0.22);
 }
 
 @theme inline {
@@ -59,42 +68,47 @@
   --color-soft: var(--c-soft);
   --color-muted: var(--c-muted);
   --color-subtle: var(--c-subtle);
-  --color-glass: var(--c-glass);
+  --color-ink: var(--c-ink);
 }
 
 @theme {
-  --color-brand: #3b8cff;
-  --color-brand-hover: #5a9fff;
-  --color-violet: #9b6bff;
-  --color-love: #ff4d7e;
-  --color-mint: #2dd4a7;
-  --color-sun: #ffb547;
+  /* The one loud colour */
+  --color-ember: #ff6b35;
+  --color-ember-hi: #ff854f;
+  --color-ember-dim: #b8431c;
+  --color-peach: #ffc9a8;
 
-  --font-sans: 'Inter', ui-sans-serif, system-ui, sans-serif;
-  --font-display: 'Outfit', 'Inter', ui-sans-serif, sans-serif;
-  --font-serif: 'Instrument Serif', Georgia, serif;
+  /* Rationed to meaning */
+  --color-gold: #ffc247;
+  --color-love: #f2436b;
+  --color-online: #4fc77e;
 
-  --ease-spring: cubic-bezier(0.22, 1, 0.36, 1);
+  /* aliases kept so older markup stays on-system */
+  --color-amber: #ffc247;
+  --color-brand: #ff6b35;
+  --color-brand-hover: #ff854f;
+  --color-mint: #4fc77e;
+  --color-sun: #ffc247;
 
-  --animate-marquee: marquee 40s linear infinite;
-  --animate-float: float 7s ease-in-out infinite;
-  --animate-shimmer: shimmer 1.6s ease-in-out infinite;
+  --font-sans: 'Plus Jakarta Sans', ui-sans-serif, system-ui, sans-serif;
+  --font-display: 'Bricolage Grotesque', 'Plus Jakarta Sans', system-ui, sans-serif;
+  --font-serif: 'Bricolage Grotesque', system-ui, sans-serif;
 
-  @keyframes marquee {
-    from { transform: translateX(0); }
-    to { transform: translateX(-50%); }
-  }
-  @keyframes float {
-    0%, 100% { transform: translateY(0); }
-    50% { transform: translateY(-14px); }
-  }
+  --ease-out-soft: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-pop: cubic-bezier(0.34, 1.4, 0.64, 1);
+
+  --animate-shimmer: shimmer 1.7s ease-in-out infinite;
+
   @keyframes shimmer {
     from { transform: translateX(-100%); }
     to { transform: translateX(100%); }
   }
+  @keyframes rise {
+    from { opacity: 0; transform: translateY(10px); }
+    to { opacity: 1; transform: none; }
+  }
 }
 
-/* ── Base ─────────────────────────────────────────────────────── */
 @layer base {
   html {
     background: var(--c-bg);
@@ -108,149 +122,161 @@
   }
 
   h1, h2, h3, h4 {
-    @apply font-display tracking-tight;
+    @apply font-display;
+    font-weight: 700;
+    letter-spacing: -0.022em;
   }
 
-  ::selection {
-    background: rgba(59, 140, 255, 0.35);
-  }
+  ::selection { background: rgba(255, 107, 53, 0.32); }
 
   :focus-visible {
-    outline: 2px solid var(--color-brand);
+    outline: 2px solid var(--color-ember);
     outline-offset: 2px;
   }
 
-  button {
-    cursor: pointer;
-  }
+  button { cursor: pointer; }
+  button:disabled { cursor: not-allowed; }
 
-  button:disabled {
-    cursor: not-allowed;
-  }
-
-  /* Thin, quiet scrollbars */
   * {
     scrollbar-width: thin;
     scrollbar-color: var(--c-line-strong) transparent;
   }
 }
 
-/* ── Signature effects ────────────────────────────────────────── */
 @layer components {
-  /* Soft colour clouds drifting behind the whole app */
-  .aurora {
-    position: fixed;
-    inset: -20%;
-    z-index: 0;
-    pointer-events: none;
-    background:
-      radial-gradient(40% 35% at 15% 10%, var(--c-aurora-1), transparent 70%),
-      radial-gradient(35% 30% at 85% 20%, var(--c-aurora-2), transparent 70%),
-      radial-gradient(30% 30% at 60% 90%, var(--c-aurora-3), transparent 70%);
-    filter: blur(20px);
-    animation: aurora-drift 26s ease-in-out infinite alternate;
+  .panel {
+    background: var(--c-panel);
+    border: 1px solid var(--c-line);
+    border-radius: 14px;
   }
 
-  @keyframes aurora-drift {
-    0% { transform: translate3d(0, 0, 0) scale(1); }
-    50% { transform: translate3d(-3%, 2%, 0) scale(1.05); }
-    100% { transform: translate3d(2%, -2%, 0) scale(1); }
+  .card {
+    background: var(--c-surface);
+    border: 1px solid var(--c-line);
+    border-radius: 14px;
+    transition: border-color 0.18s ease, background-color 0.18s ease;
+  }
+  .card:hover { border-color: var(--c-line-strong); }
+
+  .chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    border: 1px solid var(--c-line-strong);
+    border-radius: 999px;
+    padding: 3px 10px;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--c-muted);
+    transition: all 0.15s ease;
+  }
+  .chip:hover { color: var(--c-text); border-color: var(--color-ember); }
+  .chip-on {
+    background: var(--color-ember);
+    border-color: var(--color-ember);
+    color: #fff;
   }
 
-  /* Film-grain texture on top of everything (very subtle) */
-  .grain::after {
-    content: '';
-    position: fixed;
-    inset: 0;
-    z-index: 60;
-    pointer-events: none;
-    opacity: var(--c-grain-opacity);
-    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  /* A pill-shaped meta/action control: icon + label on one line.
+     Must stay flex — Tailwind's preflight sets `svg { display: block }`,
+     so without it the icon becomes a block and pushes the label onto
+     the next line. */
+  .pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    height: 2.25rem;
+    padding: 0 0.85rem;
+    border: 1px solid var(--c-line-strong);
+    border-radius: 999px;
+    font-size: 14px;
+    font-weight: 600;
+    line-height: 1;
+    white-space: nowrap;
+    color: var(--c-muted);
+    transition: color 0.15s ease, border-color 0.15s ease, background-color 0.15s ease;
+  }
+  .pill > svg { flex: none; }
+  a.pill:hover,
+  button.pill:hover {
+    color: var(--c-text);
+    border-color: var(--color-ember);
+    background: var(--c-hover);
   }
 
-  .glass {
-    background: var(--c-glass);
-    backdrop-filter: blur(18px) saturate(140%);
-    -webkit-backdrop-filter: blur(18px) saturate(140%);
+  .eyebrow {
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--c-subtle);
   }
 
-  .text-gradient {
-    background: linear-gradient(100deg, #3b8cff 0%, #9b6bff 50%, #ff4d7e 100%);
-    -webkit-background-clip: text;
-    background-clip: text;
-    color: transparent;
+  .nav-active {
+    background: var(--color-ember);
+    color: #fff;
+    box-shadow: 0 6px 18px -8px var(--c-glow);
   }
 
-  .ring-gradient {
-    background: conic-gradient(from 180deg, #3b8cff, #9b6bff, #ff4d7e, #ffb547, #3b8cff);
-  }
+  .rise { animation: rise 0.4s var(--ease-out-soft) both; }
 
-  /* Skeleton block with a moving sheen */
   .skeleton {
     position: relative;
     overflow: hidden;
     background: var(--c-elevated);
     border-radius: 10px;
   }
-
   .skeleton::after {
     content: '';
     position: absolute;
     inset: 0;
-    background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.05), transparent);
+    background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.045), transparent);
     animation: var(--animate-shimmer);
   }
 
-  /* Hide scrollbar but keep scrolling (stories row, chips) */
-  .no-scrollbar {
-    scrollbar-width: none;
-  }
-  .no-scrollbar::-webkit-scrollbar {
-    display: none;
-  }
+  .no-scrollbar { scrollbar-width: none; }
+  .no-scrollbar::-webkit-scrollbar { display: none; }
 
-  /* Range input used by the video scrubber */
+  /* Legacy names, repointed so older markup stays coherent */
+  .frame { background: var(--c-surface); border: 1px solid var(--c-line); border-radius: 14px; }
+  .ink-frame { border: 1px solid var(--c-line-strong); border-radius: 12px; overflow: hidden; }
+  .slab { font-family: var(--font-display); font-weight: 700; letter-spacing: -0.022em; }
+  .brush { font-family: var(--font-display); font-weight: 700; letter-spacing: -0.03em; }
+  .scribble { font-family: var(--font-display); font-weight: 700; color: var(--color-ember); }
+  .halftone { background-image: none; }
+  .speedlines { background-image: none; }
+
   .scrubber {
     -webkit-appearance: none;
     appearance: none;
-    height: 4px;
+    height: 5px;
     border-radius: 999px;
     cursor: pointer;
     background: linear-gradient(
       to right,
-      var(--color-brand) 0%,
-      var(--color-brand) var(--progress, 0%),
-      rgba(255, 255, 255, 0.25) var(--progress, 0%),
-      rgba(255, 255, 255, 0.25) 100%
+      var(--color-ember) 0%,
+      var(--color-ember) var(--progress, 0%),
+      rgba(255, 255, 255, 0.22) var(--progress, 0%),
+      rgba(255, 255, 255, 0.22) 100%
     );
   }
   .scrubber::-webkit-slider-thumb {
     -webkit-appearance: none;
-    width: 14px;
-    height: 14px;
+    width: 15px; height: 15px;
     border-radius: 50%;
     background: #fff;
     transform: scale(0);
-    transition: transform 0.15s;
+    transition: transform 0.15s var(--ease-pop);
   }
   .scrubber:hover::-webkit-slider-thumb,
-  .scrubber:focus-visible::-webkit-slider-thumb {
-    transform: scale(1);
-  }
+  .scrubber:focus-visible::-webkit-slider-thumb { transform: scale(1); }
   .scrubber::-moz-range-thumb {
-    width: 14px;
-    height: 14px;
-    border: 0;
-    border-radius: 50%;
-    background: #fff;
+    width: 15px; height: 15px; border: 0; border-radius: 50%; background: #fff;
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .aurora,
-  .skeleton::after {
-    animation: none;
-  }
+  .skeleton::after, .rise { animation: none !important; }
   *, *::before, *::after {
     transition-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;

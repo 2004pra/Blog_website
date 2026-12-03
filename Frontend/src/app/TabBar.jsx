@@ -18,7 +18,7 @@ export default function TabBar() {
           {isActive && (
             <motion.span
               layoutId="tab-active"
-              className="absolute top-0 h-[3px] w-8 rounded-b-full bg-brand shadow-[0_0_12px_rgba(59,140,255,0.8)]"
+              className="absolute top-0 h-[3px] w-8 rounded-b-full bg-ember shadow-[0_0_12px_var(--c-glow)]"
               transition={{ type: 'spring', stiffness: 500, damping: 38 }}
             />
           )}
@@ -31,7 +31,7 @@ export default function TabBar() {
   return (
     <nav
       aria-label="Primary"
-      className="glass fixed inset-x-0 bottom-0 z-40 flex h-[calc(64px+env(safe-area-inset-bottom))] items-stretch border-t border-line pb-[env(safe-area-inset-bottom)] md:hidden"
+      className="fixed inset-x-0 bottom-0 z-40 flex h-[calc(66px+env(safe-area-inset-bottom))] items-stretch border-t border-line bg-panel pb-[env(safe-area-inset-bottom)] md:hidden"
     >
       {tab(isAuthed ? '/' : '/explore', 'Home', Home, true)}
       {tab('/videos', 'Videos', Clapperboard)}
@@ -41,7 +41,7 @@ export default function TabBar() {
           whileTap={{ scale: 0.9 }}
           onClick={openCreate}
           aria-label="Create"
-          className="flex h-10 w-12 items-center justify-center rounded-2xl bg-[linear-gradient(135deg,#3b8cff,#9b6bff)] text-white shadow-[0_6px_20px_-6px_rgba(124,92,255,0.8)]"
+          className="flex h-10 w-12 items-center justify-center rounded-[13px] bg-ember text-white shadow-[0_6px_20px_-6px_var(--c-glow)]"
         >
           <Plus size={22} strokeWidth={2.6} />
         </motion.button>

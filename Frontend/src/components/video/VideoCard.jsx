@@ -29,7 +29,7 @@ export default function VideoCard({ video, index = 0, compactLayout = false }) {
 
   if (compactLayout) {
     return (
-      <Link to={`/watch/${video.id}`} className="group flex gap-3 rounded-2xl p-1.5 transition-colors hover:bg-hover/60">
+      <Link to={`/watch/${video.id}`} className="group flex gap-3 rounded-md p-1.5 transition-colors hover:bg-hover/60">
         <span className="relative aspect-video w-40 shrink-0 overflow-hidden rounded-xl bg-elevated">
           <img
             src={videoThumbnail(video.video_url, THUMB.small)}
@@ -63,7 +63,7 @@ export default function VideoCard({ video, index = 0, compactLayout = false }) {
           onPointerMove={onMove}
           onPointerLeave={onLeave}
           style={{ rotateX, rotateY, transformStyle: 'preserve-3d' }}
-          className="relative aspect-video overflow-hidden rounded-[22px] border border-line bg-elevated shadow-lg shadow-black/20 transition-shadow duration-500 group-hover:shadow-2xl group-hover:shadow-brand/10"
+          className="relative aspect-video overflow-hidden rounded-xl border border-line bg-elevated transition-colors duration-200 group-hover:border-line-strong"
         >
           <img
             src={videoThumbnail(video.video_url, THUMB.card)}
@@ -83,7 +83,7 @@ export default function VideoCard({ video, index = 0, compactLayout = false }) {
         <div className="mt-3.5 flex gap-3 px-0.5">
           <Avatar name={video.username} src={video.profile_pic_url} size={38} />
           <div className="min-w-0">
-            <h3 className="line-clamp-2 font-display text-[16px] font-semibold leading-snug transition-colors group-hover:text-brand">
+            <h3 className="line-clamp-2 font-display text-[16px] font-semibold leading-snug transition-colors group-hover:text-ember">
               {video.title}
             </h3>
             <p className="mt-0.5 text-[13px] text-muted">

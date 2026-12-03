@@ -61,7 +61,7 @@ export default function LikeButton({ videoId, size = 'md', className = '' }) {
                 <motion.span
                   key={i}
                   className="absolute left-1/2 top-1/2 h-1.5 w-1.5 rounded-full"
-                  style={{ background: i % 2 ? '#ff4d7e' : '#ffb547' }}
+                  style={{ background: i % 2 ? '#f2436b' : '#ffc247' }}
                   variants={{
                     start: { x: '-50%', y: '-50%', scale: 1, opacity: 1 },
                     end: {

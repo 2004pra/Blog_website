@@ -99,14 +99,15 @@ export function videoStream(url = '', quality = 'auto') {
   return url.replace('/upload/', `/upload/${presets[quality] || presets.auto}/`);
 }
 
-// Stable gradient for letter avatars and profile banners, picked from the name
+// Stable colour for letter avatars and profile banners, picked from the name.
+// Two shades of one muted hue each, so avatars read as ink rather than candy.
 const PALETTES = [
-  ['#3b8cff', '#9b6bff'],
-  ['#ff4d7e', '#ffb547'],
-  ['#2dd4a7', '#3b8cff'],
-  ['#9b6bff', '#ff4d7e'],
-  ['#ffb547', '#ff6b4d'],
-  ['#4dc7ff', '#2dd4a7'],
+  ['#7a4a33', '#8f5a3e'],
+  ['#3f5a4a', '#4c6b58'],
+  ['#4a506b', '#5a6180'],
+  ['#6b4a55', '#805a66'],
+  ['#5e5a3f', '#726d4c'],
+  ['#45555f', '#546772'],
 ];
 
 export function paletteFor(name = '') {

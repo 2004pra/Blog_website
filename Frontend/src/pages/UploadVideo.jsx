@@ -82,13 +82,13 @@ export default function UploadVideo() {
               pick(e.dataTransfer.files?.[0]);
             }}
             className={cn(
-              'group relative flex aspect-video w-full flex-col items-center justify-center overflow-hidden rounded-[28px] border-2 border-dashed transition-all duration-300',
-              dragging ? 'scale-[1.01] border-brand bg-brand/10' : 'border-line-strong bg-surface/50 hover:border-brand/50 hover:bg-surface'
+              'group relative flex aspect-video w-full flex-col items-center justify-center overflow-hidden rounded-xl border-2 border-dashed transition-all duration-300',
+              dragging ? 'scale-[1.01] border-ember bg-ember/10' : 'border-line-strong bg-surface hover:border-ember/50 hover:bg-surface'
             )}
           >
             <motion.span
               animate={dragging ? { y: -8, scale: 1.1 } : { y: 0, scale: 1 }}
-              className="mb-5 flex h-20 w-20 items-center justify-center rounded-3xl bg-gradient-to-br from-brand/30 to-violet/20 text-[#9cc5ff]"
+              className="mb-5 flex h-20 w-20 items-center justify-center rounded-xl bg-gradient-to-br from-brand/30 to-ember/20 text-[#9cc5ff]"
             >
               <CloudUpload size={36} />
             </motion.span>
@@ -96,11 +96,11 @@ export default function UploadVideo() {
               {dragging ? 'Drop it here' : 'Drag a video here'}
             </span>
             <span className="mt-1.5 text-sm text-muted">or click to choose a file · MP4, MOV, WebM up to {MAX_MB} MB</span>
-            <span className="pointer-events-none absolute -bottom-24 h-48 w-2/3 rounded-full bg-brand/20 blur-3xl transition-opacity group-hover:opacity-100" />
+            <span className="pointer-events-none absolute -bottom-24 h-48 w-2/3 rounded-full bg-ember/20 blur-3xl transition-opacity group-hover:opacity-100" />
           </motion.button>
         ) : (
           <motion.div initial={{ opacity: 0, scale: 0.98 }} animate={{ opacity: 1, scale: 1 }} className="relative">
-            <video src={preview} controls playsInline className="aspect-video w-full rounded-[28px] border border-line bg-black object-contain" />
+            <video src={preview} controls playsInline className="aspect-video w-full rounded-xl border border-line bg-black object-contain" />
             {!uploading && !done && (
               <button
                 type="button"
@@ -124,7 +124,7 @@ export default function UploadVideo() {
               initial={{ opacity: 0, height: 0 }}
               animate={{ opacity: 1, height: 'auto' }}
               exit={{ opacity: 0, height: 0 }}
-              className="mt-5 overflow-hidden rounded-2xl border border-line bg-surface/70 p-4"
+              className="mt-5 overflow-hidden rounded-md border border-line bg-surface p-4"
             >
               <div className="mb-2 flex items-center justify-between text-sm">
                 <span className="flex items-center gap-2 font-semibold">
@@ -142,7 +142,7 @@ export default function UploadVideo() {
               </div>
               <div className="h-2 overflow-hidden rounded-full bg-elevated">
                 <motion.div
-                  className="h-full rounded-full bg-[linear-gradient(90deg,#3b8cff,#9b6bff,#ff4d7e)]"
+                  className="h-full rounded-full bg-[linear-gradient(90deg,#ff6b35,#ffc247)]"
                   animate={{ width: `${progress}%` }}
                   transition={{ ease: 'easeOut' }}
                 />
@@ -159,7 +159,7 @@ export default function UploadVideo() {
               onChange={(e) => setTitle(e.target.value)}
               maxLength={100}
               placeholder="What’s this video about?"
-              className="h-12 w-full rounded-2xl border border-line bg-surface/70 px-4 text-[15px] placeholder:text-subtle transition-colors focus:border-brand/60 focus:outline-none"
+              className="h-12 w-full rounded-md border border-line bg-surface px-4 text-[15px] placeholder:text-subtle transition-colors focus:border-ember/60 focus:outline-none"
             />
           </label>
           <label className="block">
@@ -172,7 +172,7 @@ export default function UploadVideo() {
               maxLength={1000}
               rows={4}
               placeholder="Add some context for viewers"
-              className="w-full resize-none rounded-2xl border border-line bg-surface/70 px-4 py-3 text-[15px] leading-relaxed placeholder:text-subtle transition-colors focus:border-brand/60 focus:outline-none"
+              className="w-full resize-none rounded-md border border-line bg-surface px-4 py-3 text-[15px] leading-relaxed placeholder:text-subtle transition-colors focus:border-ember/60 focus:outline-none"
             />
           </label>
         </div>

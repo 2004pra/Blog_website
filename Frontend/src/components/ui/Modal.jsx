@@ -43,7 +43,7 @@ export default function Modal({ open, onClose, title, children, className = '' }
             exit={{ opacity: 0, y: 30, scale: 0.98 }}
             transition={{ type: 'spring', stiffness: 380, damping: 34 }}
             className={cn(
-              'relative z-10 flex max-h-[85dvh] w-full flex-col overflow-hidden rounded-t-3xl border border-line-strong bg-surface shadow-2xl sm:max-w-md sm:rounded-3xl',
+              'relative z-10 flex max-h-[85dvh] w-full flex-col overflow-hidden rounded-t-3xl border border-line-strong bg-surface shadow-2xl sm:max-w-md sm:rounded-xl',
               className
             )}
           >

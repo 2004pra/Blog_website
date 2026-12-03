@@ -9,8 +9,8 @@ export default function Logo({ size = 32, withWord = false, className = '' }) {
       <svg width={size} height={size} viewBox="0 0 64 64" aria-hidden="true" className="shrink-0">
         <defs>
           <linearGradient id={gradientId} x1="0" y1="0" x2="1" y2="1">
-            <stop offset="0%" stopColor="#3b8cff" />
-            <stop offset="100%" stopColor="#9b6bff" />
+            <stop offset="0%" stopColor="#ff6b35" />
+            <stop offset="100%" stopColor="#ffc247" />
           </linearGradient>
         </defs>
         <rect x="4" y="4" width="56" height="56" rx="18" fill={`url(#${gradientId})`} />

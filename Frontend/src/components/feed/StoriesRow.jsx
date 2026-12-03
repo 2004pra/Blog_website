@@ -27,7 +27,7 @@ export default function StoriesRow({ creators, avatars }) {
             </span>
           )}
           {user && (
-            <span className="absolute -bottom-0.5 -right-0.5 flex h-6 w-6 items-center justify-center rounded-full border-[3px] border-bg bg-brand text-white">
+            <span className="absolute -bottom-0.5 -right-0.5 flex h-6 w-6 items-center justify-center rounded-full border-[3px] border-bg bg-ember text-white">
               <Plus size={13} strokeWidth={3} />
             </span>
           )}

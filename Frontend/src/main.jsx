@@ -32,7 +32,7 @@ createRoot(document.getElementById('root')).render(
             position="bottom-center"
             theme="dark"
             toastOptions={{
-              className: '!bg-elevated !border-line-strong !text-text !rounded-2xl !font-sans',
+              className: '!bg-surface !border-line-strong !text-text !rounded-xl !font-sans',
             }}
           />
         </AuthProvider>

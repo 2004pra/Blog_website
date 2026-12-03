@@ -62,7 +62,7 @@ function Editor({ initialTitle, initialContent, editingId }) {
         initial={{ opacity: 0, y: 16 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
-        className="rounded-[28px] border border-line bg-surface/60 p-5 backdrop-blur sm:p-8"
+        className="rounded-xl border border-line bg-surface p-5 sm:p-8"
       >
         <div className="mb-6 flex items-center gap-3">
           <Avatar name={user.username} src={user.profile_pic_url} size={40} />
@@ -85,7 +85,7 @@ function Editor({ initialTitle, initialContent, editingId }) {
             e.currentTarget.style.height = `${e.currentTarget.scrollHeight}px`;
           }}
         />
-        <div className="my-5 h-px bg-gradient-to-r from-brand/50 via-violet/30 to-transparent" />
+        <div className="my-5 h-px bg-gradient-to-r from-brand/50 via-ember/30 to-transparent" />
         <textarea
           value={content}
           onChange={(e) => setContent(e.target.value)}
@@ -130,7 +130,7 @@ export default function PostEditor() {
     return (
       <Page>
         <PageHeader title="Edit story" back actions={false} />
-        <div className="skeleton h-[50dvh] rounded-[28px]" />
+        <div className="skeleton h-[50dvh] rounded-xl" />
       </Page>
     );
   }

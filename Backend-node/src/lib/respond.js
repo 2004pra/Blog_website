@@ -39,7 +39,10 @@ export function resolveOrigin(request, env) {
   const requestOrigin = request.headers.get('Origin');
   const allowed = (env.ALLOWED_ORIGINS || '*').split(',').map((o) => o.trim());
   if (allowed.includes('*') || !requestOrigin) return '*';
-  return allowed.includes(requestOrigin) ? requestOrigin : allowed[0];
+  if (allowed.includes(requestOrigin)) return requestOrigin;
+  // Any local dev server port (Vite moves off 5173 when it's taken)
+  if (/^http:\/\/(localhost|127\.0\.0\.1):\d+$/.test(requestOrigin)) return requestOrigin;
+  return allowed[0];
 }
 
 export async function readJson(request) {

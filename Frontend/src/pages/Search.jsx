@@ -37,7 +37,7 @@ export default function Search() {
     <Page>
       <PageHeader title="Search" />
 
-      <label className="mb-8 flex h-14 items-center gap-3 rounded-2xl border border-line-strong bg-surface/70 px-5 text-muted transition-colors focus-within:border-brand/60 focus-within:shadow-[0_0_0_4px_rgba(59,140,255,0.08)]">
+      <label className="mb-8 flex h-14 items-center gap-3 rounded-md border border-line-strong bg-surface px-5 text-muted transition-colors focus-within:border-ember/60 focus-within:shadow-[0_0_0_4px_rgba(59,140,255,0.08)]">
         <SearchIcon size={20} />
         <input
           autoFocus
@@ -71,7 +71,7 @@ export default function Search() {
                   >
                     <Link
                       to={user ? (c.id === user.id ? '/profile' : `/users/${c.id}`) : '/login'}
-                      className="flex flex-col items-center rounded-3xl border border-line bg-surface/60 p-5 text-center transition-all hover:-translate-y-1 hover:border-line-strong"
+                      className="flex flex-col items-center rounded-xl border border-line bg-surface p-5 text-center transition-all hover:-translate-y-1 hover:border-line-strong"
                     >
                       <Avatar name={c.username} src={avatars[c.id]} size={64} />
                       <span className="mt-3 w-full truncate font-semibold">{c.username}</span>

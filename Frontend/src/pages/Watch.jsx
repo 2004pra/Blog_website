@@ -40,13 +40,13 @@ export default function Watch() {
         <PageHeader title="Watch" back />
         <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_360px]">
           <div>
-            <div className="skeleton aspect-video rounded-3xl" />
+            <div className="skeleton aspect-video rounded-xl" />
             <div className="skeleton mt-5 h-7 w-2/3" />
             <div className="skeleton mt-3 h-10 w-1/2" />
           </div>
           <div className="space-y-3">
             {[0, 1, 2, 3].map((i) => (
-              <div key={i} className="skeleton h-24 rounded-2xl" />
+              <div key={i} className="skeleton h-24 rounded-md" />
             ))}
           </div>
         </div>
@@ -83,13 +83,13 @@ export default function Watch() {
               src={videoThumbnail(video.video_url, THUMB.small)}
               alt=""
               aria-hidden="true"
-              className="pointer-events-none absolute inset-0 h-full w-full scale-105 rounded-3xl object-cover opacity-50 blur-3xl saturate-150"
+              className="pointer-events-none absolute inset-0 h-full w-full scale-105 rounded-xl object-cover opacity-50 blur-3xl saturate-150"
             />
             <VideoPlayer
               key={video.id}
               video={video}
               preload="metadata"
-              rounded="rounded-3xl"
+              rounded="rounded-xl"
               className="relative border border-white/10 shadow-2xl"
               onFirstPlay={() => isAuthed && recordView.mutate(video.id)}
             />
@@ -114,7 +114,7 @@ export default function Watch() {
             </Link>
             {!isMine && <FollowButton userId={video.user_id} size="sm" className="ml-1" />}
 
-            <div className="ml-auto flex items-center rounded-full border border-line-strong bg-surface/60 p-1">
+            <div className="ml-auto flex items-center rounded-full border border-line-strong bg-surface p-1">
               <LikeButton videoId={video.id} size="lg" />
               <span className="h-6 w-px bg-line-strong" />
               <button
@@ -131,7 +131,7 @@ export default function Watch() {
           <button
             type="button"
             onClick={() => setDescOpen((v) => !v)}
-            className="mt-5 w-full rounded-3xl border border-line bg-surface/60 p-4 text-left transition-colors hover:bg-hover/50"
+            className="mt-5 w-full rounded-xl border border-line bg-surface p-4 text-left transition-colors hover:bg-hover/50"
           >
             <p className="text-sm font-semibold">
               {compact(video.views)} views <span className="font-normal text-subtle">· {timeAgo(video.created_at)}</span>

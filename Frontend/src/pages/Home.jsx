@@ -1,13 +1,13 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { AnimatePresence, motion, useInView } from 'motion/react';
-import { ArrowUp, Feather, RefreshCw } from 'lucide-react';
+import { ArrowUp, Clapperboard, Feather, Pencil, RefreshCw } from 'lucide-react';
+import { useSearchParams } from 'react-router-dom';
 import { useLenis } from 'lenis/react';
 import { usePosts, useVideos } from '../api/queries.js';
 import { useAuth } from '../auth/context.js';
-import { avatarMap, buildFeed, creatorsFrom } from '../lib/feed.js';
-import PageHeader from '../app/PageHeader.jsx';
-import Composer from '../components/feed/Composer.jsx';
-import StoriesRow from '../components/feed/StoriesRow.jsx';
+import { avatarMap, buildFeed } from '../lib/feed.js';
+import { useCreate } from '../app/createContext.js';
+import Logo from '../components/ui/Logo.jsx';
 import PostItem from '../components/feed/PostItem.jsx';
 import VideoPostItem from '../components/feed/VideoPostItem.jsx';
 import Button from '../components/ui/Button.jsx';
@@ -27,7 +27,7 @@ function FeedSkeleton() {
             <div className="skeleton h-3.5 w-40" />
             <div className="skeleton h-5 w-2/3" />
             {i === 1 ? (
-              <div className="skeleton aspect-video w-full rounded-2xl" />
+              <div className="skeleton aspect-video w-full rounded-md" />
             ) : (
               <>
                 <div className="skeleton h-3.5 w-full" />
@@ -57,7 +57,10 @@ export default function Home() {
   const lenis = useLenis();
   const postsQuery = usePosts();
   const videosQuery = useVideos();
-  const [tab, setTab] = useState('all');
+  const { openCreate } = useCreate();
+  const [params, setParams] = useSearchParams();
+  const tab = ['post', 'video'].includes(params.get('t')) ? params.get('t') : 'all';
+  const setTab = (t) => setParams(t === 'all' ? {} : { t }, { replace: true });
   const [cutoff, setCutoff] = useState(0);
   const [limit, setLimit] = useState(PAGE_SIZE);
 
@@ -69,7 +72,6 @@ export default function Home() {
 
   const all = useMemo(() => buildFeed(posts, videos), [posts, videos]);
   const avatars = useMemo(() => avatarMap(videos, user), [videos, user]);
-  const creators = useMemo(() => creatorsFrom(posts, videos, user?.id).slice(0, 12), [posts, videos, user]);
 
   // Freeze the feed at first load; anything newer waits behind the "Show new posts" bar
   if (cutoff === 0 && all.length > 0) setCutoff(all[0].at);
@@ -91,24 +93,34 @@ export default function Home() {
   ];
 
   return (
-    <Page>
-      <PageHeader title={isAuthed ? 'Home' : 'Explore'} />
-
-      {(creators.length > 0 || isAuthed) && (
-        <div className="mb-5">
-          <StoriesRow creators={creators} avatars={avatars} />
+    <Page size="medium">
+      {/* Masthead */}
+      <header className="relative flex items-center gap-4 pb-6 pt-6 md:pt-8">
+        <span className="md:hidden">
+          <Logo size={30} />
+        </span>
+        <div className="relative min-w-0 flex-1 select-none">
+          <h1 className="brush -rotate-[3deg] text-[44px] leading-none text-text sm:text-[64px]">
+            The
+            <span className="ml-3 text-ember">Feed</span>
+          </h1>
+          <div className="mt-1 flex items-center gap-3 pl-24 sm:pl-32">
+            <p className="text-[15px] font-medium italic text-soft">Share • Discuss • Belong</p>
+          </div>
         </div>
-      )}
-
-      {isAuthed && (
-        <div className="mb-4">
-          <Composer />
-        </div>
-      )}
+        <button
+          type="button"
+          onClick={openCreate}
+          className="flex shrink-0 items-center gap-2.5 rounded-2xl bg-ember px-4 py-3 text-[16px] font-bold text-white shadow-[0_10px_30px_-10px_rgba(255,107,53,0.75)] transition-colors hover:bg-ember-hi sm:px-7 sm:py-3.5 sm:text-[18px]"
+        >
+          <Pencil size={19} strokeWidth={2.6} />
+          <span className="hidden sm:inline">Create Post</span>
+        </button>
+      </header>
 
       {/* Feed tabs */}
-      <div className="sticky top-[69px] z-10 -mx-4 mb-1 border-b border-line bg-bg/70 px-4 backdrop-blur-xl sm:-mx-6 sm:px-6 md:top-[77px]">
-        <div className="flex">
+      <div className="sticky top-0 z-10 -mx-4 mb-2 bg-bg px-4 py-2 sm:-mx-6 sm:px-6 md:top-[76px] lg:hidden">
+        <div className="flex gap-1 rounded-2xl border-[1.5px] border-[var(--c-frame)] bg-panel p-1">
           {tabs.map((t) => (
             <button
               key={t.id}
@@ -118,18 +130,18 @@ export default function Home() {
                 setLimit(PAGE_SIZE);
               }}
               className={cn(
-                'relative flex-1 py-3.5 text-[15px] font-semibold transition-colors',
-                tab === t.id ? 'text-text' : 'text-subtle hover:text-soft'
+                'relative flex-1 rounded-xl py-2.5 text-[14px] font-semibold transition-colors',
+                tab === t.id ? 'text-white' : 'text-subtle hover:text-soft'
               )}
             >
-              {t.label}
               {tab === t.id && (
                 <motion.span
                   layoutId="feed-tab"
-                  className="absolute inset-x-[30%] bottom-0 h-[3px] rounded-full bg-brand"
+                  className="nav-active absolute inset-0 rounded-xl"
                   transition={{ type: 'spring', stiffness: 500, damping: 38 }}
                 />
               )}
+              <span className="relative">{t.label}</span>
             </button>
           ))}
         </div>
@@ -144,15 +156,15 @@ export default function Home() {
             initial={{ opacity: 0, y: -10, height: 0 }}
             animate={{ opacity: 1, y: 0, height: 'auto' }}
             exit={{ opacity: 0, height: 0 }}
-            className="mt-3 flex w-full items-center gap-3 rounded-2xl border border-line-strong bg-surface/80 px-4 py-3 text-left backdrop-blur"
+            className="mt-3 flex w-full items-center gap-3 rounded-2xl border border-ember/30 bg-ember/8 px-4 py-3 text-left transition-colors hover:bg-ember/14"
           >
-            <span className="flex h-8 w-8 items-center justify-center rounded-full bg-brand/15 text-brand">
+            <span className="flex h-8 w-8 items-center justify-center rounded-full bg-ember/20 text-ember">
               <ArrowUp size={16} />
             </span>
             <span className="flex-1 text-sm font-medium">
               Show {fresh.length} new {fresh.length === 1 ? 'post' : 'posts'}
             </span>
-            <span className="rounded-lg bg-brand px-3 py-1.5 text-xs font-semibold text-white">Load</span>
+            <span className="rounded-xl bg-ember px-3 py-1.5 text-xs font-semibold text-white">Load</span>
           </motion.button>
         )}
       </AnimatePresence>
@@ -181,7 +193,7 @@ export default function Home() {
           />
         ) : filtered.length === 0 ? (
           <EmptyState
-            icon={Feather}
+            icon={tab === 'video' ? Clapperboard : Feather}
             title={tab === 'video' ? 'No videos yet' : 'Start the conversation'}
             body={tab === 'video' ? 'Be the first to upload a video blog.' : 'Nothing here yet. Share the first story.'}
             action={
@@ -207,7 +219,7 @@ export default function Home() {
             {visible.length < filtered.length ? (
               <LoadMore key={limit} onVisible={() => setLimit((n) => (n < filtered.length ? n + PAGE_SIZE : n))} />
             ) : (
-              <p className="py-12 text-center text-sm text-subtle">You’re all caught up ✦</p>
+              <p className="py-12 text-center text-[13.5px] text-subtle">You’re all caught up.</p>
             )}
           </>
         )}

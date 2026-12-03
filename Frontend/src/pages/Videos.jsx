@@ -28,36 +28,31 @@ function Featured({ video }) {
     >
       <Link
         to={`/watch/${video.id}`}
-        className="group relative mb-8 block overflow-hidden rounded-[32px] border border-line"
+        className="group relative mb-8 block overflow-hidden rounded-xl border border-line transition-colors hover:border-line-strong"
       >
-        <img
-          src={videoThumbnail(video.video_url, THUMB.full)}
-          alt=""
-          className="absolute inset-0 h-full w-full scale-110 object-cover opacity-60 blur-2xl"
-        />
-        <div className="relative grid items-center gap-6 bg-gradient-to-r from-black/80 via-black/50 to-black/10 p-5 sm:p-8 lg:grid-cols-[1fr_1.15fr]">
-          <div className="order-2 text-white lg:order-1">
-            <span className="inline-flex items-center gap-1.5 rounded-full bg-white/15 px-3 py-1 text-xs font-semibold backdrop-blur">
-              <span className="h-1.5 w-1.5 rounded-full bg-love" /> Most watched on Koma
+        <div className="relative grid items-center gap-6 bg-surface p-5 sm:p-6 lg:grid-cols-[1fr_1.15fr]">
+          <div className="order-2 lg:order-1">
+            <span className="text-[11px] font-semibold uppercase tracking-[0.12em] text-subtle">
+              Most watched
             </span>
-            <h2 className="mt-4 font-display text-3xl font-semibold leading-tight tracking-tight sm:text-4xl">
-              {video.title}
-            </h2>
+            <h2 className="mt-3 text-[26px] leading-tight sm:text-3xl">{video.title}</h2>
             {video.description && (
-              <p className="mt-2 line-clamp-2 max-w-md text-white/70">{video.description}</p>
+              <p className="mt-2 line-clamp-2 max-w-md text-[14.5px] leading-relaxed text-muted">
+                {video.description}
+              </p>
             )}
             <div className="mt-5 flex items-center gap-3">
               <Avatar name={video.username} src={video.profile_pic_url} size={34} />
               <span className="text-sm">
-                <span className="font-semibold">{video.username}</span>
-                <span className="text-white/60"> · {compact(video.views)} views · {timeAgo(video.created_at)}</span>
+                <span className="font-medium">{video.username}</span>
+                <span className="text-subtle"> · {compact(video.views)} views · {timeAgo(video.created_at)}</span>
               </span>
             </div>
-            <span className="mt-6 inline-flex h-11 items-center gap-2 rounded-full bg-white px-6 text-sm font-semibold text-black transition-transform group-hover:scale-105">
-              <Play size={16} fill="currentColor" /> Watch now
+            <span className="mt-5 inline-flex h-9 items-center gap-2 rounded-md bg-ember px-4 text-sm font-medium text-white">
+              <Play size={15} fill="currentColor" /> Watch
             </span>
           </div>
-          <div className="order-1 overflow-hidden rounded-3xl border border-white/10 shadow-2xl lg:order-2">
+          <div className="order-1 overflow-hidden rounded border border-line lg:order-2">
             <img
               src={videoThumbnail(video.video_url, THUMB.full)}
               alt=""
@@ -102,7 +97,7 @@ export default function Videos() {
       {!isLoading && featured && !query && <Featured video={featured} />}
 
       <div className="mb-6 flex flex-col gap-3 sm:flex-row sm:items-center">
-        <label className="flex h-11 flex-1 items-center gap-2.5 rounded-full border border-line bg-surface/70 px-4 text-muted transition-colors focus-within:border-brand/60 sm:max-w-md">
+        <label className="flex h-11 flex-1 items-center gap-2.5 rounded-full border border-line bg-surface px-4 text-muted transition-colors focus-within:border-ember/60 sm:max-w-md">
           <Search size={17} />
           <input
             value={query}
@@ -136,7 +131,7 @@ export default function Videos() {
         <div className="grid gap-x-5 gap-y-9 sm:grid-cols-2 xl:grid-cols-3">
           {Array.from({ length: 6 }, (_, i) => (
             <div key={i}>
-              <div className="skeleton aspect-video rounded-[22px]" />
+              <div className="skeleton aspect-video rounded-xl" />
               <div className="mt-3.5 flex gap-3">
                 <div className="skeleton h-9 w-9 shrink-0 rounded-full" />
                 <div className="flex-1 space-y-2">

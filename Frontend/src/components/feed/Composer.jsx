@@ -45,8 +45,8 @@ export default function Composer() {
       onSubmit={submit}
       transition={{ type: 'spring', stiffness: 400, damping: 36 }}
       className={cn(
-        'rounded-3xl border bg-surface/70 p-3.5 backdrop-blur transition-colors',
-        open ? 'border-brand/40 shadow-[0_0_0_4px_rgba(59,140,255,0.08)]' : 'border-line'
+        'rounded-2xl border bg-surface p-3.5 transition-colors',
+        open ? 'border-ember/50 shadow-[0_0_0_4px_rgba(155,109,255,0.09)]' : 'border-line'
       )}
     >
       <div className="flex items-center gap-3">
@@ -58,7 +58,7 @@ export default function Composer() {
               setOpen(true);
               setTimeout(() => titleRef.current?.focus(), 50);
             }}
-            className="h-11 flex-1 truncate rounded-full bg-elevated/70 px-4 text-left text-[15px] text-subtle transition-colors hover:bg-hover hover:text-muted"
+            className="h-11 flex-1 truncate rounded-xl bg-elevated px-4 text-left text-[15px] text-subtle transition-colors hover:bg-hover hover:text-muted"
           >
             What’s on your mind, {user.username}?
           </button>
@@ -76,7 +76,7 @@ export default function Composer() {
           <Link
             to="/upload-video"
             aria-label="Upload a video"
-            className="flex h-11 w-11 items-center justify-center rounded-full text-muted transition-colors hover:bg-brand/10 hover:text-brand"
+            className="flex h-11 w-11 items-center justify-center rounded-full text-muted transition-colors hover:bg-ember/10 hover:text-ember"
           >
             <Clapperboard size={20} />
           </Link>
@@ -105,7 +105,7 @@ export default function Composer() {
             <div className="mt-2 flex items-center gap-2 border-t border-line pt-3 pl-[54px]">
               <Link
                 to="/upload-video"
-                className="flex h-9 w-9 items-center justify-center rounded-full text-brand hover:bg-brand/10"
+                className="flex h-9 w-9 items-center justify-center rounded-full text-ember hover:bg-ember/10"
                 aria-label="Upload a video instead"
               >
                 <Clapperboard size={18} />
@@ -113,7 +113,7 @@ export default function Composer() {
               <Link
                 to="/create-post"
                 state={{ title, content }}
-                className="flex h-9 w-9 items-center justify-center rounded-full text-brand hover:bg-brand/10"
+                className="flex h-9 w-9 items-center justify-center rounded-full text-ember hover:bg-ember/10"
                 aria-label="Open the full editor"
               >
                 <Maximize2 size={17} />

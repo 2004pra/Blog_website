@@ -10,54 +10,42 @@ import Logo from '../components/ui/Logo.jsx';
 import Avatar from '../components/ui/Avatar.jsx';
 import GoogleButton from '../components/GoogleButton.jsx';
 
-// Avatars of real creators circling slowly on the art side
-function Orbit() {
+// The art side shows real recent posts instead of decoration
+function RecentColumn() {
   const { data: posts = [] } = usePosts();
   const { data: videos = [] } = useVideos();
-  const creators = creatorsFrom(posts, videos).slice(0, 8);
+  const creators = creatorsFrom(posts, videos);
   const avatars = avatarMap(videos);
-  const base = creators.length ? creators : [{ id: 'koma', username: 'koma' }];
-  // Repeat real creators until both rings feel full
-  const people = Array.from({ length: Math.max(8, base.length) }, (_, i) => ({ ...base[i % base.length], key: i }));
+  const items = posts.slice(0, 3);
 
   return (
-    <div className="relative mx-auto aspect-square w-[min(420px,80%)]">
-      {[1, 0.68].map((scale, ring) => (
-        <motion.div
-          key={ring}
-          className="absolute inset-0 rounded-full border border-white/10"
-          style={{ scale }}
-          animate={{ rotate: ring ? -360 : 360 }}
-          transition={{ duration: ring ? 50 : 70, repeat: Infinity, ease: 'linear' }}
-        >
-          {people
-            .filter((_, i) => i % 2 === ring)
-            .map((p, i, arr) => {
-              const angle = (i / arr.length) * Math.PI * 2;
-              return (
-                <motion.span
-                  key={p.key}
-                  className="absolute"
-                  style={{
-                    left: `${50 + Math.cos(angle) * 50}%`,
-                    top: `${50 + Math.sin(angle) * 50}%`,
-                    x: '-50%',
-                    y: '-50%',
-                  }}
-                  animate={{ rotate: ring ? 360 : -360 }}
-                  transition={{ duration: ring ? 50 : 70, repeat: Infinity, ease: 'linear' }}
-                >
-                  <span className="block rounded-full ring-4 ring-white/10">
-                    <Avatar name={p.username} src={avatars[p.id]} size={ring ? 44 : 54} />
-                  </span>
-                </motion.span>
-              );
-            })}
-        </motion.div>
-      ))}
-      <div className="absolute inset-0 m-auto flex h-28 w-28 items-center justify-center rounded-[34px] bg-white/10 backdrop-blur-xl">
-        <Logo size={64} />
+    <div className="max-w-sm">
+      <p className="text-[11px] font-semibold uppercase tracking-[0.12em] text-subtle">
+        Posted recently
+      </p>
+      <div className="mt-4 space-y-5">
+        {items.map((post) => (
+          <div key={post.id} className="border-t border-line pt-4">
+            <h2 className="text-[17px] leading-snug">{post.title}</h2>
+            <p className="mt-1 line-clamp-2 text-[14px] leading-relaxed text-muted">{post.content}</p>
+            <p className="mt-2 text-[12.5px] text-subtle">{post.username}</p>
+          </div>
+        ))}
       </div>
+      {creators.length > 0 && (
+        <div className="mt-8 flex items-center gap-2.5 border-t border-line pt-5">
+          <div className="flex -space-x-1.5">
+            {creators.slice(0, 4).map((c) => (
+              <span key={c.id} className="rounded-full ring-2 ring-panel">
+                <Avatar name={c.username} src={avatars[c.id]} size={24} />
+              </span>
+            ))}
+          </div>
+          <p className="text-[13px] text-subtle">
+            {creators.length} {creators.length === 1 ? 'person' : 'people'} posting
+          </p>
+        </div>
+      )}
     </div>
   );
 }
@@ -75,7 +63,7 @@ export default function AuthPage({ mode }) {
     setBusy(true);
     try {
       const data = await signInWithGoogle(credential);
-      toast.success(data.isNew ? 'Welcome to Koma ✦' : `Welcome back, ${data.user.username}`);
+      toast.success(data.isNew ? 'Welcome to Koma' : `Welcome back, ${data.user.username}`);
       navigate(location.state?.from || '/', { replace: true });
     } catch (err) {
       setError(err.message || 'Could not sign you in. Try again.');
@@ -85,57 +73,35 @@ export default function AuthPage({ mode }) {
   };
 
   return (
-    <div className="grain relative grid min-h-dvh lg:grid-cols-[1.05fr_1fr]">
-      {/* Art side */}
-      <div className="relative hidden overflow-hidden bg-[linear-gradient(140deg,#10204d,#2a1660_55%,#4a1238)] lg:flex lg:flex-col lg:justify-between lg:p-12">
-        <div className="pointer-events-none absolute inset-0 [background:radial-gradient(50%_50%_at_30%_20%,rgba(59,140,255,0.35),transparent),radial-gradient(40%_40%_at_80%_80%,rgba(255,77,126,0.25),transparent)]" />
-        <Link to="/" className="relative text-white">
-          <Logo size={36} withWord />
+    <div className="grid min-h-dvh lg:grid-cols-[1fr_1fr]">
+      {/* Recent posts, as the left-hand column */}
+      <div className="hidden border-r border-line bg-panel lg:flex lg:flex-col lg:justify-between lg:p-12">
+        <Link to="/">
+          <Logo size={32} withWord />
         </Link>
-        <div className="relative">
-          <Orbit />
-        </div>
-        <motion.blockquote
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 0.3, duration: 0.8 }}
-          className="relative max-w-md text-white"
-        >
-          <p className="font-serif text-4xl italic leading-tight">“The best stories are the ones you almost didn’t share.”</p>
-          <p className="mt-4 text-sm text-white/60">Join the people writing and filming on Koma every day.</p>
-        </motion.blockquote>
+        <RecentColumn />
+        <p className="text-[13px] text-subtle">Stories and video blogs, posted by people who read each other.</p>
       </div>
 
       {/* Sign-in side */}
-      <div className="relative flex items-center justify-center px-5 py-12">
-        <div className="aurora lg:hidden" aria-hidden="true" />
+      <div className="flex items-center justify-center px-5 py-12">
         <motion.div
-          initial={{ opacity: 0, y: 24 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
-          className="relative z-10 w-full max-w-[400px]"
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          transition={{ duration: 0.2 }}
+          className="w-full max-w-[380px]"
         >
           <Link to="/" className="mb-10 inline-block lg:hidden">
             <Logo size={36} withWord />
           </Link>
 
           <AnimatePresence mode="wait">
-            <motion.div key={mode} initial={{ opacity: 0, x: 16 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -16 }}>
-              <h1 className="text-4xl font-semibold tracking-tight">
-                {isLogin ? (
-                  <>
-                    Welcome <span className="font-serif font-normal italic text-gradient">back.</span>
-                  </>
-                ) : (
-                  <>
-                    Join <span className="font-serif font-normal italic text-gradient">Koma.</span>
-                  </>
-                )}
-              </h1>
+            <motion.div key={mode} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
+              <h1 className="text-3xl">{isLogin ? 'Log in' : 'Sign up'}</h1>
               <p className="mt-2 text-[15px] text-muted">
                 {isLogin
-                  ? 'Sign in with Google and pick up where you left off.'
-                  : 'One tap with Google and you’re in — no password to invent.'}
+                  ? 'Sign in with Google to pick up where you left off.'
+                  : 'Sign in with Google. There is no password to invent.'}
               </p>
             </motion.div>
           </AnimatePresence>
@@ -164,13 +130,13 @@ export default function AuthPage({ mode }) {
             )}
           </AnimatePresence>
 
-          <p className="mt-8 flex items-start gap-2.5 rounded-2xl border border-line bg-surface/50 px-4 py-3 text-[13px] leading-relaxed text-muted">
-            <ShieldCheck size={16} className="mt-0.5 shrink-0 text-mint" />
-            Koma never sees or stores a password. Google confirms it’s you, and we only keep your
+          <p className="mt-8 flex items-start gap-2.5 border-t border-line pt-5 text-[13px] leading-relaxed text-muted">
+            <ShieldCheck size={15} className="mt-0.5 shrink-0 text-subtle" />
+            Koma never sees or stores a password. Google confirms it’s you, and we keep only your
             name and profile photo.
           </p>
 
-          <p className="mt-6 text-center text-xs text-subtle">
+          <p className="mt-5 text-xs text-subtle">
             By continuing you agree to the{' '}
             <Link to="/terms-policies" className="underline underline-offset-2 hover:text-text">
               Terms and Policies

@@ -9,7 +9,7 @@ const OPTIONS = [
     icon: PenLine,
     title: 'Write a story',
     body: 'Share a thought, an idea or a long read.',
-    tint: 'from-violet/25 to-brand/10 text-[#c3a8ff]',
+    tint: 'from-ember/25 to-brand/10 text-[#c3a8ff]',
   },
   {
     to: '/upload-video',
@@ -39,10 +39,10 @@ export default function CreateModal({ open, onClose }) {
               onClose();
               navigate(option.to);
             }}
-            className="group flex items-center gap-4 rounded-2xl border border-line bg-elevated/60 p-4 text-left transition-colors hover:border-line-strong hover:bg-hover"
+            className="group flex items-center gap-4 rounded-md border border-line bg-elevated p-4 text-left transition-colors hover:border-line-strong hover:bg-hover"
           >
             <span
-              className={`flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br ${option.tint}`}
+              className={`flex h-12 w-12 shrink-0 items-center justify-center rounded-md bg-gradient-to-br ${option.tint}`}
             >
               <option.icon size={22} />
             </span>

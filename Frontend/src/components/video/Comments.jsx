@@ -29,8 +29,8 @@ export default function Comments({ videoId }) {
       </h2>
 
       {!isAuthed ? (
-        <div className="flex flex-col items-start gap-3 rounded-3xl border border-line bg-surface/60 p-5 sm:flex-row sm:items-center">
-          <MessageCircle className="text-brand" size={22} />
+        <div className="flex flex-col items-start gap-3 rounded-xl border border-line bg-surface p-5 sm:flex-row sm:items-center">
+          <MessageCircle className="text-ember" size={22} />
           <p className="flex-1 text-[15px] text-muted">Log in to read the conversation and join in.</p>
           <Button to="/login" size="sm">Log in</Button>
         </div>
@@ -38,7 +38,7 @@ export default function Comments({ videoId }) {
         <>
           <form onSubmit={submit} className="mb-6 flex items-start gap-3">
             <Avatar name={user.username} src={user.profile_pic_url} size={38} />
-            <div className="flex flex-1 items-end gap-2 rounded-3xl border border-line bg-surface/70 p-1.5 pl-4 transition-colors focus-within:border-brand/50">
+            <div className="flex flex-1 items-end gap-2 rounded-xl border border-line bg-surface p-1.5 pl-4 transition-colors focus-within:border-ember/50">
               <textarea
                 value={text}
                 onChange={(e) => setText(e.target.value)}
@@ -73,7 +73,7 @@ export default function Comments({ videoId }) {
               ))}
             </div>
           ) : comments.length === 0 ? (
-            <p className="rounded-3xl border border-dashed border-line-strong px-5 py-8 text-center text-[15px] text-muted">
+            <p className="rounded-xl border border-dashed border-line-strong px-5 py-8 text-center text-[15px] text-muted">
               No comments yet. Start the conversation.
             </p>
           ) : (

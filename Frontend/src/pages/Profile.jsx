@@ -26,26 +26,31 @@ import { EmptyState, Page } from '../components/ui/bits.jsx';
 import { cn, compact, paletteFor, timestamp } from '../lib/format.js';
 import { shareLink } from '../lib/share.js';
 
+// The hexagon the avatars and chips are cut to — the shape that makes the
+// profile read as a game dashboard rather than a settings page.
+const HEX = 'polygon(25% 2%, 75% 2%, 100% 50%, 75% 98%, 25% 98%, 0% 50%)';
+
 function Banner({ name }) {
   const [a, b] = paletteFor(name);
   const [c] = paletteFor(`${name}!`);
   return (
-    <div className="relative h-44 overflow-hidden rounded-[28px] border border-line sm:h-60">
+    <div className="relative h-40 overflow-hidden rounded-2xl border border-line sm:h-52">
       <div
         className="absolute inset-0"
         style={{
-          background: `radial-gradient(60% 90% at 15% 20%, ${a}cc, transparent 60%),
-                       radial-gradient(50% 80% at 85% 30%, ${b}bb, transparent 60%),
-                       radial-gradient(60% 70% at 55% 110%, ${c}99, transparent 60%), #0e0f14`,
+          background: `radial-gradient(70% 110% at 18% 10%, ${a}55, transparent 62%),
+                       radial-gradient(60% 90% at 86% 24%, ${b}44, transparent 62%),
+                       radial-gradient(70% 80% at 55% 115%, ${c}33, transparent 62%), #14101f`,
         }}
       />
-      <motion.div
-        className="absolute -inset-10 opacity-50 mix-blend-overlay"
-        animate={{ rotate: [0, 8, 0], scale: [1, 1.1, 1] }}
-        transition={{ duration: 18, repeat: Infinity, ease: 'easeInOut' }}
-        style={{ background: 'conic-gradient(from 90deg at 50% 50%, transparent, rgba(255,255,255,0.35), transparent 40%)' }}
-      />
-      <div className="absolute inset-0 bg-gradient-to-t from-bg/70 via-transparent to-transparent" />
+      <div className="halftone absolute inset-0 opacity-70" />
+      {/* a few stars, placed not scattered */}
+      <svg className="absolute inset-0 h-full w-full" aria-hidden="true">
+        {[[12, 28], [34, 16], [58, 40], [76, 22], [89, 54], [24, 62]].map(([x, y], i) => (
+          <circle key={i} cx={`${x}%`} cy={`${y}%`} r={i % 2 ? 1.2 : 1.8} fill="#c9b6ff" opacity={0.5} />
+        ))}
+      </svg>
+      <div className="absolute inset-0 bg-gradient-to-t from-bg via-transparent to-transparent" />
     </div>
   );
 }
@@ -62,7 +67,7 @@ function PeopleList({ people, onPick }) {
           <Link
             to={p.user_id === user?.id ? '/profile' : `/users/${p.user_id}`}
             onClick={onPick}
-            className="flex items-center gap-3 rounded-2xl px-3 py-2.5 transition-colors hover:bg-hover"
+            className="flex items-center gap-3 rounded-md px-3 py-2.5 transition-colors hover:bg-hover"
           >
             <Avatar name={p.username} size={40} />
             <span className="flex-1 font-semibold">{p.username}</span>
@@ -147,9 +152,12 @@ export default function Profile() {
     );
   }
 
+  const totalViews = videos.reduce((n, v) => n + Number(v.views || 0), 0);
+
   const stats = [
     { label: 'Stories', value: posts.length, onClick: () => setTab('stories') },
     { label: 'Videos', value: videos.length, onClick: () => setTab('videos') },
+    { label: 'Views', value: totalViews, onClick: () => setTab('videos') },
     { label: 'Followers', value: followers.length, onClick: () => setPeopleModal('followers') },
     { label: 'Following', value: following.length, onClick: () => setPeopleModal('following') },
   ];
@@ -169,23 +177,36 @@ export default function Profile() {
           transition={{ type: 'spring', stiffness: 260, damping: 20, delay: 0.1 }}
           className="relative w-fit"
         >
+          {/* Hex-cut avatar. The ring doubles as the upload progress arc. */}
           <span
-            className="block rounded-full p-1.5"
+            className="block p-[3px]"
             style={{
+              clipPath: HEX,
               background:
                 uploadProgress != null
-                  ? `conic-gradient(#3b8cff ${ringDeg}deg, var(--c-line-strong) ${ringDeg}deg)`
-                  : 'var(--c-bg)',
+                  ? `conic-gradient(var(--color-online) ${ringDeg}deg, var(--c-line-strong) ${ringDeg}deg)`
+                  : 'linear-gradient(145deg, var(--color-ember), var(--color-online))',
             }}
           >
-            {loading ? (
-              <span className="skeleton block h-[120px] w-[120px] rounded-full sm:h-[144px] sm:w-[144px]" />
-            ) : (
-              <span className="block rounded-full bg-bg p-1">
-                <Avatar name={username} src={avatar} size={window.innerWidth < 640 ? 112 : 136} />
-              </span>
-            )}
+            <span className="block bg-bg p-[3px]" style={{ clipPath: HEX }}>
+              {loading ? (
+                <span className="skeleton block h-[118px] w-[118px] sm:h-[138px] sm:w-[138px]" />
+              ) : (
+                <span className="block overflow-hidden" style={{ clipPath: HEX }}>
+                  <Avatar name={username} src={avatar} size={138} className="!rounded-none" />
+                </span>
+              )}
+            </span>
           </span>
+          {!loading && (
+            <span
+              className="absolute -bottom-1 right-0 flex h-8 w-8 items-center justify-center bg-ember text-[12px] font-bold text-white"
+              style={{ clipPath: HEX }}
+              title={`${posts.length + videos.length} posts`}
+            >
+              {compact(posts.length + videos.length)}
+            </span>
+          )}
           {isOwn && (
             <>
               <button
@@ -193,7 +214,7 @@ export default function Profile() {
                 onClick={() => fileRef.current?.click()}
                 disabled={uploadProgress != null}
                 aria-label="Change profile photo"
-                className="absolute bottom-2 right-2 flex h-10 w-10 items-center justify-center rounded-full border-4 border-bg bg-brand text-white shadow-lg transition-transform hover:scale-110"
+                className="absolute -bottom-1 left-0 flex h-9 w-9 items-center justify-center rounded-full border-4 border-bg bg-elevated text-soft shadow-lg transition-transform hover:scale-110"
               >
                 <Camera size={16} />
               </button>
@@ -207,7 +228,7 @@ export default function Profile() {
             {loading ? (
               <div className="skeleton h-8 w-40" />
             ) : (
-              <h2 className="font-display text-3xl font-bold tracking-tight">{username}</h2>
+              <h2 className="font-display text-[32px] font-bold tracking-tight">{username}</h2>
             )}
             <p className="text-[15px] text-subtle">@{username}</p>
           </div>
@@ -233,7 +254,7 @@ export default function Profile() {
                   type="button"
                   onClick={() => shareLink(`/users/${userId}`, username)}
                   aria-label="Share profile"
-                  className="flex h-10 w-10 items-center justify-center rounded-full border border-line-strong text-muted hover:bg-hover hover:text-text"
+                  className="flex h-10 w-10 items-center justify-center rounded-xl border border-line-strong text-muted hover:bg-hover hover:text-text"
                 >
                   <Share2 size={17} />
                 </button>
@@ -244,7 +265,7 @@ export default function Profile() {
       </div>
 
       {/* Stats */}
-      <div className="mt-6 grid grid-cols-4 gap-2 rounded-3xl border border-line bg-surface/60 p-2 backdrop-blur">
+      <div className="mt-6 grid grid-cols-2 divide-x divide-line rounded-2xl border border-line bg-panel sm:grid-cols-5">
         {stats.map((s, i) => (
           <motion.button
             key={s.label}
@@ -253,16 +274,18 @@ export default function Profile() {
             initial={{ opacity: 0, y: 10 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: 0.15 + i * 0.05 }}
-            className="rounded-2xl px-2 py-3 text-center transition-colors hover:bg-hover"
+            className="px-2 py-4 text-center transition-colors first:rounded-l-2xl last:rounded-r-2xl hover:bg-hover"
           >
-            <span className="block font-display text-2xl font-semibold tabular-nums">{compact(s.value)}</span>
-            <span className="block text-xs text-muted sm:text-[13px]">{s.label}</span>
+            <span className="block font-display text-[24px] font-bold tabular-nums">{compact(s.value)}</span>
+            <span className="mt-0.5 block text-[11px] font-semibold uppercase tracking-[0.1em] text-subtle">
+              {s.label}
+            </span>
           </motion.button>
         ))}
       </div>
 
       {/* Tabs */}
-      <div className="mt-8 flex border-b border-line">
+      <div className="mt-7 flex gap-1 rounded-2xl border border-line bg-panel p-1">
         {[
           { id: 'stories', label: 'Stories', icon: Feather, count: posts.length },
           { id: 'videos', label: 'Videos', icon: Clapperboard, count: videos.length },
@@ -272,15 +295,17 @@ export default function Profile() {
             type="button"
             onClick={() => setTab(t.id)}
             className={cn(
-              'relative flex flex-1 items-center justify-center gap-2 py-4 text-[15px] font-semibold transition-colors',
-              tab === t.id ? 'text-text' : 'text-subtle hover:text-soft'
+              'relative flex flex-1 items-center justify-center gap-2 rounded-xl py-2.5 text-[14px] font-semibold transition-colors',
+              tab === t.id ? 'text-white' : 'text-subtle hover:text-soft'
             )}
           >
-            <t.icon size={17} /> {t.label}
-            <span className="text-xs font-normal text-subtle">{t.count}</span>
             {tab === t.id && (
-              <motion.span layoutId="profile-tab" className="absolute inset-x-6 bottom-0 h-[3px] rounded-full bg-brand" />
+              <motion.span layoutId="profile-tab" className="nav-active absolute inset-0 rounded-xl" />
             )}
+            <span className="relative flex items-center gap-2">
+              <t.icon size={16} /> {t.label}
+              <span className="text-xs font-normal opacity-70">{t.count}</span>
+            </span>
           </button>
         ))}
       </div>

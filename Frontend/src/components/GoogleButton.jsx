@@ -72,7 +72,7 @@ export default function GoogleButton({ onCredential, onError }) {
 
   if (failed) {
     return (
-      <p className="rounded-2xl border border-love/30 bg-love/10 px-4 py-3 text-sm text-love" role="alert">
+      <p className="rounded-md border border-love/30 bg-love/10 px-4 py-3 text-sm text-love" role="alert">
         {failed}
       </p>
     );

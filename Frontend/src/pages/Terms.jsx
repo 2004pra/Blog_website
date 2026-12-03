@@ -68,18 +68,16 @@ export default function Terms() {
       <PageHeader title="Terms and policies" />
 
       <Reveal>
-        <h2 className="text-4xl font-semibold leading-tight tracking-tight">
-          The <span className="font-serif font-normal italic text-gradient">ground rules.</span>
-        </h2>
-        <p className="mt-3 text-[16px] leading-relaxed text-muted">
-          These rules keep Koma safe, respectful and useful for everyone. By using Koma you agree to follow them.
+        <h2 className="text-[clamp(1.6rem,4vw,2.25rem)] leading-tight">The ground rules</h2>
+        <p className="mt-3 text-[15px] leading-relaxed text-muted">
+          These keep Koma usable for everyone. Using Koma means you agree to them.
         </p>
       </Reveal>
 
       <ol className="mt-10 space-y-4">
         {SECTIONS.map(({ title, items }, i) => (
           <Reveal key={title} as="li" delay={i * 0.04}>
-            <div className="flex gap-5 rounded-[28px] border border-line bg-surface/60 p-6">
+            <div className="flex gap-5 rounded-xl border border-line bg-surface p-6">
               <span className="font-display text-3xl font-semibold text-subtle/70 tabular-nums">
                 {String(i + 1).padStart(2, '0')}
               </span>
@@ -98,7 +96,7 @@ export default function Terms() {
 
       <p className="mt-8 text-center text-sm text-muted">
         Need help or want to report abuse?{' '}
-        <a href="mailto:support@koma.app" className="text-brand hover:underline">support@koma.app</a>
+        <a href="mailto:support@koma.app" className="text-ember hover:underline">support@koma.app</a>
       </p>
     </Page>
   );

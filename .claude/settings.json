@@ -1,0 +1,41 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(npm:*)",
+      "Bash(npx:*)",
+      "Bash(node:*)",
+      "Bash(python:*)",
+      "Bash(git status:*)",
+      "Bash(git diff:*)",
+      "Bash(git log:*)",
+      "Bash(git branch:*)",
+      "Bash(git add:*)",
+      "Bash(git restore:*)",
+      "Bash(ls:*)",
+      "Bash(cat:*)",
+      "Bash(head:*)",
+      "Bash(tail:*)",
+      "Bash(grep:*)",
+      "Bash(rg:*)",
+      "Bash(find:*)",
+      "Bash(sed:*)",
+      "Bash(echo:*)",
+      "Bash(mkdir:*)",
+      "Bash(cp:*)",
+      "Bash(mv:*)",
+      "Bash(rmdir:*)",
+      "Bash(curl:*)",
+      "Bash(wc:*)",
+      "Bash(cd:*)",
+      "Edit(//d/Better_assignment_Main/**)",
+      "Write(//d/Better_assignment_Main/**)",
+      "Read(//d/Better_assignment_Main/**)"
+    ],
+    "deny": [
+      "Bash(git push:*)",
+      "Bash(npx wrangler deploy:*)",
+      "Read(//d/Better_assignment_Main/Backend-node/.dev.vars)",
+      "Read(//d/Better_assignment_Main/Backend/.env)"
+    ]
+  }
+}
