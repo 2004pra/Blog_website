@@ -14,8 +14,29 @@ import {
   listComments,
   listVideos,
 } from './routes/videos.js';
-import { likeCount, likeStatus, toggleLike } from './routes/likes.js';
-import { myProfile, setProfilePic, uploadSignature, userProfile } from './routes/profile.js';
+import {
+  likeCount,
+  likeCountOn,
+  likeStatus,
+  likeStatusOn,
+  toggleLike,
+  toggleLikeOn,
+} from './routes/likes.js';
+import { addCommentOn, deleteComment, listCommentsOn } from './routes/comments.js';
+import {
+  createCommunity,
+  getCommunity,
+  listCommunities,
+  toggleMembership,
+} from './routes/communities.js';
+import {
+  myProfile,
+  setBanner,
+  setProfilePic,
+  updateProfile,
+  uploadSignature,
+  userProfile,
+} from './routes/profile.js';
 import { followView, toggleFollow } from './routes/follow.js';
 
 const ROUTES = [
@@ -35,12 +56,29 @@ const ROUTES = [
   ['GET', '/api/videos/comment/:videoId', listComments],
   ['POST', '/api/videos/comment/:videoId', addComment],
 
+  // Likes and comments work on posts and videos alike.
+  ['POST', '/likes/:targetType/:targetId', toggleLikeOn],
+  ['GET', '/likes/count/:targetType/:targetId', likeCountOn],
+  ['GET', '/likes/state/:targetType/:targetId', likeStatusOn],
+
+  ['GET', '/comments/:targetType/:targetId', listCommentsOn],
+  ['POST', '/comments/:targetType/:targetId', addCommentOn],
+  ['DELETE', '/comments/:commentId', deleteComment],
+
+  // Older video-only shapes, kept so nothing breaks mid-deploy.
   ['POST', '/likes/likes/:videoId', toggleLike],
   ['GET', '/likes/like_count/:videoId', likeCount],
   ['GET', '/likes/status/:videoId', likeStatus],
 
+  ['GET', '/communities', listCommunities],
+  ['POST', '/communities', createCommunity],
+  ['GET', '/communities/:slug', getCommunity],
+  ['POST', '/communities/:communityId/join', toggleMembership],
+
   ['GET', '/profile', myProfile],
+  ['PATCH', '/profile', updateProfile],
   ['POST', '/profilepic', setProfilePic],
+  ['POST', '/profile/banner', setBanner],
   ['GET', '/users/:userId/profile', userProfile],
 
   ['POST', '/follow/:targetId', toggleFollow],

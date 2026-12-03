@@ -31,6 +31,17 @@ export async function requireAuth(request, env) {
   }
 }
 
+// Same as requireAuth, but a missing or bad token is not an error — it just
+// means "signed out". Used by public reads that get richer when you're known
+// (e.g. whether you already liked a post).
+export async function optionalAuth(request, env) {
+  try {
+    return await requireAuth(request, env);
+  } catch {
+    return null;
+  }
+}
+
 // ── Google Sign-In ────────────────────────────────────────────────────────
 // Verifying Google's ID token is a signature check against their public keys.
 // The keys are fetched over the network (which costs no CPU time) and cached,

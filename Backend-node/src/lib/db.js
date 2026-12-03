@@ -73,3 +73,63 @@ export async function profilePicMap(db, userIds) {
     .toArray();
   return Object.fromEntries(profiles.map((p) => [p.user_id, p.profile_pic_url]));
 }
+
+// Likes and comments used to hang off `video_id`. They now carry
+// `target_type` + `target_id` so posts can have them too, but old rows are
+// still out there — so every read matches either shape.
+export function targetFilter(type, id) {
+  const byTarget = { target_type: type, target_id: String(id) };
+  if (type !== 'video') return byTarget;
+  return { $or: [byTarget, { video_id: String(id) }] };
+}
+
+// { target_id: count } for one target type, in a single aggregation.
+export async function countsFor(db, collection, type, ids) {
+  const list = [...new Set(ids.map(String).filter(Boolean))];
+  if (!list.length) return {};
+  const match =
+    type === 'video'
+      ? { $or: [{ target_type: type, target_id: { $in: list } }, { video_id: { $in: list } }] }
+      : { target_type: type, target_id: { $in: list } };
+
+  const rows = await db
+    .collection(collection)
+    .aggregate([
+      { $match: match },
+      { $group: { _id: { $ifNull: ['$target_id', '$video_id'] }, n: { $sum: 1 } } },
+    ])
+    .toArray();
+
+  const out = Object.fromEntries(list.map((id) => [id, 0]));
+  rows.forEach((r) => {
+    if (r._id) out[String(r._id)] = r.n;
+  });
+  return out;
+}
+
+// Which of these targets the viewer has already liked.
+export async function likedSet(db, userId, type, ids) {
+  const list = [...new Set(ids.map(String).filter(Boolean))];
+  if (!userId || !list.length) return new Set();
+  const match =
+    type === 'video'
+      ? {
+          user_id: userId,
+          $or: [{ target_type: type, target_id: { $in: list } }, { video_id: { $in: list } }],
+        }
+      : { user_id: userId, target_type: type, target_id: { $in: list } };
+  const rows = await db.collection('likes').find(match).project({ target_id: 1, video_id: 1 }).toArray();
+  return new Set(rows.map((r) => String(r.target_id || r.video_id)));
+}
+
+// Full profile row per user: picture and banner in one trip.
+export async function profileMap(db, userIds) {
+  const ids = [...new Set(userIds.filter(Boolean))];
+  if (!ids.length) return {};
+  const profiles = await db
+    .collection('profiles')
+    .find({ user_id: { $in: ids } })
+    .project({ user_id: 1, profile_pic_url: 1, banner_url: 1, bio: 1 })
+    .toArray();
+  return Object.fromEntries(profiles.map((p) => [p.user_id, p]));
+}

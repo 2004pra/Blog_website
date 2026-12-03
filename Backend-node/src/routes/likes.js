@@ -1,41 +1,74 @@
-import { oid } from '../lib/db.js';
+import { oid, targetFilter } from '../lib/db.js';
 import { requireAuth } from '../lib/auth.js';
-import { notFound } from '../lib/respond.js';
+import { bad, notFound } from '../lib/respond.js';
 
-// POST /likes/likes/:videoId  — toggles
-export async function toggleLike(request, env, { videoId }, getDb) {
+const TYPES = { post: 'posts', video: 'videos' };
+
+// Resolve ":targetType/:targetId" and prove the thing exists.
+async function resolveTarget(db, type, id) {
+  const collection = TYPES[type];
+  if (!collection) throw bad('Unknown target type');
+  const doc = await db.collection(collection).findOne({ _id: oid(id, `${type} id`) });
+  if (!doc) throw notFound(`No ${type} found`);
+  return doc;
+}
+
+// POST /likes/:targetType/:targetId  — toggles
+export async function toggleLikeOn(request, env, { targetType, targetId }, getDb) {
   const userId = await requireAuth(request, env);
   const db = await getDb();
-  const video = await db.collection('videos').findOne({ _id: oid(videoId, 'video id') });
-  if (!video) throw notFound('No video found');
+  await resolveTarget(db, targetType, targetId);
 
   const likes = db.collection('likes');
-  const existing = await likes.findOne({ video_id: videoId, user_id: userId });
+  const filter = { user_id: userId, ...targetFilter(targetType, targetId) };
+  const existing = await likes.findOne(filter);
 
   let liked;
   if (existing) {
     await likes.deleteOne({ _id: existing._id });
     liked = false;
   } else {
-    await likes.insertOne({ user_id: userId, video_id: videoId, created_at: new Date() });
+    const doc = {
+      user_id: userId,
+      target_type: targetType,
+      target_id: String(targetId),
+      created_at: new Date(),
+    };
+    // Videos keep the legacy field too, so older readers still see the like.
+    if (targetType === 'video') doc.video_id = String(targetId);
+    await likes.insertOne(doc);
     liked = true;
   }
 
-  const count = await likes.countDocuments({ video_id: videoId });
-  return { message: liked ? 'video liked' : 'unliked', liked, likes: count };
+  const count = await likes.countDocuments(targetFilter(targetType, targetId));
+  return { message: liked ? 'liked' : 'unliked', liked, likes: count };
 }
 
-// GET /likes/like_count/:videoId  (public)
-export async function likeCount(request, env, { videoId }, getDb) {
+// GET /likes/count/:targetType/:targetId  (public)
+export async function likeCountOn(request, env, { targetType, targetId }, getDb) {
+  if (!TYPES[targetType]) throw bad('Unknown target type');
   const db = await getDb();
-  const likes = await db.collection('likes').countDocuments({ video_id: videoId });
+  const likes = await db.collection('likes').countDocuments(targetFilter(targetType, targetId));
   return { likes };
 }
 
-// GET /likes/status/:videoId
-export async function likeStatus(request, env, { videoId }, getDb) {
+// GET /likes/state/:targetType/:targetId
+export async function likeStatusOn(request, env, { targetType, targetId }, getDb) {
   const userId = await requireAuth(request, env);
+  if (!TYPES[targetType]) throw bad('Unknown target type');
   const db = await getDb();
-  const found = await db.collection('likes').findOne({ user_id: userId, video_id: videoId });
+  const found = await db
+    .collection('likes')
+    .findOne({ user_id: userId, ...targetFilter(targetType, targetId) });
   return { liked: Boolean(found) };
 }
+
+// ── Legacy video-only routes, kept so existing clients keep working ──
+export const toggleLike = (request, env, { videoId }, getDb) =>
+  toggleLikeOn(request, env, { targetType: 'video', targetId: videoId }, getDb);
+
+export const likeCount = (request, env, { videoId }, getDb) =>
+  likeCountOn(request, env, { targetType: 'video', targetId: videoId }, getDb);
+
+export const likeStatus = (request, env, { videoId }, getDb) =>
+  likeStatusOn(request, env, { targetType: 'video', targetId: videoId }, getDb);
