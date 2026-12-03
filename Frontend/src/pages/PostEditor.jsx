@@ -1,10 +1,11 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { useLocation, useNavigate, useParams } from 'react-router-dom';
 import { motion } from 'motion/react';
-import { FileQuestion } from 'lucide-react';
+import { FileQuestion, ImagePlus, Loader2, X } from 'lucide-react';
 import { toast } from 'sonner';
 import { useAuth } from '../auth/context.js';
 import { useCreatePost, usePosts, useUpdatePost } from '../api/queries.js';
+import { uploadToCloudinary } from '../api/client.js';
 import PageHeader from '../app/PageHeader.jsx';
 import Avatar from '../components/ui/Avatar.jsx';
 import Button from '../components/ui/Button.jsx';
@@ -14,23 +15,70 @@ import { cn } from '../lib/format.js';
 const TITLE_MAX = 140;
 const BODY_MAX = 5000;
 
-function Editor({ initialTitle, initialContent, editingId }) {
+const MAX_IMAGES = 6;
+
+function Editor({ initialTitle, initialContent, initialImages = [], editingId }) {
   const { user } = useAuth();
   const navigate = useNavigate();
   const createPost = useCreatePost();
   const updatePost = useUpdatePost();
   const [title, setTitle] = useState(initialTitle);
   const [content, setContent] = useState(initialContent);
+  const [images, setImages] = useState(initialImages);
+  const [uploading, setUploading] = useState(0);
+  const fileRef = useRef(null);
+
+  // Upload straight to Cloudinary, then keep only the returned URLs.
+  const addImages = async (event) => {
+    const files = [...(event.target.files || [])];
+    event.target.value = '';
+    const room = MAX_IMAGES - images.length;
+    if (room <= 0) return toast.error(`Up to ${MAX_IMAGES} photos`);
+
+    const picked = files.slice(0, room).filter((f) => {
+      if (!f.type.startsWith('image/')) {
+        toast.error(`${f.name} is not an image`);
+        return false;
+      }
+      if (f.size > 8 * 1024 * 1024) {
+        toast.error(`${f.name} is over 8 MB`);
+        return false;
+      }
+      return true;
+    });
+    if (!picked.length) return undefined;
+
+    setUploading(picked.length);
+    try {
+      const urls = [];
+      for (const file of picked) {
+        // Sequential: the signature endpoint is one request per upload.
+        urls.push(await uploadToCloudinary(file, 'image'));
+        setUploading((n) => n - 1);
+      }
+      setImages((prev) => [...prev, ...urls]);
+    } catch (err) {
+      toast.error(err.message);
+    } finally {
+      setUploading(0);
+    }
+    return undefined;
+  };
+
+  const removeImage = (url) => setImages((prev) => prev.filter((u) => u !== url));
 
   const busy = createPost.isPending || updatePost.isPending;
   const words = content.trim() ? content.trim().split(/\s+/).length : 0;
   const valid = title.trim() && content.trim() && content.length <= BODY_MAX;
-  const dirty = title !== initialTitle || content !== initialContent;
+  const dirty =
+    title !== initialTitle ||
+    content !== initialContent ||
+    images.join() !== initialImages.join();
 
   const publish = (e) => {
     e.preventDefault();
     if (!valid) return;
-    const payload = { title: title.trim(), content: content.trim() };
+    const payload = { title: title.trim(), content: content.trim(), images };
     const options = {
       onSuccess: () => {
         toast.success(editingId ? 'Story updated' : 'Your story is live');
@@ -72,6 +120,29 @@ function Editor({ initialTitle, initialContent, editingId }) {
           </div>
         </div>
 
+        {(images.length > 0 || uploading > 0) && (
+          <div className="mb-5 flex flex-wrap gap-2">
+            {images.map((url) => (
+              <span key={url} className="relative">
+                <img src={url} alt="" className="h-20 w-20 rounded-xl border border-line object-cover" />
+                <button
+                  type="button"
+                  onClick={() => removeImage(url)}
+                  aria-label="Remove photo"
+                  className="absolute -right-1.5 -top-1.5 flex h-6 w-6 items-center justify-center rounded-full border-2 border-bg bg-elevated text-muted hover:text-love"
+                >
+                  <X size={13} />
+                </button>
+              </span>
+            ))}
+            {uploading > 0 && (
+              <span className="flex h-20 w-20 items-center justify-center rounded-xl border border-dashed border-line-strong text-subtle">
+                <Loader2 size={18} className="animate-spin" />
+              </span>
+            )}
+          </div>
+        )}
+
         <textarea
           value={title}
           onChange={(e) => setTitle(e.target.value.replace(/\n/g, ''))}
@@ -96,6 +167,21 @@ function Editor({ initialTitle, initialContent, editingId }) {
             e.currentTarget.style.height = `${e.currentTarget.scrollHeight}px`;
           }}
         />
+        <div className="mt-5 flex items-center gap-2.5 border-t border-line pt-4">
+          <button
+            type="button"
+            onClick={() => fileRef.current?.click()}
+            disabled={images.length >= MAX_IMAGES || uploading > 0}
+            className="pill disabled:opacity-40"
+          >
+            <ImagePlus size={16} />
+            {images.length > 0 ? `Photos ${images.length}/${MAX_IMAGES}` : 'Add photos'}
+          </button>
+          <input ref={fileRef} type="file" accept="image/*" multiple hidden onChange={addImages} />
+          {uploading > 0 && (
+            <span className="text-[13px] text-subtle">Uploading {uploading}…</span>
+          )}
+        </div>
       </motion.div>
 
       <div className="mt-4 flex items-center justify-between px-2 text-xs text-subtle">
@@ -152,7 +238,13 @@ export default function PostEditor() {
 
   return (
     <Page>
-      <Editor key={post.id} initialTitle={post.title} initialContent={post.content} editingId={post.id} />
+      <Editor
+        key={post.id}
+        initialTitle={post.title}
+        initialContent={post.content}
+        initialImages={post.images || []}
+        editingId={post.id}
+      />
     </Page>
   );
 }

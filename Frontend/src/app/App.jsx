@@ -8,6 +8,10 @@ import AppShell from './AppShell.jsx';
 const Landing = lazy(() => import('../pages/Landing.jsx'));
 const Home = lazy(() => import('../pages/Home.jsx'));
 const Videos = lazy(() => import('../pages/Videos.jsx'));
+const Community = lazy(() => import('../pages/Communities.jsx'));
+const CommunityList = lazy(() =>
+  import('../pages/Communities.jsx').then((m) => ({ default: m.CommunityList }))
+);
 const Watch = lazy(() => import('../pages/Watch.jsx'));
 const Search = lazy(() => import('../pages/Search.jsx'));
 const Profile = lazy(() => import('../pages/Profile.jsx'));
@@ -62,6 +66,8 @@ export default function App() {
             {isAuthed && <Route path="/" element={<Home />} />}
             <Route path="/explore" element={<Home />} />
             <Route path="/videos" element={<Videos />} />
+            <Route path="/communities" element={<CommunityList />} />
+            <Route path="/communities/:slug" element={<Community />} />
             <Route path="/watch/:videoId" element={<Watch />} />
             <Route path="/search" element={<Search />} />
             <Route path="/about" element={<About />} />

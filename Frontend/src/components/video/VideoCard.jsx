@@ -81,7 +81,13 @@ export default function VideoCard({ video, index = 0, compactLayout = false }) {
         </motion.div>
 
         <div className="mt-3.5 flex gap-3 px-0.5">
-          <Avatar name={video.username} src={video.profile_pic_url} size={38} />
+          <Link
+            to={`/users/${video.user_id}`}
+            onClick={(e) => e.stopPropagation()}
+            className="shrink-0"
+          >
+            <Avatar name={video.username} src={video.profile_pic_url} size={38} />
+          </Link>
           <div className="min-w-0">
             <h3 className="line-clamp-2 font-display text-[16px] font-semibold leading-snug transition-colors group-hover:text-ember">
               {video.title}

@@ -104,6 +104,19 @@ export default function AuthProvider({ children }) {
     []
   );
 
+  // Patch any field on the cached user (username, picture) and keep the
+  // localStorage copy in step, so a reload doesn't show the old value.
+  const updateUser = useCallback(
+    (patch) => setUser((current) => {
+      if (!current) return current;
+      const next = { ...current, ...patch };
+      localStorage.setItem(USER_KEY, JSON.stringify(next));
+      if (patch.profile_pic_url) localStorage.setItem(PIC_KEY, patch.profile_pic_url);
+      return next;
+    }),
+    []
+  );
+
   // The API client fires this when the backend answers 401 (tokens last 1 hour)
   useEffect(() => {
     const onExpired = () => {
@@ -116,8 +129,8 @@ export default function AuthProvider({ children }) {
   }, [logout, user]);
 
   const value = useMemo(
-    () => ({ user, isAuthed: Boolean(user), signInWithGoogle, logout, updateProfilePic }),
-    [user, signInWithGoogle, logout, updateProfilePic]
+    () => ({ user, isAuthed: Boolean(user), signInWithGoogle, logout, updateProfilePic, updateUser }),
+    [user, signInWithGoogle, logout, updateProfilePic, updateUser]
   );
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;

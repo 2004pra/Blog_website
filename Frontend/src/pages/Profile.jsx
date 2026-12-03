@@ -1,17 +1,10 @@
 import { useMemo, useRef, useState } from 'react';
 import { Link, Navigate, useParams } from 'react-router-dom';
 import { AnimatePresence, motion } from 'motion/react';
-import { Camera, Clapperboard, Feather, LogOut, Share2, Trash2, UserX } from 'lucide-react';
+import { Camera, Check, Clapperboard, Feather, ImagePlus, Loader2, LogOut, Pencil, Share2, Trash2, UserX, X } from 'lucide-react';
 import { toast } from 'sonner';
 import { useAuth } from '../auth/context.js';
-import {
-  useDeleteVideo,
-  useFollowView,
-  useMyProfile,
-  usePosts,
-  useUserProfile,
-  useVideos,
-} from '../api/queries.js';
+import { useDeleteVideo, useFollowView, useMyProfile, usePosts, useSetBanner, useUpdateProfile, useUserProfile, useVideos } from '../api/queries.js';
 import { api } from '../api/endpoints.js';
 import { uploadToCloudinary } from '../api/client.js';
 import PageHeader from '../app/PageHeader.jsx';
@@ -30,7 +23,7 @@ import { shareLink } from '../lib/share.js';
 // profile read as a game dashboard rather than a settings page.
 const HEX = 'polygon(25% 2%, 75% 2%, 100% 50%, 75% 98%, 25% 98%, 0% 50%)';
 
-function Banner({ name }) {
+function Banner({ name, src }) {
   const [a, b] = paletteFor(name);
   const [c] = paletteFor(`${name}!`);
   return (
@@ -50,6 +43,7 @@ function Banner({ name }) {
           <circle key={i} cx={`${x}%`} cy={`${y}%`} r={i % 2 ? 1.2 : 1.8} fill="#c9b6ff" opacity={0.5} />
         ))}
       </svg>
+      {src && <img src={src} alt="" className="absolute inset-0 h-full w-full object-cover" />}
       <div className="absolute inset-0 bg-gradient-to-t from-bg via-transparent to-transparent" />
     </div>
   );
@@ -69,7 +63,7 @@ function PeopleList({ people, onPick }) {
             onClick={onPick}
             className="flex items-center gap-3 rounded-md px-3 py-2.5 transition-colors hover:bg-hover"
           >
-            <Avatar name={p.username} size={40} />
+            <Avatar name={p.username} src={p.profile_pic_url} size={40} />
             <span className="flex-1 font-semibold">{p.username}</span>
             <span className="text-xs text-subtle">View</span>
           </Link>
@@ -81,7 +75,7 @@ function PeopleList({ people, onPick }) {
 
 export default function Profile() {
   const { userId } = useParams();
-  const { user, logout, updateProfilePic } = useAuth();
+  const { user, logout, updateProfilePic, updateUser } = useAuth();
   const isOwn = !userId;
   const profileId = isOwn ? user.id : userId;
 
@@ -96,6 +90,12 @@ export default function Profile() {
   const [peopleModal, setPeopleModal] = useState(null); // 'followers' | 'following' | null
   const [uploadProgress, setUploadProgress] = useState(null);
   const fileRef = useRef(null);
+  const bannerRef = useRef(null);
+  const [bannerBusy, setBannerBusy] = useState(false);
+  const [editingName, setEditingName] = useState(false);
+  const [nameDraft, setNameDraft] = useState('');
+  const updateProfile = useUpdateProfile();
+  const setBannerMutation = useSetBanner();
 
   // Posts and videos with full data (ids, views, photos) come from the shared lists
   const posts = useMemo(
@@ -121,8 +121,41 @@ export default function Profile() {
   const avatar = isOwn
     ? user.profile_pic_url || me.data?.user?.profile_pic_url || ''
     : other.data?.profile_pic || '';
+  const banner = isOwn ? me.data?.user?.banner_url || null : other.data?.profile_banner || null;
   const followers = follow.data?.followers || [];
   const following = follow.data?.following || [];
+
+  const saveName = (e) => {
+    e.preventDefault();
+    const clean = nameDraft.trim();
+    if (!clean || clean === username) return setEditingName(false);
+    return updateProfile.mutate(
+      { username: clean },
+      {
+        onSuccess: (data) => {
+          if (data?.user?.username) updateUser({ username: data.user.username });
+          setEditingName(false);
+        },
+      }
+    );
+  };
+
+  const onPickBanner = async (event) => {
+    const file = event.target.files?.[0];
+    event.target.value = '';
+    if (!file) return;
+    if (!file.type.startsWith('image/')) return toast.error('Pick an image file');
+    if (file.size > 8 * 1024 * 1024) return toast.error('Images must be under 8 MB');
+    try {
+      setBannerBusy(true);
+      const url = await uploadToCloudinary(file, 'image');
+      setBannerMutation.mutate(url);
+    } catch (err) {
+      toast.error(err.message);
+    } finally {
+      setBannerBusy(false);
+    }
+  };
 
   const onPickPhoto = async (event) => {
     const file = event.target.files?.[0];
@@ -168,7 +201,23 @@ export default function Profile() {
     <Page size="medium">
       <PageHeader title={username || 'Profile'} subtitle={`${posts.length + videos.length} posts`} back={!isOwn} />
 
-      <Banner name={username || 'koma'} />
+      <div className="relative">
+        <Banner name={username || 'koma'} src={banner} />
+        {isOwn && (
+          <>
+            <button
+              type="button"
+              onClick={() => bannerRef.current?.click()}
+              disabled={bannerBusy}
+              className="absolute right-3 top-3 flex items-center gap-1.5 rounded-xl border border-line-strong bg-bg/80 px-3 py-1.5 text-[12.5px] font-semibold text-soft backdrop-blur transition-colors hover:text-text disabled:opacity-50"
+            >
+              {bannerBusy ? <Loader2 size={14} className="animate-spin" /> : <ImagePlus size={14} />}
+              {banner ? 'Change cover' : 'Add cover'}
+            </button>
+            <input ref={bannerRef} type="file" accept="image/*" hidden onChange={onPickBanner} />
+          </>
+        )}
+      </div>
 
       <div className="relative -mt-16 flex flex-col gap-4 px-2 sm:-mt-20 sm:flex-row sm:items-end sm:px-6">
         <motion.div
@@ -228,7 +277,54 @@ export default function Profile() {
             {loading ? (
               <div className="skeleton h-8 w-40" />
             ) : (
-              <h2 className="font-display text-[32px] font-bold tracking-tight">{username}</h2>
+              editingName ? (
+                <form
+                  onSubmit={saveName}
+                  className="flex items-center gap-2"
+                >
+                  <input
+                    value={nameDraft}
+                    onChange={(e) => setNameDraft(e.target.value)}
+                    autoFocus
+                    maxLength={20}
+                    aria-label="Username"
+                    className="h-10 w-[11ch] min-w-0 rounded-xl border border-line bg-elevated px-3 font-display text-[22px] font-bold focus:border-ember focus:outline-none"
+                  />
+                  <button
+                    type="submit"
+                    disabled={updateProfile.isPending}
+                    className="flex h-9 w-9 items-center justify-center rounded-xl bg-ember text-white disabled:opacity-50"
+                    aria-label="Save username"
+                  >
+                    <Check size={16} />
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setEditingName(false)}
+                    className="flex h-9 w-9 items-center justify-center rounded-xl text-muted hover:text-text"
+                    aria-label="Cancel"
+                  >
+                    <X size={16} />
+                  </button>
+                </form>
+              ) : (
+                <h2 className="group flex items-center gap-2 font-display text-[32px] font-bold tracking-tight">
+                  {username}
+                  {isOwn && (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setNameDraft(username);
+                        setEditingName(true);
+                      }}
+                      aria-label="Edit username"
+                      className="text-subtle opacity-0 transition-opacity hover:text-text group-hover:opacity-100"
+                    >
+                      <Pencil size={16} />
+                    </button>
+                  )}
+                </h2>
+              )
             )}
             <p className="text-[15px] text-subtle">@{username}</p>
           </div>

@@ -115,10 +115,12 @@ export function useRecordView() {
 export function useCreatePost() {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: ({ title, content }) => api.createPost(title, content),
+    mutationFn: ({ title, content, images, communityId }) =>
+      api.createPost(title, content, images, communityId),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['posts'] });
       queryClient.invalidateQueries({ queryKey: ['me'] });
+      queryClient.invalidateQueries({ queryKey: ['communities'] });
     },
   });
 }
@@ -126,7 +128,7 @@ export function useCreatePost() {
 export function useUpdatePost() {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: ({ id, title, content }) => api.updatePost(id, title, content),
+    mutationFn: ({ id, title, content, images }) => api.updatePost(id, title, content, images),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['posts'] });
       queryClient.invalidateQueries({ queryKey: ['me'] });
@@ -229,5 +231,156 @@ export function useToggleFollow(userId) {
       if (context?.prev) queryClient.setQueryData(['user', userId], context.prev);
       toast.error(error.message);
     },
+  });
+}
+
+/* ── Generalised likes and comments ──────────────────────────────
+   The video-only hooks above still exist for the player. These take a
+   target type ('post' | 'video') so stories get reactions too. */
+
+export function useReaction(type, id) {
+  const { isAuthed } = useAuth();
+  const count = useQuery({
+    queryKey: ['likeCountOn', type, id],
+    queryFn: () => api.likeCountOn(type, id),
+    select: (data) => Number(data?.likes || 0),
+    enabled: Boolean(id),
+    staleTime: MINUTE,
+  });
+  const status = useQuery({
+    queryKey: ['likeStatusOn', type, id],
+    queryFn: () => api.likeStatusOn(type, id),
+    select: (data) => Boolean(data?.liked),
+    enabled: Boolean(id) && isAuthed,
+    staleTime: 5 * MINUTE,
+  });
+  return { count: count.data ?? 0, liked: status.data ?? false };
+}
+
+// Optimistic, like the video heart: flip now, reconcile after.
+export function useToggleReaction(type, id) {
+  const queryClient = useQueryClient();
+  const countKey = ['likeCountOn', type, id];
+  const statusKey = ['likeStatusOn', type, id];
+
+  return useMutation({
+    mutationFn: () => api.toggleLikeOn(type, id),
+    onMutate: async () => {
+      await Promise.all([
+        queryClient.cancelQueries({ queryKey: countKey }),
+        queryClient.cancelQueries({ queryKey: statusKey }),
+      ]);
+      const prevCount = queryClient.getQueryData(countKey);
+      const prevStatus = queryClient.getQueryData(statusKey);
+      const liked = Boolean(prevStatus?.liked);
+      queryClient.setQueryData(statusKey, { liked: !liked });
+      queryClient.setQueryData(countKey, {
+        likes: Math.max(0, Number(prevCount?.likes || 0) + (liked ? -1 : 1)),
+      });
+      return { prevCount, prevStatus };
+    },
+    onSuccess: (data) => {
+      queryClient.setQueryData(statusKey, { liked: Boolean(data?.liked) });
+      queryClient.setQueryData(countKey, { likes: Number(data?.likes || 0) });
+    },
+    onError: (error, _vars, context) => {
+      if (context?.prevCount !== undefined) queryClient.setQueryData(countKey, context.prevCount);
+      if (context?.prevStatus !== undefined) queryClient.setQueryData(statusKey, context.prevStatus);
+      toast.error(error.message);
+    },
+  });
+}
+
+export function useTargetComments(type, id, { enabled = true } = {}) {
+  const { isAuthed } = useAuth();
+  return useQuery({
+    queryKey: ['commentsOn', type, id],
+    queryFn: () => api.commentsOn(type, id),
+    enabled: Boolean(id) && isAuthed && enabled,
+    staleTime: 30 * 1000,
+  });
+}
+
+export function useAddTargetComment(type, id) {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (comment) => api.addCommentOn(type, id, comment),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['commentsOn', type, id] });
+      queryClient.invalidateQueries({ queryKey: ['posts'] });
+    },
+    onError: (error) => toast.error(error.message),
+  });
+}
+
+/* ── Communities ─────────────────────────────────────────────── */
+
+export function useCommunities() {
+  return useQuery({
+    queryKey: ['communities'],
+    queryFn: api.communities,
+    staleTime: MINUTE,
+  });
+}
+
+export function useCommunity(slug) {
+  return useQuery({
+    queryKey: ['community', slug],
+    queryFn: () => api.community(slug),
+    enabled: Boolean(slug),
+    staleTime: 30 * 1000,
+  });
+}
+
+export function useCreateCommunity() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (body) => api.createCommunity(body),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['communities'] });
+      toast.success('Community created');
+    },
+    onError: (error) => toast.error(error.message),
+  });
+}
+
+export function useToggleMembership(slug) {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (communityId) => api.toggleMembership(communityId),
+    onSuccess: (data) => {
+      queryClient.invalidateQueries({ queryKey: ['communities'] });
+      if (slug) queryClient.invalidateQueries({ queryKey: ['community', slug] });
+      toast.success(data?.is_member ? 'Joined' : 'Left');
+    },
+    onError: (error) => toast.error(error.message),
+  });
+}
+
+/* ── Profile editing ─────────────────────────────────────────── */
+
+export function useUpdateProfile() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (patch) => api.updateProfile(patch),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['me'] });
+      queryClient.invalidateQueries({ queryKey: ['posts'] });
+      queryClient.invalidateQueries({ queryKey: ['videos'] });
+      toast.success('Profile updated');
+    },
+    onError: (error) => toast.error(error.message),
+  });
+}
+
+export function useSetBanner() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (url) => api.setBanner(url),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['me'] });
+      toast.success('Banner updated');
+    },
+    onError: (error) => toast.error(error.message),
   });
 }

@@ -78,6 +78,12 @@ export default function WorldsSidebar() {
           <Row to={feed} label="Everything" icon={Home} active={onFeed && tab === 'all'} />
           <Row to={`${feed}?t=post`} label="Stories" icon={FileText} active={onFeed && tab === 'post'} count={posts.length} />
           <Row to={`${feed}?t=video`} label="Videos" icon={Clapperboard} active={onFeed && tab === 'video'} count={videos.length} />
+          <Row
+            to="/communities"
+            label="Communities"
+            icon={Users}
+            active={pathname.startsWith('/communities')}
+          />
         </Category>
 
         <Category label={`People — ${creators.length}`}>

@@ -6,6 +6,8 @@ import Avatar from '../ui/Avatar.jsx';
 import Menu from '../ui/Menu.jsx';
 import { useAuth } from '../../auth/context.js';
 import { useDeletePost } from '../../api/queries.js';
+import ImageGrid from './ImageGrid.jsx';
+import PostActions from './PostActions.jsx';
 import { fullDate, timeAgo } from '../../lib/format.js';
 import { shareLink } from '../../lib/share.js';
 
@@ -13,6 +15,9 @@ const PREVIEW = 320;
 
 // A written story in the feed
 export default function PostItem({ post, avatar = '', index = 0 }) {
+  // The API now carries profile_pic_url on every post; `avatar` stays as a
+  // fallback for callers that still pass one in.
+  const pic = post.profile_pic_url || avatar;
   const { user } = useAuth();
   const navigate = useNavigate();
   const deletePost = useDeletePost();
@@ -53,7 +58,7 @@ export default function PostItem({ post, avatar = '', index = 0 }) {
     >
       <header className="flex items-start gap-3.5">
         <Link to={profileLink} className="shrink-0 rounded-full border-2 border-[var(--c-paper)]">
-          <Avatar name={name} src={avatar} size={48} />
+          <Avatar name={name} src={pic} size={48} />
         </Link>
         <div className="min-w-0 flex-1">
           <Link to={profileLink} className="text-[17px] font-bold uppercase tracking-wide hover:underline">
@@ -81,12 +86,16 @@ export default function PostItem({ post, avatar = '', index = 0 }) {
           </button>
         )}
 
-        <div className="mt-4 flex items-center gap-2.5">
+        <ImageGrid images={post.images} alt={post.title} />
+
+        <div className="mt-4 flex flex-wrap items-center gap-2.5">
           <span className="pill pointer-events-none">
             <BookOpen size={17} /> {minutes} min read
           </span>
           <span className="pill pointer-events-none !border-ember/40 !text-peach">#story</span>
         </div>
+
+        <PostActions post={post} />
       </div>
     </motion.article>
   );
