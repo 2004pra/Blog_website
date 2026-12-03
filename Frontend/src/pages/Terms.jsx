@@ -43,6 +43,16 @@ const SECTIONS = [
     ],
   },
   {
+    title: 'What Koma collects',
+    items: [
+      'Signing in uses your Google account. Koma receives only your name, email address and profile photo — never your password, contacts, Gmail, Drive or any other Google data.',
+      'We store that profile information, the posts, videos and comments you choose to publish, and who you follow.',
+      'Videos and images you upload are stored with Cloudinary, our media host. Everything else is stored in our own database.',
+      'Your information is never sold, and it is not shared with anyone outside the services needed to run Koma.',
+      'To have your account and everything on it deleted, email support@koma.app and we will remove it.',
+    ],
+  },
+  {
     title: 'Product status',
     items: [
       'Followers and following are live.',
