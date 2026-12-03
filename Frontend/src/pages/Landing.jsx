@@ -11,7 +11,7 @@ import {
 import { ArrowRight, Heart, MessageCircle, PenLine, Play, Sparkles, Users, Zap } from 'lucide-react';
 import { usePosts, useVideos } from '../api/queries.js';
 import { avatarMap, creatorsFrom } from '../lib/feed.js';
-import { compact, plural, videoThumbnail } from '../lib/format.js';
+import { THUMB, compact, plural, videoThumbnail } from '../lib/format.js';
 import Logo from '../components/ui/Logo.jsx';
 import Button from '../components/ui/Button.jsx';
 import Avatar from '../components/ui/Avatar.jsx';
@@ -61,7 +61,7 @@ function VideoTile({ video, className = '' }) {
     <div className={`overflow-hidden rounded-3xl border border-white/10 bg-surface shadow-2xl shadow-black/50 ${className}`}>
       <div className="relative aspect-video bg-elevated">
         {video && (
-          <img src={videoThumbnail(video.video_url, 480)} alt="" className="h-full w-full object-cover" />
+          <img src={videoThumbnail(video.video_url, THUMB.card)} alt="" className="h-full w-full object-cover" />
         )}
         <span className="absolute inset-0 flex items-center justify-center">
           <span className="flex h-11 w-11 items-center justify-center rounded-full bg-white/90 text-black shadow-lg">
@@ -164,7 +164,7 @@ function Marquee({ videos, reverse = false }) {
           >
             {video.video_url ? (
               <img
-                src={videoThumbnail(video.video_url, 480)}
+                src={videoThumbnail(video.video_url, THUMB.small)}
                 alt=""
                 loading="lazy"
                 className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-110"

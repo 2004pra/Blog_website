@@ -5,7 +5,7 @@ import { ChevronLeft, Eye, FileText, Play, Search } from 'lucide-react';
 import { usePosts, useVideos } from '../api/queries.js';
 import { useAuth } from '../auth/context.js';
 import { avatarMap, creatorsFrom, trendingFrom } from '../lib/feed.js';
-import { compact, videoThumbnail } from '../lib/format.js';
+import { THUMB, compact, videoThumbnail } from '../lib/format.js';
 import Avatar from '../components/ui/Avatar.jsx';
 import { Tag } from '../components/ui/bits.jsx';
 
@@ -90,7 +90,7 @@ export default function SidePanel({ collapsed, onToggle }) {
                         {kind === 'video' ? (
                           <span className="relative h-16 w-16 shrink-0 overflow-hidden rounded-xl bg-elevated">
                             <img
-                              src={videoThumbnail(data.video_url, 240)}
+                              src={videoThumbnail(data.video_url, THUMB.small)}
                               alt=""
                               loading="lazy"
                               className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-110"

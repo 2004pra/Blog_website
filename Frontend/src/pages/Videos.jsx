@@ -10,7 +10,7 @@ import Avatar from '../components/ui/Avatar.jsx';
 import Button from '../components/ui/Button.jsx';
 import { EmptyState, Page, WakeNote } from '../components/ui/bits.jsx';
 import useSlowLoading from '../hooks/useSlowLoading.js';
-import { cn, compact, timeAgo, timestamp, videoThumbnail } from '../lib/format.js';
+import { THUMB, cn, compact, timeAgo, timestamp, videoThumbnail } from '../lib/format.js';
 import { matchesQuery } from '../lib/feed.js';
 
 const SORTS = [
@@ -31,7 +31,7 @@ function Featured({ video }) {
         className="group relative mb-8 block overflow-hidden rounded-[32px] border border-line"
       >
         <img
-          src={videoThumbnail(video.video_url, 1280)}
+          src={videoThumbnail(video.video_url, THUMB.full)}
           alt=""
           className="absolute inset-0 h-full w-full scale-110 object-cover opacity-60 blur-2xl"
         />
@@ -59,7 +59,7 @@ function Featured({ video }) {
           </div>
           <div className="order-1 overflow-hidden rounded-3xl border border-white/10 shadow-2xl lg:order-2">
             <img
-              src={videoThumbnail(video.video_url, 1280)}
+              src={videoThumbnail(video.video_url, THUMB.full)}
               alt=""
               className="aspect-video w-full object-cover transition-transform duration-700 group-hover:scale-105"
             />

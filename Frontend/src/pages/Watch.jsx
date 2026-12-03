@@ -13,7 +13,7 @@ import FollowButton from '../components/FollowButton.jsx';
 import Avatar from '../components/ui/Avatar.jsx';
 import Button from '../components/ui/Button.jsx';
 import { EmptyState, Page } from '../components/ui/bits.jsx';
-import { cn, compact, fullDate, timeAgo, timestamp, videoThumbnail } from '../lib/format.js';
+import { THUMB, cn, compact, fullDate, timeAgo, timestamp, videoThumbnail } from '../lib/format.js';
 import { shareLink } from '../lib/share.js';
 
 export default function Watch() {
@@ -80,7 +80,7 @@ export default function Watch() {
           {/* Ambient glow: a blurred copy of the poster behind the player */}
           <div className="relative">
             <img
-              src={videoThumbnail(video.video_url, 640)}
+              src={videoThumbnail(video.video_url, THUMB.small)}
               alt=""
               aria-hidden="true"
               className="pointer-events-none absolute inset-0 h-full w-full scale-105 rounded-3xl object-cover opacity-50 blur-3xl saturate-150"
@@ -88,6 +88,7 @@ export default function Watch() {
             <VideoPlayer
               key={video.id}
               video={video}
+              preload="metadata"
               rounded="rounded-3xl"
               className="relative border border-white/10 shadow-2xl"
               onFirstPlay={() => isAuthed && recordView.mutate(video.id)}

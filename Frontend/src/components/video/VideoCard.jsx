@@ -1,15 +1,15 @@
-import { useRef, useState } from 'react';
+import { useRef } from 'react';
 import { Link } from 'react-router-dom';
 import { motion, useMotionValue, useSpring, useTransform } from 'motion/react';
 import { Play } from 'lucide-react';
 import Avatar from '../ui/Avatar.jsx';
-import { compact, timeAgo, videoStream, videoThumbnail } from '../../lib/format.js';
+import { THUMB, compact, timeAgo, videoThumbnail } from '../../lib/format.js';
 
-// Grid card: tilts toward the pointer and starts a silent preview on hover
+// Grid card: tilts toward the pointer.
+// Deliberately no hover video preview — that streamed the real file on every
+// hover and was the single biggest drain on the Cloudinary bandwidth quota.
 export default function VideoCard({ video, index = 0, compactLayout = false }) {
   const ref = useRef(null);
-  const [previewing, setPreviewing] = useState(false);
-  const hoverTimer = useRef(null);
 
   const px = useMotionValue(0.5);
   const py = useMotionValue(0.5);
@@ -22,13 +22,7 @@ export default function VideoCard({ video, index = 0, compactLayout = false }) {
     py.set((e.clientY - rect.top) / rect.height);
   };
 
-  const onEnter = () => {
-    hoverTimer.current = setTimeout(() => setPreviewing(true), 450);
-  };
-
   const onLeave = () => {
-    clearTimeout(hoverTimer.current);
-    setPreviewing(false);
     px.set(0.5);
     py.set(0.5);
   };
@@ -38,7 +32,7 @@ export default function VideoCard({ video, index = 0, compactLayout = false }) {
       <Link to={`/watch/${video.id}`} className="group flex gap-3 rounded-2xl p-1.5 transition-colors hover:bg-hover/60">
         <span className="relative aspect-video w-40 shrink-0 overflow-hidden rounded-xl bg-elevated">
           <img
-            src={videoThumbnail(video.video_url, 320)}
+            src={videoThumbnail(video.video_url, THUMB.small)}
             alt=""
             loading="lazy"
             className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
@@ -67,33 +61,20 @@ export default function VideoCard({ video, index = 0, compactLayout = false }) {
         <motion.div
           ref={ref}
           onPointerMove={onMove}
-          onPointerEnter={onEnter}
           onPointerLeave={onLeave}
           style={{ rotateX, rotateY, transformStyle: 'preserve-3d' }}
           className="relative aspect-video overflow-hidden rounded-[22px] border border-line bg-elevated shadow-lg shadow-black/20 transition-shadow duration-500 group-hover:shadow-2xl group-hover:shadow-brand/10"
         >
           <img
-            src={videoThumbnail(video.video_url, 720)}
+            src={videoThumbnail(video.video_url, THUMB.card)}
             alt=""
             loading="lazy"
             className="h-full w-full object-cover transition-transform duration-700 ease-[var(--ease-spring)] group-hover:scale-[1.06]"
           />
-          {previewing && (
-            <video
-              src={videoStream(video.video_url, 'saver')}
-              muted
-              autoPlay
-              loop
-              playsInline
-              className="absolute inset-0 h-full w-full object-cover"
-            />
-          )}
           <span className="absolute inset-0 bg-gradient-to-t from-black/50 via-transparent to-transparent opacity-0 transition-opacity duration-300 group-hover:opacity-100" />
-          {!previewing && (
-            <span className="absolute inset-0 m-auto flex h-14 w-14 scale-75 items-center justify-center rounded-full bg-white/90 text-black opacity-0 shadow-xl transition-all duration-300 group-hover:scale-100 group-hover:opacity-100">
-              <Play size={22} fill="currentColor" className="ml-0.5" />
-            </span>
-          )}
+          <span className="absolute inset-0 m-auto flex h-14 w-14 scale-75 items-center justify-center rounded-full bg-white/90 text-black opacity-0 shadow-xl transition-all duration-300 group-hover:scale-100 group-hover:opacity-100">
+            <Play size={22} fill="currentColor" className="ml-0.5" />
+          </span>
           <span className="absolute left-3 top-3 rounded-full bg-black/55 px-2.5 py-1 text-[11px] font-semibold text-white backdrop-blur">
             {compact(video.views)} views
           </span>

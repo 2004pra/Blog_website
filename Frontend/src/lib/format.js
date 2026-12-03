@@ -67,8 +67,16 @@ export function formatDuration(totalSeconds) {
   return `${m}:${String(s).padStart(2, '0')}`;
 }
 
+// Only these three poster widths — every distinct width is another derived image
+// Cloudinary stores and bills for, so new call sites must reuse one of them.
+export const THUMB = {
+  small: 400, // sidebar rows, up-next list, marquee, blurred backdrops
+  card: 800, // feed and grid cards
+  full: 1280, // players and hero banners
+};
+
 // Cloudinary tricks: a poster frame and a size/quality-tuned stream from the same URL.
-export function videoThumbnail(url = '', width = 720) {
+export function videoThumbnail(url = '', width = THUMB.card) {
   if (!url) return '';
   if (url.includes('/upload/')) {
     const withTransform = url.replace(

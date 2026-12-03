@@ -11,7 +11,7 @@ import {
   Volume2,
   VolumeX,
 } from 'lucide-react';
-import { cn, formatDuration, videoStream, videoThumbnail } from '../../lib/format.js';
+import { THUMB, cn, formatDuration, videoStream, videoThumbnail } from '../../lib/format.js';
 
 // Only one video plays at a time across the whole app
 let activeVideo = null;
@@ -22,7 +22,17 @@ const QUALITIES = [
   { id: 'saver', label: 'Data saver' },
 ];
 
-export default function VideoPlayer({ video, onFirstPlay, className = '', rounded = 'rounded-2xl', autoPlay = false }) {
+// `preload` defaults to "none" so a feed full of players costs nothing until
+// someone presses play. The watch page passes "metadata" — one video, and the
+// duration is worth the few KB.
+export default function VideoPlayer({
+  video,
+  onFirstPlay,
+  className = '',
+  rounded = 'rounded-2xl',
+  autoPlay = false,
+  preload = 'none',
+}) {
   const wrapRef = useRef(null);
   const videoRef = useRef(null);
   const firedRef = useRef(false);
@@ -153,8 +163,8 @@ export default function VideoPlayer({ video, onFirstPlay, className = '', rounde
       <video
         ref={videoRef}
         src={src}
-        poster={videoThumbnail(video.video_url, 1280)}
-        preload="metadata"
+        poster={videoThumbnail(video.video_url, THUMB.full)}
+        preload={preload}
         playsInline
         autoPlay={autoPlay}
         controlsList="nodownload noplaybackrate"

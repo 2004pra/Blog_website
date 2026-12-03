@@ -10,7 +10,9 @@ import Button from '../components/ui/Button.jsx';
 import { Page } from '../components/ui/bits.jsx';
 import { cn } from '../lib/format.js';
 
-const MAX_MB = 100;
+// Cloudinary's free tier allows 100 MB, but every upload also costs bandwidth
+// on each view, so keep files small enough that watching them stays cheap.
+const MAX_MB = 30;
 
 export default function UploadVideo() {
   const navigate = useNavigate();
