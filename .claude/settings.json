@@ -32,10 +32,9 @@
       "Read(//d/Better_assignment_Main/**)"
     ],
     "deny": [
-      "Bash(git push:*)",
-      "Bash(npx wrangler deploy:*)",
       "Read(//d/Better_assignment_Main/Backend-node/.dev.vars)",
       "Read(//d/Better_assignment_Main/Backend/.env)"
-    ]
+    ],
+    "comment": "git push and wrangler deploy are deliberately left out of allow, so they prompt each time (CLAUDE.md: ask before pushing or deploying). They are not in deny, which would block them outright."
   }
 }
