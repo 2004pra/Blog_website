@@ -6,6 +6,7 @@ import SidePanel from './SidePanel.jsx';
 import TopBar from './TopBar.jsx';
 import TabBar from './TabBar.jsx';
 import CreateModal from './CreateModal.jsx';
+import MobileDrawer from './MobileDrawer.jsx';
 import { CreateContext } from './createContext.js';
 import { useAuth } from '../auth/context.js';
 
@@ -16,6 +17,7 @@ export default function AppShell() {
   const { isAuthed } = useAuth();
   const navigate = useNavigate();
   const [createOpen, setCreateOpen] = useState(false);
+  const [menuOpen, setMenuOpen] = useState(false);
   const [panelCollapsed, setPanelCollapsed] = useState(
     () => localStorage.getItem('koma-panel') === 'collapsed'
   );
@@ -32,7 +34,9 @@ export default function AppShell() {
     else setCreateOpen(true);
   }, [isAuthed, navigate]);
 
-  const createValue = useMemo(() => ({ openCreate }), [openCreate]);
+  const openMenu = useCallback(() => setMenuOpen(true), []);
+  const closeMenu = useCallback(() => setMenuOpen(false), []);
+  const createValue = useMemo(() => ({ openCreate, openMenu }), [openCreate, openMenu]);
 
   return (
     <CreateContext.Provider value={createValue}>
@@ -53,6 +57,7 @@ export default function AppShell() {
         </div>
 
         <TabBar />
+        <MobileDrawer open={menuOpen} onClose={closeMenu} />
         <CreateModal open={createOpen} onClose={() => setCreateOpen(false)} />
       </div>
     </CreateContext.Provider>

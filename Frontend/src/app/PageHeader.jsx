@@ -1,13 +1,11 @@
 import { Link, useNavigate } from 'react-router-dom';
-import { ArrowLeft, Search, SquarePlus } from 'lucide-react';
-import Logo from '../components/ui/Logo.jsx';
-import Avatar from '../components/ui/Avatar.jsx';
+import { ArrowLeft, Menu, Search } from 'lucide-react';
 import { useAuth } from '../auth/context.js';
 import { useCreate } from './createContext.js';
 import { cn } from '../lib/format.js';
 
 // Sticky page header: title, optional subtitle, and the mobile action
-// cluster. Desktop gets its chrome from TopBar instead.
+// controls (menu, search). Desktop gets its chrome from TopBar instead.
 export default function PageHeader({
   title,
   subtitle,
@@ -16,14 +14,14 @@ export default function PageHeader({
   children,
   className = '',
 }) {
-  const { user, isAuthed } = useAuth();
-  const { openCreate } = useCreate();
+  const { isAuthed } = useAuth();
+  const { openMenu } = useCreate();
   const navigate = useNavigate();
 
   return (
     <header
       className={cn(
-        'sticky top-0 z-20 -mx-4 mb-5 flex items-center gap-3 bg-bg px-4 py-3 sm:-mx-6 sm:px-6 md:static md:bg-transparent',
+        'sticky top-0 z-20 -mx-4 mb-4 flex items-center gap-2 bg-bg px-4 py-2 sm:-mx-6 sm:px-6 md:static md:mb-5 md:gap-3 md:bg-transparent',
         'border-b border-line md:py-4',
         className
       )}
@@ -38,44 +36,34 @@ export default function PageHeader({
           <ArrowLeft size={20} />
         </button>
       ) : (
-        <Link to="/" className="md:hidden" aria-label="Koma home">
-          <Logo size={30} />
-        </Link>
+        <button
+          type="button"
+          onClick={openMenu}
+          aria-label="Open menu"
+          className="-ml-2 flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-soft active:bg-hover md:hidden"
+        >
+          <Menu size={22} />
+        </button>
       )}
 
       <div className="min-w-0 flex-1">
-        <h1 className="truncate text-xl md:text-[24px]">{title}</h1>
-        {subtitle && <p className="truncate text-sm text-muted">{subtitle}</p>}
+        <h1 className="truncate text-[18px] md:text-[24px]">{title}</h1>
+        {subtitle && <p className="truncate text-[12.5px] text-muted md:text-sm">{subtitle}</p>}
       </div>
 
       {children}
 
       {actions && (
-        <div className="flex shrink-0 items-center gap-1 rounded-2xl border border-line bg-panel p-1 md:hidden">
-          <button
-            type="button"
-            onClick={openCreate}
-            aria-label="Create"
-            className="hidden h-9 w-9 items-center justify-center rounded-xl text-soft transition-colors hover:bg-hover hover:text-text sm:flex"
-          >
-            <SquarePlus size={19} />
-          </button>
+        <div className="-mr-2 flex shrink-0 items-center md:hidden">
           <Link
             to="/search"
             aria-label="Search"
-            className="flex h-9 w-9 items-center justify-center rounded-xl text-soft transition-colors hover:bg-hover hover:text-text"
+            className="flex h-10 w-10 items-center justify-center rounded-full text-soft active:bg-hover"
           >
-            <Search size={19} />
+            <Search size={21} />
           </Link>
-          {isAuthed ? (
-            <Link to="/profile" aria-label="Your profile" className="ml-0.5">
-              <Avatar name={user.username} src={user.profile_pic_url} size={34} />
-            </Link>
-          ) : (
-            <Link
-              to="/login"
-              className="ml-0.5 rounded-xl bg-ember px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-ember-hi"
-            >
+          {!isAuthed && (
+            <Link to="/login" className="ml-1 mr-2 rounded-full bg-ember px-3.5 py-1.5 text-[13px] font-semibold text-white">
               Log in
             </Link>
           )}

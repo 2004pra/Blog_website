@@ -25,7 +25,7 @@ export default function LikeButton({ videoId, size = 'md', className = '' }) {
     }
     if (toggle.isPending) return;
     if (!liked) setBurst((n) => n + 1);
-    toggle.mutate();
+    toggle.mutate(!liked);
   };
 
   const iconSize = size === 'lg' ? 22 : 18;

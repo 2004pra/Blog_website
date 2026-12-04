@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { motion, useMotionValue, useSpring, useTransform } from 'motion/react';
 import { Play } from 'lucide-react';
 import Avatar from '../ui/Avatar.jsx';
+import { CommunityTag } from '../feed/Byline.jsx';
 import { THUMB, compact, timeAgo, videoThumbnail } from '../../lib/format.js';
 
 // Grid card: tilts toward the pointer.
@@ -95,6 +96,7 @@ export default function VideoCard({ video, index = 0, compactLayout = false }) {
             <p className="mt-0.5 text-[13px] text-muted">
               {video.username} · {timeAgo(video.created_at)}
             </p>
+            <CommunityTag communityId={video.community_id} className="mt-1.5" />
           </div>
         </div>
       </Link>

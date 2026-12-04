@@ -7,7 +7,7 @@ import { usePosts, useVideos } from '../api/queries.js';
 import { useAuth } from '../auth/context.js';
 import { avatarMap, buildFeed } from '../lib/feed.js';
 import { useCreate } from '../app/createContext.js';
-import Logo from '../components/ui/Logo.jsx';
+import MobileTopBar from '../app/MobileTopBar.jsx';
 import PostItem from '../components/feed/PostItem.jsx';
 import VideoPostItem from '../components/feed/VideoPostItem.jsx';
 import Button from '../components/ui/Button.jsx';
@@ -55,8 +55,8 @@ function LoadMore({ onVisible }) {
 export default function Home() {
   const { user, isAuthed } = useAuth();
   const lenis = useLenis();
-  const postsQuery = usePosts({ feed: true });
-  const videosQuery = useVideos({ feed: true });
+  const postsQuery = usePosts();
+  const videosQuery = useVideos();
   const { openCreate } = useCreate();
   const [params, setParams] = useSearchParams();
   const tab = ['post', 'video'].includes(params.get('t')) ? params.get('t') : 'all';
@@ -86,6 +86,11 @@ export default function Home() {
     lenis ? lenis.scrollTo(0) : window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
+  const pickTab = (id) => {
+    setTab(id);
+    setLimit(PAGE_SIZE);
+  };
+
   const tabs = [
     { id: 'all', label: 'For you' },
     { id: 'post', label: 'Stories' },
@@ -94,11 +99,27 @@ export default function Home() {
 
   return (
     <Page size="medium">
+      {/* Phones: compact bar with plain underline tabs */}
+      <MobileTopBar>
+        <div className="flex px-2">
+          {tabs.map((t) => (
+            <button
+              key={t.id}
+              type="button"
+              onClick={() => pickTab(t.id)}
+              className={cn(
+                '-mb-px border-b-2 px-3 py-2 text-[14px]',
+                tab === t.id ? 'border-ember font-semibold text-text' : 'border-transparent text-muted'
+              )}
+            >
+              {t.label}
+            </button>
+          ))}
+        </div>
+      </MobileTopBar>
+
       {/* Masthead */}
-      <header className="relative flex items-center gap-4 pb-6 pt-6 md:pt-8">
-        <span className="md:hidden">
-          <Logo size={30} />
-        </span>
+      <header className="relative hidden items-center gap-4 pb-6 pt-8 md:flex">
         <div className="relative min-w-0 flex-1 select-none">
           <h1 className="brush -rotate-[3deg] text-[44px] leading-none text-text sm:text-[64px]">
             The
@@ -119,16 +140,13 @@ export default function Home() {
       </header>
 
       {/* Feed tabs */}
-      <div className="sticky top-0 z-10 -mx-4 mb-2 bg-bg px-4 py-2 sm:-mx-6 sm:px-6 md:top-[76px] lg:hidden">
+      <div className="sticky top-0 z-10 -mx-4 mb-2 hidden bg-bg px-4 py-2 sm:-mx-6 sm:px-6 md:top-[76px] md:block lg:hidden">
         <div className="flex gap-1 rounded-2xl border-[1.5px] border-[var(--c-frame)] bg-panel p-1">
           {tabs.map((t) => (
             <button
               key={t.id}
               type="button"
-              onClick={() => {
-                setTab(t.id);
-                setLimit(PAGE_SIZE);
-              }}
+              onClick={() => pickTab(t.id)}
               className={cn(
                 'relative flex-1 rounded-xl py-2.5 text-[14px] font-semibold transition-colors',
                 tab === t.id ? 'text-white' : 'text-subtle hover:text-soft'

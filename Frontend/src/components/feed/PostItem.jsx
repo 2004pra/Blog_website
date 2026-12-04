@@ -9,6 +9,7 @@ import { useDeletePost } from '../../api/queries.js';
 import ImageGrid from './ImageGrid.jsx';
 import FileList from './FileList.jsx';
 import PostActions from './PostActions.jsx';
+import { CommunityTag, MobileByline } from './Byline.jsx';
 import { fullDate, timeAgo } from '../../lib/format.js';
 import { shareLink } from '../../lib/share.js';
 
@@ -55,9 +56,18 @@ export default function PostItem({ post, avatar = '', index = 0 }) {
       whileInView={{ opacity: 1, y: 0 }}
       viewport={{ once: true, margin: '-40px' }}
       transition={{ duration: 0.45, delay: Math.min(index, 4) * 0.04, ease: [0.22, 1, 0.36, 1] }}
-      className="frame mb-5 p-5"
+      className="frame feed-item mb-5 p-5"
     >
-      <header className="flex items-start gap-3.5">
+      <MobileByline
+        communityId={post.community_id}
+        name={name}
+        avatar={pic}
+        profileLink={profileLink}
+        createdAt={post.created_at}
+        menu={<Menu triggerClassName="-mr-2" items={menu} />}
+      />
+
+      <header className="hidden items-start gap-3.5 md:flex">
         <Link to={profileLink} className="shrink-0 rounded-full border-2 border-[var(--c-paper)]">
           <Avatar name={name} src={pic} size={48} />
         </Link>
@@ -68,13 +78,14 @@ export default function PostItem({ post, avatar = '', index = 0 }) {
           <p className="text-[14px] text-muted">
             @{name.toLowerCase()} · <time title={fullDate(post.created_at)}>{timeAgo(post.created_at)}</time>
           </p>
+          <CommunityTag communityId={post.community_id} className="mt-1.5" />
         </div>
         <Menu triggerClassName="-mr-1" items={menu} />
       </header>
 
-      <div className="mt-3 sm:pl-[62px]">
-        <h2 className="font-display text-[24px] font-bold leading-tight [overflow-wrap:anywhere]">{post.title}</h2>
-        <p className="mt-1.5 whitespace-pre-line text-[16.5px] leading-[1.65] text-soft [overflow-wrap:anywhere]">
+      <div className="mt-2 md:mt-3 md:pl-[62px]">
+        <h2 className="font-display text-[18px] font-bold leading-snug md:text-[24px] md:leading-tight [overflow-wrap:anywhere]">{post.title}</h2>
+        <p className="mt-1 whitespace-pre-line text-[15px] leading-[1.6] text-soft md:mt-1.5 md:text-[16.5px] md:leading-[1.65] [overflow-wrap:anywhere]">
           {shown}
         </p>
         {isLong && (
@@ -90,7 +101,7 @@ export default function PostItem({ post, avatar = '', index = 0 }) {
         <ImageGrid images={post.images} alt={post.title} />
         <FileList files={post.files} />
 
-        <div className="mt-4 flex flex-wrap items-center gap-2.5">
+        <div className="mt-4 hidden flex-wrap items-center gap-2.5 md:flex">
           <span className="pill pointer-events-none">
             <BookOpen size={17} /> {minutes} min read
           </span>

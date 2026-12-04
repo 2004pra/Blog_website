@@ -1,6 +1,6 @@
 import { oid, targetFilter } from '../lib/db.js';
 import { requireAuth } from '../lib/auth.js';
-import { bad, notFound } from '../lib/respond.js';
+import { bad, notFound, readJson } from '../lib/respond.js';
 import { linkFor, notify, trim } from '../lib/notify.js';
 
 const TYPES = { post: 'posts', video: 'videos' };
@@ -14,19 +14,27 @@ async function resolveTarget(db, type, id) {
   return doc;
 }
 
-// POST /likes/:targetType/:targetId  — toggles
+// POST /likes/:targetType/:targetId  { liked? }
+// With `liked` in the body it sets that state, so sending it twice is
+// harmless and the client can safely retry a request that got lost on the
+// way back. Without it, it toggles (older clients).
 export async function toggleLikeOn(request, env, { targetType, targetId }, getDb) {
   const userId = await requireAuth(request, env);
+  const { liked: wanted } = await readJson(request);
   const db = await getDb();
   const target = await resolveTarget(db, targetType, targetId);
 
   const likes = db.collection('likes');
   const filter = { user_id: userId, ...targetFilter(targetType, targetId) };
   const existing = await likes.findOne(filter);
+  const want = typeof wanted === 'boolean' ? wanted : !existing;
 
   let liked;
-  if (existing) {
-    await likes.deleteOne({ _id: existing._id });
+  if (Boolean(existing) === want) {
+    liked = want; // already in the asked-for state
+  } else if (existing) {
+    // Old rows may exist in both shapes, so clear every match, not just one.
+    await likes.deleteMany(filter);
     liked = false;
   } else {
     const doc = {

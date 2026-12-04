@@ -38,7 +38,8 @@ export default function PostActions({ post }) {
 
   const onLike = () => {
     if (!isAuthed) return requireLogin();
-    return toggle.mutate();
+    if (toggle.isPending) return false;
+    return toggle.mutate(!liked);
   };
 
   const onComment = (e) => {
@@ -49,7 +50,7 @@ export default function PostActions({ post }) {
   };
 
   return (
-    <div className="mt-3 border-t border-line pt-3">
+    <div className="mt-2 pt-1 md:mt-3 md:border-t md:border-line md:pt-3">
       <div className="flex items-center gap-2">
         <button
           type="button"

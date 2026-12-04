@@ -173,18 +173,22 @@ export function CommunityList() {
           }
         />
       ) : (
-        <div className="space-y-3">
+        <div className="space-y-3 max-md:-mx-4 max-md:space-y-0">
           {communities.map((c) => (
-            <div key={c.id} className="card flex items-center gap-3.5 p-4">
+            <div
+              key={c.id}
+              className="card flex items-center gap-3.5 p-4 max-md:gap-3 max-md:rounded-none max-md:border-x-0 max-md:border-t-0 max-md:bg-transparent max-md:px-4 max-md:py-3"
+            >
               <Link to={`/communities/${c.slug}`} className="shrink-0">
-                <Avatar name={c.name} src={c.avatar_url} size={48} />
+                <Avatar name={c.name} src={c.avatar_url} size={44} />
               </Link>
               <div className="min-w-0 flex-1">
                 <Link
                   to={`/communities/${c.slug}`}
-                  className="block truncate text-[16px] font-bold hover:text-ember"
+                  className="block truncate text-[16px] font-bold hover:text-ember max-md:text-[15px]"
                 >
-                  {c.name}
+                  <span className="md:hidden">c/{c.slug}</span>
+                  <span className="max-md:hidden">{c.name}</span>
                 </Link>
                 <p className="truncate text-[13px] text-muted">
                   {c.description || plural(c.members, 'member')}
@@ -282,9 +286,9 @@ export default function Community() {
     <Page size="medium">
       <PageHeader title={community.name} subtitle={`${compact(community.members)} members`} back />
 
-      <div className="card overflow-hidden">
+      <div className="card overflow-hidden max-md:-mx-4 max-md:-mt-4 max-md:rounded-none max-md:border-x-0 max-md:border-t-0">
         <div
-          className="h-28 bg-elevated sm:h-36"
+          className="h-24 bg-elevated sm:h-36"
           style={
             community.banner_url
               ? {
@@ -296,11 +300,14 @@ export default function Community() {
           }
         />
         <div className="flex flex-wrap items-end gap-3 p-4">
-          <span className="-mt-12 rounded-full border-4 border-surface">
-            <Avatar name={community.name} src={community.avatar_url} size={72} />
+          <span className="-mt-12 rounded-full border-4 border-surface max-md:-mt-10">
+            <Avatar name={community.name} src={community.avatar_url} size={64} />
           </span>
           <div className="min-w-0 flex-1">
-            <h2 className="text-[22px]">{community.name}</h2>
+            <h2 className="text-[22px] max-md:text-[19px]">{community.name}</h2>
+            <p className="text-[13px] text-muted md:hidden">
+              c/{community.slug} · {plural(community.members, 'member')}
+            </p>
             {community.description && (
               <p className="mt-1 text-[14px] leading-relaxed text-muted">{community.description}</p>
             )}
@@ -363,7 +370,7 @@ export default function Community() {
         )}
       </div>
 
-      <div className="mt-5 flex gap-1 border-b border-line">
+      <div className="mt-5 flex gap-1 border-b border-line max-md:-mx-4 max-md:mt-0 max-md:px-2">
         {TABS.map(([key, label]) => (
           <button
             key={key}
@@ -379,7 +386,7 @@ export default function Community() {
         ))}
       </div>
 
-      <div className="mt-5">
+      <div className="mt-5 max-md:mt-0">
         {tab === 'feed' &&
           (feed.length === 0 ? (
             <EmptyState

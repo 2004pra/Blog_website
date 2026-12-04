@@ -10,6 +10,7 @@ import VideoCard from '../components/video/VideoCard.jsx';
 import LikeButton from '../components/video/LikeButton.jsx';
 import Comments from '../components/video/Comments.jsx';
 import FollowButton from '../components/FollowButton.jsx';
+import { CommunityTag } from '../components/feed/Byline.jsx';
 import Avatar from '../components/ui/Avatar.jsx';
 import Button from '../components/ui/Button.jsx';
 import { EmptyState, Page } from '../components/ui/bits.jsx';
@@ -24,10 +25,8 @@ export default function Watch() {
   const [descOpen, setDescOpen] = useState(false);
 
   const video = videos.find((v) => v.id === videoId);
-  // Community videos only suggest others from the same community; public
-  // videos only suggest public ones.
   const upNext = videos
-    .filter((v) => v.id !== videoId && (v.community_id ?? null) === (video?.community_id ?? null))
+    .filter((v) => v.id !== videoId)
     .sort((a, b) => {
       // Same creator first, then newest
       const sameA = a.user_id === video?.user_id ? 1 : 0;
@@ -105,6 +104,7 @@ export default function Watch() {
           >
             {video.title}
           </motion.h1>
+          <CommunityTag communityId={video.community_id} className="mt-2" />
 
           <div className="mt-4 flex flex-wrap items-center gap-3">
             <Link to={profileLink} className="flex items-center gap-3">

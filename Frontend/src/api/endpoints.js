@@ -47,10 +47,12 @@ export const api = {
   // Likes — work on both 'post' and 'video' targets
   likeCount: (id) => request(`/likes/like_count/${id}`),
   likeStatus: (id) => request(`/likes/status/${id}`, { auth: true }),
-  toggleLike: (id) => request(`/likes/likes/${id}`, { method: 'POST', auth: true }),
+  toggleLike: (id, liked) =>
+    request(`/likes/likes/${id}`, { method: 'POST', auth: true, body: { liked } }),
   likeCountOn: (type, id) => request(`/likes/count/${type}/${id}`),
   likeStatusOn: (type, id) => request(`/likes/state/${type}/${id}`, { auth: true }),
-  toggleLikeOn: (type, id) => request(`/likes/${type}/${id}`, { method: 'POST', auth: true }),
+  toggleLikeOn: (type, id, liked) =>
+    request(`/likes/${type}/${id}`, { method: 'POST', auth: true, body: { liked } }),
 
   // Comments — same two target types
   commentsOn: (type, id) => request(`/comments/${type}/${id}`, { auth: true }),

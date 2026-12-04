@@ -67,7 +67,7 @@ function Featured({ video }) {
 
 export default function Videos() {
   const { isAuthed } = useAuth();
-  const { data: videos = [], isLoading, isError, refetch } = useVideos({ feed: true });
+  const { data: videos = [], isLoading, isError, refetch } = useVideos();
   const slow = useSlowLoading(isLoading);
   const [query, setQuery] = useState('');
   const [sort, setSort] = useState('new');

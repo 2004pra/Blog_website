@@ -8,29 +8,21 @@ import { useAuth } from '../auth/context.js';
 const MINUTE = 60 * 1000;
 
 // ── Feed data ───────────────────────────────────────────────────
-// Anything published into a community belongs to that community's page only.
-// `{ feed: true }` drops those items for the public feeds (Home, Videos,
-// trending, search). Lookups by id (Watch, editing, profiles) leave it off so
-// a community item can still be opened and edited.
-const outsideCommunities = (items) => items.filter((item) => !item.community_id);
-
-export function usePosts({ feed = false } = {}) {
+export function usePosts() {
   return useQuery({
     queryKey: ['posts'],
     queryFn: api.posts,
     staleTime: 30 * 1000,
     refetchInterval: MINUTE, // powers the "Show new posts" bar
-    select: feed ? outsideCommunities : undefined,
   });
 }
 
-export function useVideos({ feed = false } = {}) {
+export function useVideos() {
   return useQuery({
     queryKey: ['videos'],
     queryFn: api.videos,
     staleTime: 30 * 1000,
     refetchInterval: MINUTE,
-    select: feed ? outsideCommunities : undefined,
   });
 }
 
@@ -57,10 +49,46 @@ export function useLikeStatus(videoId) {
 }
 
 // Optimistic: the heart fills instantly, then syncs with the server's answer
+// A like can be saved by the server and still come back as a network error
+// (the Worker ran out of CPU time after the write, or the phone changed
+// networks). Resending blindly would undo it on older servers, so on a
+// network failure ask what the server holds now, and only resend if the
+// like really didn't land. `want` is the state the tap asked for.
+async function sendLike({ send, readStatus, readCount }, want) {
+  try {
+    return await send(want);
+  } catch (err) {
+    if (err?.status !== 0) throw err;
+    await new Promise((resolve) => setTimeout(resolve, 600));
+    const status = await readStatus().catch(() => null);
+    if (!status) throw err;
+    if (Boolean(status.liked) === want) {
+      const count = await readCount().catch(() => null);
+      return { liked: want, likes: count?.likes };
+    }
+    return send(want);
+  }
+}
+
+// Server answer → cache. The count is skipped if the recheck couldn't get it.
+function applyLike(queryClient, statusKey, countKey, data) {
+  queryClient.setQueryData(statusKey, { liked: Boolean(data?.liked) });
+  if (typeof data?.likes === 'number') queryClient.setQueryData(countKey, { likes: data.likes });
+}
+
+// mutate(want): true to like, false to unlike.
 export function useToggleLike(videoId) {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: () => api.toggleLike(videoId),
+    mutationFn: (want) =>
+      sendLike(
+        {
+          send: (liked) => api.toggleLike(videoId, liked),
+          readStatus: () => api.likeStatus(videoId),
+          readCount: () => api.likeCount(videoId),
+        },
+        want
+      ),
     onMutate: async () => {
       await queryClient.cancelQueries({ queryKey: ['likeStatus', videoId] });
       await queryClient.cancelQueries({ queryKey: ['likeCount', videoId] });
@@ -73,10 +101,7 @@ export function useToggleLike(videoId) {
       });
       return { prevStatus, prevCount };
     },
-    onSuccess: (data) => {
-      queryClient.setQueryData(['likeStatus', videoId], { liked: Boolean(data?.liked) });
-      queryClient.setQueryData(['likeCount', videoId], { likes: Number(data?.likes || 0) });
-    },
+    onSuccess: (data) => applyLike(queryClient, ['likeStatus', videoId], ['likeCount', videoId], data),
     onError: (error, _vars, context) => {
       queryClient.setQueryData(['likeStatus', videoId], context?.prevStatus);
       queryClient.setQueryData(['likeCount', videoId], context?.prevCount);
@@ -276,7 +301,15 @@ export function useToggleReaction(type, id) {
   const statusKey = ['likeStatusOn', type, id];
 
   return useMutation({
-    mutationFn: () => api.toggleLikeOn(type, id),
+    mutationFn: (want) =>
+      sendLike(
+        {
+          send: (liked) => api.toggleLikeOn(type, id, liked),
+          readStatus: () => api.likeStatusOn(type, id),
+          readCount: () => api.likeCountOn(type, id),
+        },
+        want
+      ),
     onMutate: async () => {
       await Promise.all([
         queryClient.cancelQueries({ queryKey: countKey }),
@@ -291,10 +324,7 @@ export function useToggleReaction(type, id) {
       });
       return { prevCount, prevStatus };
     },
-    onSuccess: (data) => {
-      queryClient.setQueryData(statusKey, { liked: Boolean(data?.liked) });
-      queryClient.setQueryData(countKey, { likes: Number(data?.likes || 0) });
-    },
+    onSuccess: (data) => applyLike(queryClient, statusKey, countKey, data),
     onError: (error, _vars, context) => {
       if (context?.prevCount !== undefined) queryClient.setQueryData(countKey, context.prevCount);
       if (context?.prevStatus !== undefined) queryClient.setQueryData(statusKey, context.prevStatus);
@@ -333,6 +363,19 @@ export function useCommunities() {
     queryFn: api.communities,
     staleTime: MINUTE,
   });
+}
+
+// The community a post or video was published into, or null. Shares the
+// cached list above, so a feed full of tags costs one request, not one each.
+export function useCommunityFor(id) {
+  const { data } = useQuery({
+    queryKey: ['communities'],
+    queryFn: api.communities,
+    staleTime: MINUTE,
+    enabled: Boolean(id),
+  });
+  if (!id) return null;
+  return (data || []).find((c) => c.id === id) || null;
 }
 
 export function useCommunity(slug) {
