@@ -3,6 +3,7 @@ import { Link, Navigate, useParams } from 'react-router-dom';
 import { AnimatePresence, motion } from 'motion/react';
 import { Camera, Check, Clapperboard, Feather, ImagePlus, Loader2, LogOut, Pencil, Share2, Trash2, UserX, X } from 'lucide-react';
 import { toast } from 'sonner';
+import { useQueryClient } from '@tanstack/react-query';
 import { useAuth } from '../auth/context.js';
 import { useDeleteVideo, useFollowView, useMyProfile, usePosts, useSetBanner, useUpdateProfile, useUserProfile, useVideos } from '../api/queries.js';
 import { api } from '../api/endpoints.js';
@@ -83,6 +84,7 @@ export default function Profile() {
   const [nameDraft, setNameDraft] = useState('');
   const updateProfile = useUpdateProfile();
   const setBannerMutation = useSetBanner();
+  const queryClient = useQueryClient();
 
   // Posts and videos with full data (ids, views, photos) come from the shared lists
   const posts = useMemo(
@@ -157,6 +159,7 @@ export default function Profile() {
       const url = await uploadToCloudinary(file, 'image', setUploadProgress);
       await api.setProfilePic(url);
       updateProfilePic(url);
+      ['videos', 'posts', 'communities', 'me', 'user'].forEach((key) => queryClient.invalidateQueries({ queryKey: [key] }));
       toast.success('Profile photo updated');
     } catch (err) {
       toast.error(err.message);
