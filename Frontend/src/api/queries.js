@@ -8,19 +8,54 @@ import { useAuth } from '../auth/context.js';
 const MINUTE = 60 * 1000;
 
 // ── Feed data ───────────────────────────────────────────────────
+// The lists already carry each item's like count and the viewer's own like.
+// Copy those into the per-item caches the heart buttons read, so a feed of
+// twenty items costs two requests instead of forty-plus. (Every API request
+// opens a database connection, and those are what the Workers CPU limit
+// kills.) A cache entry written after the fetch started — a tap that
+// happened meanwhile — is newer, so it is left alone.
+const LIKE_KEYS = {
+  video: (id) => [['likeCount', id], ['likeStatus', id]],
+  post: (id) => [['likeCountOn', 'post', id], ['likeStatusOn', 'post', id]],
+};
+
+function seedLikes(queryClient, type, items, startedAt, signedIn) {
+  (items || []).forEach((item) => {
+    if (typeof item?.liked !== 'boolean') return; // older server: counts not trustworthy
+    const [countKey, statusKey] = LIKE_KEYS[type](item.id);
+    const fresh = (key) => (queryClient.getQueryState(key)?.dataUpdatedAt || 0) <= startedAt;
+    if (fresh(countKey)) queryClient.setQueryData(countKey, { likes: Number(item.likes || 0) });
+    if (signedIn && fresh(statusKey)) queryClient.setQueryData(statusKey, { liked: item.liked });
+  });
+}
+
+// Fetch a list, then seed the like caches from it.
+function withSeed(queryClient, signedIn, fetcher, seed) {
+  return async () => {
+    const startedAt = Date.now();
+    const data = await fetcher();
+    seed(data, (type, items) => seedLikes(queryClient, type, items, startedAt, signedIn));
+    return data;
+  };
+}
+
 export function usePosts() {
+  const queryClient = useQueryClient();
+  const { isAuthed } = useAuth();
   return useQuery({
     queryKey: ['posts'],
-    queryFn: api.posts,
+    queryFn: withSeed(queryClient, isAuthed, api.posts, (data, seed) => seed('post', data)),
     staleTime: 30 * 1000,
     refetchInterval: MINUTE, // powers the "Show new posts" bar
   });
 }
 
 export function useVideos() {
+  const queryClient = useQueryClient();
+  const { isAuthed } = useAuth();
   return useQuery({
     queryKey: ['videos'],
-    queryFn: api.videos,
+    queryFn: withSeed(queryClient, isAuthed, api.videos, (data, seed) => seed('video', data)),
     staleTime: 30 * 1000,
     refetchInterval: MINUTE,
   });
@@ -379,9 +414,19 @@ export function useCommunityFor(id) {
 }
 
 export function useCommunity(slug) {
+  const queryClient = useQueryClient();
+  const { isAuthed } = useAuth();
   return useQuery({
     queryKey: ['community', slug],
-    queryFn: () => api.community(slug),
+    queryFn: withSeed(
+      queryClient,
+      isAuthed,
+      () => api.community(slug),
+      (data, seed) => {
+        seed('post', data?.posts);
+        seed('video', data?.videos);
+      }
+    ),
     enabled: Boolean(slug),
     staleTime: 30 * 1000,
   });

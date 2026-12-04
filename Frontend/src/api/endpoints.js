@@ -8,7 +8,7 @@ export const api = {
   googleSignIn: (credential) => request('/auth/google', { method: 'POST', body: { credential } }),
 
   // Posts
-  posts: () => request('/posts/'),
+  posts: () => request('/posts/', { authOptional: true }),
   createPost: (title, content, images = [], communityId = null, files = []) =>
     request('/posts/create_post', {
       method: 'POST',
@@ -31,7 +31,7 @@ export const api = {
   deletePost: (id) => request(`/posts/delete/${id}`, { method: 'DELETE', auth: true }),
 
   // Videos
-  videos: () => request('/api/videos/'),
+  videos: () => request('/api/videos/', { authOptional: true }),
   createVideo: (title, description, video_url, communityId = null) =>
     request('/api/videos/Upload_video', {
       method: 'POST',

@@ -113,6 +113,8 @@
   html {
     background: var(--c-bg);
     -webkit-tap-highlight-color: transparent;
+    /* no double-tap-zoom wait, so taps register at once */
+    touch-action: manipulation;
   }
 
   body {
@@ -156,7 +158,11 @@
     border-radius: 14px;
     transition: border-color 0.18s ease, background-color 0.18s ease;
   }
-  .card:hover { border-color: var(--c-line-strong); }
+  /* Hover rules only where there is a real pointer: on touch screens :hover
+     sticks to whatever was last tapped, which reads as a flicker. */
+  @media (hover: hover) {
+    .card:hover { border-color: var(--c-line-strong); }
+  }
 
   .chip {
     display: inline-flex;
@@ -170,7 +176,9 @@
     color: var(--c-muted);
     transition: all 0.15s ease;
   }
-  .chip:hover { color: var(--c-text); border-color: var(--color-ember); }
+  @media (hover: hover) {
+    .chip:hover { color: var(--c-text); border-color: var(--color-ember); }
+  }
   .chip-on {
     background: var(--color-ember);
     border-color: var(--color-ember);
@@ -197,11 +205,13 @@
     transition: color 0.15s ease, border-color 0.15s ease, background-color 0.15s ease;
   }
   .pill > svg { flex: none; }
-  a.pill:hover,
-  button.pill:hover {
-    color: var(--c-text);
-    border-color: var(--color-ember);
-    background: var(--c-hover);
+  @media (hover: hover) {
+    a.pill:hover,
+    button.pill:hover {
+      color: var(--c-text);
+      border-color: var(--color-ember);
+      background: var(--c-hover);
+    }
   }
 
   .eyebrow {

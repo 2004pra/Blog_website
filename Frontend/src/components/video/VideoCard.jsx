@@ -5,6 +5,7 @@ import { Play } from 'lucide-react';
 import Avatar from '../ui/Avatar.jsx';
 import { CommunityTag } from '../feed/Byline.jsx';
 import { THUMB, compact, timeAgo, videoThumbnail } from '../../lib/format.js';
+import { touchScreen } from '../../lib/pointer.js';
 
 // Grid card: tilts toward the pointer.
 // Deliberately no hover video preview — that streamed the real file on every
@@ -18,6 +19,7 @@ export default function VideoCard({ video, index = 0, compactLayout = false }) {
   const rotateY = useSpring(useTransform(px, [0, 1], [-8, 8]), { stiffness: 200, damping: 20 });
 
   const onMove = (e) => {
+    if (e.pointerType !== 'mouse') return; // a finger dragging past would make it wobble
     const rect = ref.current.getBoundingClientRect();
     px.set((e.clientX - rect.left) / rect.width);
     py.set((e.clientY - rect.top) / rect.height);
@@ -52,7 +54,7 @@ export default function VideoCard({ video, index = 0, compactLayout = false }) {
 
   return (
     <motion.div
-      initial={{ opacity: 0, y: 24 }}
+      initial={touchScreen ? false : { opacity: 0, y: 24 }}
       whileInView={{ opacity: 1, y: 0 }}
       viewport={{ once: true, margin: '-40px' }}
       transition={{ duration: 0.55, delay: (index % 3) * 0.06, ease: [0.22, 1, 0.36, 1] }}

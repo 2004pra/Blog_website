@@ -1,15 +1,26 @@
-import { oid, profilePicMap, pyDate, usernameMap } from '../lib/db.js';
-import { requireAuth } from '../lib/auth.js';
+import { countsFor, likedSet, oid, profilePicMap, pyDate, usernameMap } from '../lib/db.js';
+import { optionalAuth, requireAuth } from '../lib/auth.js';
 import { bad, forbidden, notFound, readJson } from '../lib/respond.js';
 import { assertCanPost, notifyCommunityPost } from './communities.js';
 import { linkFor, notify, trim } from '../lib/notify.js';
 
-// GET /api/videos/  (public)
+// GET /api/videos/  (public; richer when signed in)
+// Carries real like/comment counts and the viewer's own like, so the feed
+// does not need three more requests per video — every request here opens a
+// database connection, which is what eats the Workers CPU budget.
 export async function listVideos(request, env, _params, getDb) {
+  const viewerId = await optionalAuth(request, env);
   const db = await getDb();
   const videos = await db.collection('videos').find().sort({ created_at: -1 }).toArray();
   const ids = videos.map((v) => v.user_id);
-  const [names, pics] = await Promise.all([usernameMap(db, ids), profilePicMap(db, ids)]);
+  const videoIds = videos.map((v) => String(v._id));
+  const [names, pics, likes, comments, liked] = await Promise.all([
+    usernameMap(db, ids),
+    profilePicMap(db, ids),
+    countsFor(db, 'likes', 'video', videoIds),
+    countsFor(db, 'comments', 'video', videoIds),
+    likedSet(db, viewerId, 'video', videoIds),
+  ]);
 
   return videos.map((video) => ({
     id: String(video._id),
@@ -21,7 +32,9 @@ export async function listVideos(request, env, _params, getDb) {
     profile_pic_url: pics[video.user_id] ?? null,
     community_id: video.community_id ?? null,
     created_at: pyDate(video.created_at),
-    likes: Number(video.likes || 0),
+    likes: likes[String(video._id)] || 0,
+    comments: comments[String(video._id)] || 0,
+    liked: liked.has(String(video._id)),
     views: Number(video.views || 0),
   }));
 }

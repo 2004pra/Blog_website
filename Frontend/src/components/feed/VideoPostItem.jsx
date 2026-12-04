@@ -6,10 +6,11 @@ import Menu from '../ui/Menu.jsx';
 import VideoPlayer from '../video/VideoPlayer.jsx';
 import LikeButton from '../video/LikeButton.jsx';
 import { useAuth } from '../../auth/context.js';
-import { useComments, useDeleteVideo, useRecordView } from '../../api/queries.js';
+import { useDeleteVideo, useRecordView } from '../../api/queries.js';
 import { compact, fullDate, timeAgo } from '../../lib/format.js';
 import { shareLink } from '../../lib/share.js';
 import { CommunityTag, MobileByline } from './Byline.jsx';
+import { touchScreen } from '../../lib/pointer.js';
 
 // A video in the feed: header, caption, the clip in a paper frame,
 // then a row of outlined action pills.
@@ -18,7 +19,6 @@ export default function VideoPostItem({ video, index = 0 }) {
   const navigate = useNavigate();
   const recordView = useRecordView();
   const deleteVideo = useDeleteVideo();
-  const { data: comments = [] } = useComments(video.id);
 
   const isMine = user?.id && user.id === video.user_id;
   const name = video.username || 'unknown';
@@ -43,7 +43,7 @@ export default function VideoPostItem({ video, index = 0 }) {
 
   return (
     <motion.article
-      initial={{ opacity: 0, y: 18 }}
+      initial={touchScreen ? false : { opacity: 0, y: 18 }}
       whileInView={{ opacity: 1, y: 0 }}
       viewport={{ once: true, margin: '-40px' }}
       transition={{ duration: 0.45, delay: Math.min(index, 4) * 0.04, ease: [0.22, 1, 0.36, 1] }}
@@ -90,7 +90,7 @@ export default function VideoPostItem({ video, index = 0 }) {
       <div className="mt-2.5 flex flex-wrap items-center gap-2 md:mt-4 md:gap-2.5">
         <LikeButton videoId={video.id} className="pill md:!h-9" />
         <Link to={`/watch/${video.id}#comments`} className="pill" aria-label="Comments">
-          <MessageCircle size={18} /> {isAuthed ? compact(comments.length) : 'Comments'}
+          <MessageCircle size={18} /> {video.comments > 0 ? compact(video.comments) : 'Comments'}
         </Link>
         <span className="pill pointer-events-none">
           <Eye size={18} /> {compact(video.views)}

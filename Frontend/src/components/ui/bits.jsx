@@ -1,6 +1,7 @@
 // Small shared building blocks: tags, empty states, reveal-on-scroll, page wrapper.
 import { motion } from 'motion/react';
 import { cn } from '../../lib/format.js';
+import { touchScreen } from '../../lib/pointer.js';
 
 const TAG_STYLES = {
   VIDEO: 'bg-ember/15 text-peach border-ember/30',
@@ -45,7 +46,7 @@ export function Reveal({ children, delay = 0, y = 14, className = '', as = 'div'
   return (
     <Component
       className={className}
-      initial={{ opacity: 0, y, scale: 0.96 }}
+      initial={touchScreen ? false : { opacity: 0, y, scale: 0.96 }}
       whileInView={{ opacity: 1, y: 0, scale: 1 }}
       viewport={{ once: true, margin: '-40px' }}
       transition={{ duration: 0.45, delay, ease: [0.34, 1.56, 0.64, 1] }}
@@ -62,7 +63,7 @@ export function Page({ children, className = '', wide = false, size = 'narrow' }
   return (
     <motion.div
       className={cn('mx-auto w-full px-4 sm:px-6', PAGE_WIDTHS[wide ? 'wide' : size], className)}
-      initial={{ opacity: 0 }}
+      initial={touchScreen ? false : { opacity: 0 }}
       animate={{ opacity: 1 }}
       transition={{ duration: 0.2 }}
     >

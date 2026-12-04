@@ -202,13 +202,18 @@ export async function getCommunity(request, env, { slug }, getDb) {
 
   const userIds = [...posts, ...videos].map((d) => d.user_id);
   const postIds = posts.map((p) => String(p._id));
-  const [names, pics, likeCounts, commentCounts, liked] = await Promise.all([
-    usernameMap(db, userIds),
-    profilePicMap(db, userIds),
-    countsFor(db, 'likes', 'post', postIds),
-    countsFor(db, 'comments', 'post', postIds),
-    likedSet(db, viewerId, 'post', postIds),
-  ]);
+  const videoIds = videos.map((v) => String(v._id));
+  const [names, pics, likeCounts, commentCounts, liked, videoLikes, videoComments, videoLiked] =
+    await Promise.all([
+      usernameMap(db, userIds),
+      profilePicMap(db, userIds),
+      countsFor(db, 'likes', 'post', postIds),
+      countsFor(db, 'comments', 'post', postIds),
+      likedSet(db, viewerId, 'post', postIds),
+      countsFor(db, 'likes', 'video', videoIds),
+      countsFor(db, 'comments', 'video', videoIds),
+      likedSet(db, viewerId, 'video', videoIds),
+    ]);
 
   const state = viewerState(community, membership && { ...membership, user_id: viewerId });
 
@@ -243,6 +248,9 @@ export async function getCommunity(request, env, { slug }, getDb) {
       community_id: communityId,
       created_at: pyDate(video.created_at),
       views: Number(video.views || 0),
+      likes: videoLikes[String(video._id)] || 0,
+      comments: videoComments[String(video._id)] || 0,
+      liked: videoLiked.has(String(video._id)),
     })),
   };
 }

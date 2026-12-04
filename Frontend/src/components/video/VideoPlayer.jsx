@@ -36,6 +36,7 @@ export default function VideoPlayer({
   const wrapRef = useRef(null);
   const videoRef = useRef(null);
   const firedRef = useRef(false);
+  const startingRef = useRef(false); // a play() is in flight
   const [playing, setPlaying] = useState(false);
   const [started, setStarted] = useState(false);
   const [muted, setMuted] = useState(false);
@@ -45,6 +46,11 @@ export default function VideoPlayer({
   const [quality, setQuality] = useState('auto');
   const [menuOpen, setMenuOpen] = useState(false);
   const [flash, setFlash] = useState(null); // little feedback bubble: "+5s", "Paused"…
+  // Between asking to play and the first frame actually moving. On a phone
+  // with preload="none" that can take a second or two; without a spinner it
+  // looks like the tap did nothing, and the next tap paused it again.
+  const [loading, setLoading] = useState(false);
+  const [failed, setFailed] = useState(false);
 
   const src = videoStream(video.video_url, quality);
 
@@ -77,11 +83,22 @@ export default function VideoPlayer({
   const toggle = async () => {
     const el = videoRef.current;
     if (!el) return;
+    // Still starting up: a second tap must not cancel the first.
+    if (startingRef.current) return;
     if (el.paused) {
+      if (failed) {
+        setFailed(false);
+        el.load(); // try the source again from scratch
+      }
+      setLoading(true);
+      startingRef.current = true;
       try {
         await el.play();
-      } catch {
-        /* autoplay blocked or source error */
+      } catch (err) {
+        setLoading(false);
+        startingRef.current = false;
+        // AbortError just means a pause/source swap interrupted it.
+        if (err?.name !== 'AbortError') setFailed(true);
       }
     } else {
       el.pause();
@@ -184,14 +201,40 @@ export default function VideoPlayer({
             onFirstPlay?.();
           }
         }}
-        onPause={() => setPlaying(false)}
+        onPlaying={() => {
+          startingRef.current = false;
+          setLoading(false);
+        }}
+        onWaiting={() => setLoading(true)}
+        onError={() => {
+          startingRef.current = false;
+          setLoading(false);
+          setPlaying(false);
+          setFailed(true);
+        }}
+        onPause={() => {
+          startingRef.current = false;
+          setLoading(false);
+          setPlaying(false);
+        }}
         onEnded={() => setPlaying(false)}
         className="h-full w-full object-contain"
       />
 
+      {/* Starting up or buffering */}
+      {loading && (
+        <span className="pointer-events-none absolute inset-0 m-auto h-12 w-12 animate-spin rounded-full border-[3px] border-white/25 border-t-white" />
+      )}
+
+      {failed && !loading && (
+        <span className="pointer-events-none absolute inset-x-0 top-4 mx-auto w-fit rounded-full bg-black/75 px-3 py-1.5 text-[13px] text-white">
+          Couldn’t load the video. Tap to try again.
+        </span>
+      )}
+
       {/* Big play button before the first play / when paused */}
       <AnimatePresence>
-        {!playing && (
+        {!playing && !loading && (
           <motion.button
             type="button"
             onClick={toggle}

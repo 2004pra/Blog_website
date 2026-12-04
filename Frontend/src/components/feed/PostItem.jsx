@@ -12,6 +12,7 @@ import PostActions from './PostActions.jsx';
 import { CommunityTag, MobileByline } from './Byline.jsx';
 import { fullDate, timeAgo } from '../../lib/format.js';
 import { shareLink } from '../../lib/share.js';
+import { touchScreen } from '../../lib/pointer.js';
 
 const PREVIEW = 320;
 
@@ -52,7 +53,7 @@ export default function PostItem({ post, avatar = '', index = 0 }) {
 
   return (
     <motion.article
-      initial={{ opacity: 0, y: 18 }}
+      initial={touchScreen ? false : { opacity: 0, y: 18 }}
       whileInView={{ opacity: 1, y: 0 }}
       viewport={{ once: true, margin: '-40px' }}
       transition={{ duration: 0.45, delay: Math.min(index, 4) * 0.04, ease: [0.22, 1, 0.36, 1] }}
