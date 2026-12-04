@@ -11,7 +11,14 @@ import {
   Volume2,
   VolumeX,
 } from 'lucide-react';
-import { THUMB, cn, formatDuration, videoStream, videoThumbnail } from '../../lib/format.js';
+import {
+  THUMB,
+  cn,
+  formatDuration,
+  isCompressedUpload,
+  videoStream,
+  videoThumbnail,
+} from '../../lib/format.js';
 import { touchScreen } from '../../lib/pointer.js';
 
 // Only one video plays at a time across the whole app
@@ -268,7 +275,7 @@ export default function VideoPlayer({
         onError={() => {
           // A stream version that isn't ready yet (423) or failed: fall back
           // to the original upload once, and carry on playing if we were.
-          if (!useOriginal) {
+          if (!useOriginal && src !== video.video_url) {
             resumeRef.current = startingRef.current || playing;
             startingRef.current = false;
             setUseOriginal(true);
@@ -385,7 +392,8 @@ export default function VideoPlayer({
               {formatDuration(time)} / {formatDuration(duration)}
             </span>
 
-            <div className="relative ml-auto">
+            {/* Compressed uploads exist in one version only — nothing to pick. */}
+            <div className={cn('relative ml-auto', isCompressedUpload(video.video_url) && 'invisible')}>
               <button
                 type="button"
                 onClick={() => setMenuOpen((v) => !v)}

@@ -76,10 +76,12 @@ export function formatDuration(totalSeconds) {
 
 // Only these three poster widths — every distinct width is another derived image
 // Cloudinary stores and bills for, so new call sites must reuse one of them.
+// Two poster sizes, not three: every distinct size is another file
+// Cloudinary generates and stores per video.
 export const THUMB = {
-  small: 400, // sidebar rows, up-next list, marquee, blurred backdrops
-  card: 800, // feed and grid cards
-  full: 1280, // players and hero banners
+  small: 480, // sidebar rows, up-next list, marquee, blurred backdrops
+  card: 960, // feed and grid cards
+  full: 960, // players and hero banners (same file as card)
 };
 
 // Cloudinary tricks: a poster frame and a size/quality-tuned stream from the same URL.
@@ -105,8 +107,14 @@ const STREAMS = {
   saver: 'q_auto:eco,f_auto,w_854,c_limit',
 };
 
+// Uploads since compression arrived live in "koma/" and were already
+// shrunk on the way in — play that file as is, no second copy.
+export function isCompressedUpload(url = '') {
+  return /\/upload\/(v\d+\/)?koma\//.test(url);
+}
+
 export function videoStream(url = '', quality = 'auto') {
-  if (!url || !url.includes('/upload/')) return url;
+  if (!url || !url.includes('/upload/') || isCompressedUpload(url)) return url;
   const small = typeof window !== 'undefined' && window.matchMedia?.('(max-width: 767.98px)').matches;
   const preset = STREAMS[quality] || (small ? STREAMS.saver : STREAMS.high);
   return url.replace('/upload/', `/upload/${preset}/`);

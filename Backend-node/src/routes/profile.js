@@ -207,21 +207,42 @@ export async function setBanner(request, env, _params, getDb) {
   return { message: 'Banner updated', banner_url: url };
 }
 
-// GET /get-signature  — lets the browser upload straight to Cloudinary
-export async function uploadSignature(request, env, _params, getDb) {
-  const userId = await requireAuth(request, env);
-  const db = await getDb();
-  const user = await db.collection('users').findOne({ _id: oid(userId, 'user id') });
+// GET /get-signature?kind=video|image|raw[&plain=1]
+// Lets the browser upload straight to Cloudinary. The signed params include
+// an incoming transformation, so Cloudinary stores one compressed file
+// instead of the phone's full-size original — that file is then served as
+// is, with no extra versions made later. Everything lands in "koma/", which
+// is how the frontend knows a file is already compressed.
+// `plain=1` signs a bare upload: the client's fallback if compression is
+// ever rejected, so uploading never breaks outright.
+// No database here on purpose: every connection costs more CPU than the
+// Workers free plan allows per request.
+const INCOMING = {
+  // 720p (long side 1280), H.264 at ~600 kbps: about 5 MB a minute.
+  video: 'w_1280,h_1280,c_limit,vc_h264,br_600k',
+  // Photos: long side 1600px, Cloudinary picks the quality.
+  image: 'w_1600,h_1600,c_limit,q_auto:good',
+};
 
-  const timestamp = Math.floor(Date.now() / 1000);
-  const signature = await signUploadParams({ timestamp }, env.CLOUDINARY_API_SECRET);
+export async function uploadSignature(request, env) {
+  const userId = await requireAuth(request, env);
+  const url = new URL(request.url);
+  const kind = url.searchParams.get('kind');
+  const plain = url.searchParams.get('plain') === '1';
+
+  const params = { timestamp: Math.floor(Date.now() / 1000) };
+  if (!plain && INCOMING[kind]) {
+    params.folder = 'koma';
+    params.transformation = INCOMING[kind];
+  }
+  const signature = await signUploadParams(params, env.CLOUDINARY_API_SECRET);
 
   return {
-    timestamp,
+    ...params,
+    params,
     signature,
     api_key: env.CLOUDINARY_API_KEY,
     cloud_name: env.CLOUDINARY_CLOUD_NAME,
     user_id: userId,
-    username: user?.username ?? null,
   };
 }

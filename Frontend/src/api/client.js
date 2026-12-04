@@ -67,14 +67,20 @@ export async function request(
 
 // Signed upload straight to Cloudinary (the backend only signs the request).
 // Reports progress through onProgress(0–100).
-export async function uploadToCloudinary(file, kind, onProgress) {
-  const signature = await request('/get-signature', { auth: true });
+// One signed upload. Progress sits at 100 while Cloudinary compresses.
+async function sendToCloudinary(file, kind, onProgress, plain) {
+  const query = `?kind=${kind}${plain ? '&plain=1' : ''}`;
+  const signature = await request(`/get-signature${query}`, { auth: true });
 
   const form = new FormData();
   form.append('file', file);
   form.append('api_key', signature.api_key);
-  form.append('timestamp', signature.timestamp);
   form.append('signature', signature.signature);
+  // Exactly the params the Worker signed (timestamp, and folder +
+  // transformation when compressing) — anything else breaks the signature.
+  Object.entries(signature.params || { timestamp: signature.timestamp }).forEach(([key, value]) =>
+    form.append(key, value)
+  );
 
   return new Promise((resolve, reject) => {
     const xhr = new XMLHttpRequest();
@@ -84,6 +90,7 @@ export async function uploadToCloudinary(file, kind, onProgress) {
         onProgress(Math.round((event.loaded / event.total) * 100));
       }
     };
+    xhr.upload.onload = () => onProgress?.(100);
     xhr.onload = () => {
       let data = null;
       try {
@@ -97,4 +104,18 @@ export async function uploadToCloudinary(file, kind, onProgress) {
     xhr.onerror = () => reject(new ApiError('Upload failed. Check your connection.', 0));
     xhr.send(form);
   });
+}
+
+// Uploads are compressed by Cloudinary on the way in (see the Worker's
+// /get-signature). If it ever refuses that — a 4xx about the transformation
+// — upload the file as it is rather than fail. `onProgress` gets 0–100.
+export async function uploadToCloudinary(file, kind, onProgress) {
+  try {
+    return await sendToCloudinary(file, kind, onProgress, false);
+  } catch (err) {
+    const rejected = err?.status >= 400 && err?.status < 500 && err.status !== 401;
+    if (kind === 'raw' || !rejected) throw err;
+    onProgress?.(0);
+    return sendToCloudinary(file, kind, onProgress, true);
+  }
 }

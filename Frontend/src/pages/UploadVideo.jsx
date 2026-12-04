@@ -13,6 +13,25 @@ import { cn } from '../lib/format.js';
 // Cloudinary's free tier allows 100 MB, but every upload also costs bandwidth
 // on each view, so keep files small enough that watching them stays cheap.
 const MAX_MB = 40;
+// Uploads are compressed to ~5 MB a minute; three minutes keeps each video
+// around 15 MB, so the free plan can hold thousands of them.
+const MAX_MINUTES = 3;
+
+// Read a local file's length without uploading it.
+function videoLength(file) {
+  return new Promise((resolve) => {
+    const probe = document.createElement('video');
+    const url = URL.createObjectURL(file);
+    const done = (seconds) => {
+      URL.revokeObjectURL(url);
+      resolve(seconds);
+    };
+    probe.preload = 'metadata';
+    probe.onloadedmetadata = () => done(probe.duration);
+    probe.onerror = () => done(NaN); // unreadable here: let Cloudinary decide
+    probe.src = url;
+  });
+}
 
 export default function UploadVideo() {
   const navigate = useNavigate();
@@ -34,10 +53,14 @@ export default function UploadVideo() {
   const preview = useMemo(() => (file ? URL.createObjectURL(file) : ''), [file]);
   useEffect(() => () => preview && URL.revokeObjectURL(preview), [preview]);
 
-  const pick = (candidate) => {
+  const pick = async (candidate) => {
     if (!candidate) return;
     if (!candidate.type.startsWith('video/')) return toast.error('That isn’t a video file');
     if (candidate.size > MAX_MB * 1024 * 1024) return toast.error(`Videos must be under ${MAX_MB} MB`);
+    const seconds = await videoLength(candidate);
+    if (seconds > MAX_MINUTES * 60 + 1) {
+      return toast.error(`Videos can be up to ${MAX_MINUTES} minutes long`);
+    }
     setFile(candidate);
     if (!title) setTitle(candidate.name.replace(/\.[^.]+$/, '').replace(/[-_]+/g, ' ').slice(0, 100));
   };
@@ -107,7 +130,7 @@ export default function UploadVideo() {
             <span className="font-display text-2xl font-semibold">
               {dragging ? 'Drop it here' : 'Drag a video here'}
             </span>
-            <span className="mt-1.5 text-sm text-muted">or click to choose a file · MP4, MOV, WebM up to {MAX_MB} MB</span>
+            <span className="mt-1.5 text-sm text-muted">or click to choose a file · MP4, MOV, WebM · up to {MAX_MB} MB and {MAX_MINUTES} min</span>
             <span className="pointer-events-none absolute -bottom-24 h-48 w-2/3 rounded-full bg-ember/20 blur-3xl transition-opacity group-hover:opacity-100" />
           </motion.button>
         ) : (
@@ -147,7 +170,7 @@ export default function UploadVideo() {
                   ) : progress < 100 ? (
                     'Uploading…'
                   ) : (
-                    'Finishing up…'
+                    'Compressing… this can take a minute'
                   )}
                 </span>
                 <span className="tabular-nums text-muted">{progress}%</span>
