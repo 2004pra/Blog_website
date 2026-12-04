@@ -1,15 +1,16 @@
 import { Link } from 'react-router-dom';
-import { useFollowView } from '../api/queries.js';
+import { useFollowView, useVideos } from '../api/queries.js';
 import { useAuth } from '../auth/context.js';
+import { avatarMap } from '../lib/feed.js';
 import Avatar from '../components/ui/Avatar.jsx';
 
-function Row({ person }) {
+function Row({ person, avatars }) {
   return (
     <Link
       to={`/users/${person.user_id}`}
       className="group flex items-center gap-2.5 rounded-md px-2 py-1.5 transition-colors hover:bg-hover"
     >
-      <Avatar name={person.username} src={person.profile_pic_url} size={30} className="shrink-0" />
+      <Avatar name={person.username} src={person.profile_pic_url || avatars[person.user_id]} size={30} className="shrink-0" />
       <span className="min-w-0 flex-1 truncate text-[15px] font-medium text-muted group-hover:text-soft">
         {person.username}
       </span>
@@ -17,7 +18,7 @@ function Row({ person }) {
   );
 }
 
-function Group({ label, people }) {
+function Group({ label, people, avatars }) {
   if (!people.length) return null;
   return (
     <div className="mb-3">
@@ -25,7 +26,7 @@ function Group({ label, people }) {
         {label} — {people.length}
       </h3>
       {people.map((p) => (
-        <Row key={p.user_id} person={p} />
+        <Row key={p.user_id} person={p} avatars={avatars} />
       ))}
     </div>
   );
@@ -35,6 +36,8 @@ function Group({ label, people }) {
 export default function Connections() {
   const { user, isAuthed } = useAuth();
   const { data, isLoading } = useFollowView(isAuthed ? user?.id : undefined);
+  const { data: videos = [] } = useVideos();
+  const avatars = avatarMap(videos, user);
 
   if (!isAuthed) {
     return (
@@ -63,8 +66,8 @@ export default function Connections() {
   }
   return (
     <>
-      <Group label="Following" people={following} />
-      <Group label="Followers" people={followers} />
+      <Group label="Following" people={following} avatars={avatars} />
+      <Group label="Followers" people={followers} avatars={avatars} />
     </>
   );
 }
