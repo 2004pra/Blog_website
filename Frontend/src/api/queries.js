@@ -466,6 +466,69 @@ export function useUnbanMember(slug, communityId) {
   );
 }
 
+/* ── Notifications ───────────────────────────────────────────────
+ * One query feeds both the bell badge and the page, so the badge costs no
+ * request of its own. It polls while a tab is open, but only in the
+ * foreground — React Query pauses refetchInterval on a hidden tab.
+ */
+export function useNotifications() {
+  const { isAuthed } = useAuth();
+  return useQuery({
+    queryKey: ['notifications'],
+    queryFn: api.notifications,
+    enabled: isAuthed,
+    staleTime: 30 * 1000,
+    refetchInterval: 2 * MINUTE,
+  });
+}
+
+export function useUnreadCount() {
+  const { data } = useNotifications();
+  return Number(data?.unread || 0);
+}
+
+export function useMarkNotificationsRead() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    // No ids = mark the lot.
+    mutationFn: (ids) => api.markNotificationsRead(ids),
+    onMutate: (ids) => {
+      const prev = queryClient.getQueryData(['notifications']);
+      if (!prev) return { prev };
+      // Flip them locally so the badge clears the instant you open the page.
+      const touched = (row) => !ids || ids.includes(row.id);
+      queryClient.setQueryData(['notifications'], {
+        items: prev.items.map((row) => (touched(row) ? { ...row, read: true } : row)),
+        unread: ids ? Math.max(0, prev.unread - ids.length) : 0,
+      });
+      return { prev };
+    },
+    onSuccess: (data) => {
+      queryClient.setQueryData(['notifications'], (current) =>
+        current ? { ...current, unread: Number(data?.unread || 0) } : current
+      );
+    },
+    onError: (_error, _ids, context) => {
+      if (context?.prev) queryClient.setQueryData(['notifications'], context.prev);
+    },
+  });
+}
+
+export function useDeleteNotification() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (id) => api.deleteNotification(id),
+    onSuccess: (data, id) => {
+      queryClient.setQueryData(['notifications'], (current) =>
+        current
+          ? { items: current.items.filter((row) => row.id !== id), unread: Number(data?.unread || 0) }
+          : current
+      );
+    },
+    onError: (error) => toast.error(error.message),
+  });
+}
+
 /* ── Profile editing ─────────────────────────────────────────── */
 
 export function useUpdateProfile() {

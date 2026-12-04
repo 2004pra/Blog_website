@@ -1,12 +1,13 @@
 import { NavLink, useLocation } from 'react-router-dom';
-import { Clapperboard, Plus } from 'lucide-react';
+import { Bell, Clapperboard, Plus } from 'lucide-react';
 import { useAuth } from '../auth/context.js';
+import { useUnreadCount } from '../api/queries.js';
 import { useCreate } from './createContext.js';
 import { cn } from '../lib/format.js';
 
 // Server rail, Discord-style: circular tiles that square off when active,
 // a white pill on the left edge that grows with state, tooltips on hover.
-function RailTile({ to, end, label, children, active: forced, onClick }) {
+function RailTile({ to, end, label, children, active: forced, onClick, badge = 0 }) {
   const inner = (isActive) => (
     <>
       {/* the pill indicator — short on hover, tall when active */}
@@ -26,6 +27,11 @@ function RailTile({ to, end, label, children, active: forced, onClick }) {
       >
         {children}
       </span>
+      {badge > 0 && (
+        <span className="pointer-events-none absolute -right-0.5 -top-0.5 flex h-5 min-w-5 items-center justify-center rounded-full border-2 border-bg bg-love px-1 text-[11px] font-bold leading-none text-white">
+          {badge > 9 ? '9+' : badge}
+        </span>
+      )}
       <span className="pointer-events-none absolute left-[64px] z-50 origin-left scale-90 whitespace-nowrap rounded-xl bg-ink px-3 py-2 text-[14px] font-bold text-text opacity-0 shadow-xl transition-all duration-150 group-hover:scale-100 group-hover:opacity-100">
         {label}
       </span>
@@ -51,6 +57,7 @@ export default function Rail() {
   const { isAuthed } = useAuth();
   const { openCreate } = useCreate();
   const { pathname } = useLocation();
+  const unread = useUnreadCount();
   const feed = isAuthed ? '/' : '/explore';
 
   return (
@@ -65,6 +72,16 @@ export default function Rail() {
       <RailTile to="/videos" label="Watch">
         <Clapperboard size={22} strokeWidth={2} />
       </RailTile>
+
+      {isAuthed && (
+        <RailTile
+          to="/notifications"
+          label={unread > 0 ? `Notifications — ${unread} new` : 'Notifications'}
+          badge={unread}
+        >
+          <Bell size={21} strokeWidth={2} />
+        </RailTile>
+      )}
 
       <span className="my-1 h-[2px] w-8 rounded-full bg-line" />
 

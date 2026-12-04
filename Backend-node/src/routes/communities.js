@@ -1,6 +1,7 @@
 import { countsFor, likedSet, oid, profilePicMap, pyDate, usernameMap } from '../lib/db.js';
 import { optionalAuth, requireAuth } from '../lib/auth.js';
 import { bad, forbidden, notFound, readJson } from '../lib/respond.js';
+import { linkFor, notify, trim } from '../lib/notify.js';
 
 /* Communities are a first-class entity with their own membership join table:
  *
@@ -507,6 +508,38 @@ export async function assertCanPost(db, communityId, userId) {
   if (!row) throw forbidden('Join the community before posting in it');
   if (row.role === 'banned') throw forbidden('You are banned from this community');
   return row;
+}
+
+// Tell a community that something landed in it. Fan-out on write: one row per
+// member. That is the simple shape and it is one insertMany either way, but it
+// does mean a very large community pays at post time — notify() caps the batch
+// so a runaway membership list cannot stall the request.
+export async function notifyCommunityPost(db, communityId, actorId, item) {
+  const id = String(communityId);
+  const [community, members] = await Promise.all([
+    db.collection('communities').findOne({ _id: oid(id, 'community id') }),
+    db
+      .collection('memberships')
+      .find({ community_id: id, role: ACTIVE })
+      .project({ user_id: 1 })
+      .toArray(),
+  ]);
+  if (!community) return 0;
+
+  return notify(
+    db,
+    members.map((member) => ({
+      user_id: member.user_id,
+      actor_id: actorId,
+      type: 'community_post',
+      target_type: item.target_type,
+      target_id: item.target_id,
+      community_id: id,
+      preview: trim(item.preview),
+      context: trim(community.name, 40),
+      link: linkFor(item.target_type, item.target_id, community.slug),
+    }))
+  );
 }
 
 /* ── Moderation ───────────────────────────────────────────────── */

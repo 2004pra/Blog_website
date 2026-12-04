@@ -88,9 +88,12 @@ export default function AuthProvider({ children }) {
   const logout = useCallback(() => {
     clearSession();
     setUser(null);
-    queryClient.removeQueries({ queryKey: ['me'] });
-    queryClient.removeQueries({ queryKey: ['likeStatus'] });
-    queryClient.removeQueries({ queryKey: ['comments'] });
+    // Drop the whole cache rather than naming the user-specific keys. The
+    // named-key version missed every key added since it was written (unread
+    // notifications, post reactions, community membership), so the next
+    // account to log in on this browser inherited the previous one's state.
+    // Public lists simply refetch.
+    queryClient.clear();
   }, [queryClient]);
 
   const updateProfilePic = useCallback(

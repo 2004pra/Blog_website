@@ -1,7 +1,8 @@
 import { oid, profilePicMap, pyDate, usernameMap } from '../lib/db.js';
 import { requireAuth } from '../lib/auth.js';
 import { bad, forbidden, notFound, readJson } from '../lib/respond.js';
-import { assertCanPost } from './communities.js';
+import { assertCanPost, notifyCommunityPost } from './communities.js';
+import { linkFor, notify, trim } from '../lib/notify.js';
 
 // GET /api/videos/  (public)
 export async function listVideos(request, env, _params, getDb) {
@@ -52,6 +53,15 @@ export async function createVideo(request, env, _params, getDb) {
     likes: 0,
     views: 0,
   });
+
+  // Everyone in the community hears about it; the author does not.
+  if (communityId) {
+    await notifyCommunityPost(db, communityId, userId, {
+      target_type: 'video',
+      target_id: String(result.insertedId),
+      preview: title,
+    });
+  }
 
   return { message: 'Video created successfully', id: String(result.insertedId) };
 }
@@ -120,11 +130,24 @@ export async function addComment(request, env, { videoId }, getDb) {
   if (!video) throw notFound('No video found');
   if (!comment || !String(comment).trim()) throw bad('comment is empty');
 
+  const text = String(comment).trim().slice(0, 300);
   await db.collection('comments').insertOne({
-    comment: String(comment).trim().slice(0, 300),
+    comment: text,
     user_id: userId,
     video_id: videoId,
     created_at: new Date(),
+  });
+
+  // The player still posts through this older route, so it notifies too.
+  await notify(db, {
+    user_id: video.user_id,
+    actor_id: userId,
+    type: 'comment',
+    target_type: 'video',
+    target_id: String(videoId),
+    preview: trim(text, 100),
+    context: trim(video.title, 60),
+    link: linkFor('video', videoId),
   });
 
   return { message: 'comment done successfully!' };

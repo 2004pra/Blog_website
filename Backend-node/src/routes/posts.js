@@ -1,7 +1,7 @@
 import { countsFor, likedSet, oid, profilePicMap, pyDate, usernameMap } from '../lib/db.js';
 import { optionalAuth, requireAuth } from '../lib/auth.js';
 import { bad, forbidden, notFound, readJson } from '../lib/respond.js';
-import { assertCanPost } from './communities.js';
+import { assertCanPost, notifyCommunityPost } from './communities.js';
 
 const MAX_IMAGES = 6;
 const MAX_FILES = 3;
@@ -88,6 +88,15 @@ export async function createPost(request, env, _params, getDb) {
     community_id: communityId ? String(communityId) : null,
     created_at: new Date(),
   });
+
+  // Everyone in the community hears about it; the author does not.
+  if (communityId) {
+    await notifyCommunityPost(db, communityId, userId, {
+      target_type: 'post',
+      target_id: String(result.insertedId),
+      preview: title,
+    });
+  }
 
   return { message: 'Post created ✌️', id: String(result.insertedId) };
 }

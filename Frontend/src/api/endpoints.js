@@ -88,6 +88,12 @@ export const api = {
   unbanMember: (id, userId) =>
     request(`/communities/${id}/members/${userId}/unban`, { method: 'POST', auth: true }),
 
+  // Notifications — one read serves both the bell badge and the list
+  notifications: () => request('/notifications', { auth: true }),
+  markNotificationsRead: (ids) =>
+    request('/notifications/read', { method: 'POST', body: { ids }, auth: true }),
+  deleteNotification: (id) => request(`/notifications/${id}`, { method: 'DELETE', auth: true }),
+
   // Profiles and follows
   myProfile: () => request('/profile', { auth: true }),
   setProfilePic: (profile_pic_url) =>

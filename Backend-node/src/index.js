@@ -45,6 +45,11 @@ import {
   userProfile,
 } from './routes/profile.js';
 import { followView, toggleFollow } from './routes/follow.js';
+import {
+  deleteNotification,
+  listNotifications,
+  markNotificationsRead,
+} from './routes/notifications.js';
 
 const ROUTES = [
   ['GET', '/', () => ({ status: 'ok', service: 'koma-api' })],
@@ -102,6 +107,11 @@ const ROUTES = [
 
   ['POST', '/follow/:targetId', toggleFollow],
   ['GET', '/follow/view/:targetId', followView],
+
+  // The bell. One read answers both the badge count and the list.
+  ['GET', '/notifications', listNotifications],
+  ['POST', '/notifications/read', markNotificationsRead],
+  ['DELETE', '/notifications/:notificationId', deleteNotification],
 
   ['GET', '/get-signature', uploadSignature],
 ];

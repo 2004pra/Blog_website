@@ -1,6 +1,7 @@
 import { oid, profilePicMap, pyDate, targetFilter, usernameMap } from '../lib/db.js';
 import { requireAuth } from '../lib/auth.js';
 import { bad, forbidden, notFound, readJson } from '../lib/respond.js';
+import { linkFor, notify, trim } from '../lib/notify.js';
 
 const TYPES = { post: 'posts', video: 'videos' };
 const MAX_LENGTH = 300;
@@ -51,7 +52,7 @@ export async function addCommentOn(request, env, { targetType, targetId }, getDb
   if (!text) throw bad('comment is empty');
 
   const db = await getDb();
-  await resolveTarget(db, targetType, targetId);
+  const target = await resolveTarget(db, targetType, targetId);
 
   const doc = {
     comment: text.slice(0, MAX_LENGTH),
@@ -63,6 +64,19 @@ export async function addCommentOn(request, env, { targetType, targetId }, getDb
   if (targetType === 'video') doc.video_id = String(targetId);
 
   const result = await db.collection('comments').insertOne(doc);
+
+  // The comment itself is the preview; what it is on is the context.
+  await notify(db, {
+    user_id: target.user_id,
+    actor_id: userId,
+    type: 'comment',
+    target_type: targetType,
+    target_id: String(targetId),
+    preview: trim(doc.comment, 100),
+    context: trim(target.title, 60),
+    link: linkFor(targetType, targetId),
+  });
+
   return { message: 'comment added', id: String(result.insertedId) };
 }
 

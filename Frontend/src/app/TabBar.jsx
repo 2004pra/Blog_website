@@ -1,8 +1,9 @@
 import { NavLink } from 'react-router-dom';
 import { motion } from 'motion/react';
-import { Clapperboard, Home, LogIn, Plus, Search } from 'lucide-react';
+import { Bell, Clapperboard, Home, LogIn, Plus, Search } from 'lucide-react';
 import Avatar from '../components/ui/Avatar.jsx';
 import { useAuth } from '../auth/context.js';
+import { useUnreadCount } from '../api/queries.js';
 import { useCreate } from './createContext.js';
 import { cn } from '../lib/format.js';
 
@@ -10,8 +11,9 @@ import { cn } from '../lib/format.js';
 export default function TabBar() {
   const { user, isAuthed } = useAuth();
   const { openCreate } = useCreate();
+  const unread = useUnreadCount();
 
-  const tab = (to, label, Icon, end = false) => (
+  const tab = (to, label, Icon, end = false, badge = 0) => (
     <NavLink to={to} end={end} aria-label={label} className="relative flex h-full flex-1 items-center justify-center">
       {({ isActive }) => (
         <>
@@ -23,6 +25,11 @@ export default function TabBar() {
             />
           )}
           <Icon size={23} strokeWidth={isActive ? 2.4 : 1.8} className={isActive ? 'text-text' : 'text-subtle'} />
+          {badge > 0 && (
+            <span className="pointer-events-none absolute right-[22%] top-3 flex h-[17px] min-w-[17px] items-center justify-center rounded-full border-2 border-panel bg-love px-[3px] text-[10px] font-bold leading-none text-white">
+              {badge > 9 ? '9+' : badge}
+            </span>
+          )}
         </>
       )}
     </NavLink>
@@ -47,6 +54,7 @@ export default function TabBar() {
         </motion.button>
       </div>
       {tab('/search', 'Search', Search)}
+      {isAuthed && tab('/notifications', 'Notifications', Bell, false, unread)}
       {isAuthed ? (
         <NavLink to="/profile" aria-label="Profile" className="flex flex-1 items-center justify-center">
           {({ isActive }) => (
