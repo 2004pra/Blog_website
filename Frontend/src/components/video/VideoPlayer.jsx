@@ -12,15 +12,18 @@ import {
   VolumeX,
 } from 'lucide-react';
 import { THUMB, cn, formatDuration, videoStream, videoThumbnail } from '../../lib/format.js';
+import { touchScreen } from '../../lib/pointer.js';
 
 // Only one video plays at a time across the whole app
 let activeVideo = null;
 
 const QUALITIES = [
-  { id: 'auto', label: 'Best' },
+  { id: 'auto', label: 'Auto' },
   { id: 'high', label: 'HD' },
   { id: 'saver', label: 'Data saver' },
 ];
+
+const CONTROLS_HIDE_MS = 2800;
 
 // `preload` defaults to "none" so a feed full of players costs nothing until
 // someone presses play. The watch page passes "metadata" — one video, and the
@@ -51,8 +54,15 @@ export default function VideoPlayer({
   // looks like the tap did nothing, and the next tap paused it again.
   const [loading, setLoading] = useState(false);
   const [failed, setFailed] = useState(false);
+  // Cloudinary makes each stream version on first request and answers
+  // 423 Locked until it is ready. Then play the original upload instead.
+  const [useOriginal, setUseOriginal] = useState(false);
+  const resumeRef = useRef(false);
+  // Phones have no hover, so controls show on tap and fade after a moment.
+  const [controlsShown, setControlsShown] = useState(false);
+  const hideTimer = useRef(null);
 
-  const src = videoStream(video.video_url, quality);
+  const src = useOriginal ? video.video_url : videoStream(video.video_url, quality);
 
   // Pause when scrolled out of view
   useEffect(() => {
@@ -69,10 +79,26 @@ export default function VideoPlayer({
   }, []);
 
   useEffect(() => {
-    const onChange = () => setFullscreen(document.fullscreenElement === wrapRef.current);
+    const onChange = () => {
+      const current = document.fullscreenElement || document.webkitFullscreenElement;
+      setFullscreen(Boolean(current) && current === wrapRef.current);
+      if (!current) window.screen?.orientation?.unlock?.();
+    };
     document.addEventListener('fullscreenchange', onChange);
-    return () => document.removeEventListener('fullscreenchange', onChange);
+    document.addEventListener('webkitfullscreenchange', onChange);
+    return () => {
+      document.removeEventListener('fullscreenchange', onChange);
+      document.removeEventListener('webkitfullscreenchange', onChange);
+    };
   }, []);
+
+  useEffect(() => () => clearTimeout(hideTimer.current), []);
+
+  const showControls = () => {
+    setControlsShown(true);
+    clearTimeout(hideTimer.current);
+    hideTimer.current = setTimeout(() => setControlsShown(false), CONTROLS_HIDE_MS);
+  };
 
   useEffect(() => {
     if (!flash) return undefined;
@@ -120,10 +146,26 @@ export default function VideoPlayer({
     setMuted(el.muted);
   };
 
+  // Android and desktop can make the whole player (with our controls)
+  // fullscreen. iPhone Safari only allows the <video> itself, with its own
+  // native controls — so that is the fallback.
   const toggleFullscreen = async () => {
+    const wrap = wrapRef.current;
+    const el = videoRef.current;
     try {
-      if (document.fullscreenElement) await document.exitFullscreen();
-      else await wrapRef.current?.requestFullscreen?.();
+      if (document.fullscreenElement || document.webkitFullscreenElement) {
+        await (document.exitFullscreen?.() ?? document.webkitExitFullscreen?.());
+        return;
+      }
+      if (wrap?.requestFullscreen) {
+        await wrap.requestFullscreen();
+        // Phones: turn sideways for a widescreen video. Fails quietly where unsupported.
+        await window.screen?.orientation?.lock?.('landscape').catch(() => {});
+      } else if (wrap?.webkitRequestFullscreen) {
+        wrap.webkitRequestFullscreen();
+      } else if (el?.webkitEnterFullscreen) {
+        el.webkitEnterFullscreen();
+      }
     } catch {
       /* not supported */
     }
@@ -134,6 +176,7 @@ export default function VideoPlayer({
     const resumeAt = el?.currentTime || 0;
     const wasPlaying = el && !el.paused;
     setQuality(id);
+    setUseOriginal(false);
     setMenuOpen(false);
     // Keep position after the source swaps
     requestAnimationFrame(() => {
@@ -187,9 +230,25 @@ export default function VideoPlayer({
         controlsList="nodownload noplaybackrate"
         disablePictureInPicture
         onContextMenu={(e) => e.preventDefault()}
-        onClick={toggle}
+        onClick={() => {
+          // On a phone the first tap on a playing video brings the controls
+          // back instead of pausing — like every other video app.
+          if (touchScreen && playing && !controlsShown) showControls();
+          else toggle();
+        }}
         onDoubleClick={toggleFullscreen}
-        onLoadedMetadata={(e) => setDuration(e.currentTarget.duration || 0)}
+        onLoadedMetadata={(e) => {
+          setDuration(e.currentTarget.duration || 0);
+          if (resumeRef.current) {
+            resumeRef.current = false;
+            setLoading(true);
+            startingRef.current = true;
+            e.currentTarget.play().catch(() => {
+              startingRef.current = false;
+              setLoading(false);
+            });
+          }
+        }}
         onTimeUpdate={(e) => setTime(e.currentTarget.currentTime || 0)}
         onPlay={(e) => {
           if (activeVideo && activeVideo !== e.currentTarget) activeVideo.pause();
@@ -207,6 +266,14 @@ export default function VideoPlayer({
         }}
         onWaiting={() => setLoading(true)}
         onError={() => {
+          // A stream version that isn't ready yet (423) or failed: fall back
+          // to the original upload once, and carry on playing if we were.
+          if (!useOriginal) {
+            resumeRef.current = startingRef.current || playing;
+            startingRef.current = false;
+            setUseOriginal(true);
+            return;
+          }
           startingRef.current = false;
           setLoading(false);
           setPlaying(false);
@@ -277,11 +344,14 @@ export default function VideoPlayer({
       {/* Controls */}
       {started && (
         <div
+          onPointerDownCapture={touchScreen ? showControls : undefined}
           className={cn(
             'absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/85 via-black/40 to-transparent px-3 pb-2.5 pt-10 transition-opacity duration-300',
-            playing && !menuOpen
-              ? 'opacity-0 group-hover/player:opacity-100 group-focus-within/player:opacity-100'
-              : 'opacity-100'
+            !playing || menuOpen || controlsShown
+              ? 'opacity-100'
+              : touchScreen
+                ? 'pointer-events-none opacity-0'
+                : 'opacity-0 group-hover/player:opacity-100 group-focus-within/player:opacity-100'
           )}
         >
           <input

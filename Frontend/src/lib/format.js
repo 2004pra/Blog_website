@@ -95,15 +95,21 @@ export function videoThumbnail(url = '', width = THUMB.card) {
   return url.replace(/\.[^/.]+$/, '.jpg');
 }
 
+// Only two stream versions exist, and both are ones the old site already
+// generated. Each extra version is another file Cloudinary stores, transcodes
+// and counts against the plan — and q_auto:best came out *bigger* than the
+// upload (30.8 MB -> 34.9 MB), so it is gone. "auto" picks by screen: phones
+// get the 854px data-saver stream, larger screens the 1280px one.
+const STREAMS = {
+  high: 'q_auto:good,f_auto,w_1280,c_limit',
+  saver: 'q_auto:eco,f_auto,w_854,c_limit',
+};
+
 export function videoStream(url = '', quality = 'auto') {
   if (!url || !url.includes('/upload/')) return url;
-  // Same transformations the old site used, so Cloudinary already has them cached
-  const presets = {
-    auto: 'q_auto:best,f_auto',
-    high: 'q_auto:good,f_auto,w_1280,c_limit',
-    saver: 'q_auto:eco,f_auto,w_854,c_limit',
-  };
-  return url.replace('/upload/', `/upload/${presets[quality] || presets.auto}/`);
+  const small = typeof window !== 'undefined' && window.matchMedia?.('(max-width: 767.98px)').matches;
+  const preset = STREAMS[quality] || (small ? STREAMS.saver : STREAMS.high);
+  return url.replace('/upload/', `/upload/${preset}/`);
 }
 
 // Stable colour for letter avatars and profile banners, picked from the name.
