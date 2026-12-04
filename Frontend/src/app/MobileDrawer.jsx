@@ -25,7 +25,7 @@ export default function MobileDrawer({ open, onClose }) {
   }, [open, onClose]);
 
   const row = (to, label, Icon, end = false) => (
-    <NavLink
+    <NavLink replace
       to={to}
       end={end}
       onClick={onClose}
@@ -91,7 +91,7 @@ export default function MobileDrawer({ open, onClose }) {
                     <p className="px-3 py-1.5 text-[13.5px] text-muted">You haven’t joined any yet.</p>
                   )}
                   {mine.map((c) => (
-                    <NavLink
+                    <NavLink replace
                       key={c.id}
                       to={`/communities/${c.slug}`}
                       onClick={onClose}

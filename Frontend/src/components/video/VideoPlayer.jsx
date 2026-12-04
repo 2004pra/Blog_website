@@ -7,7 +7,6 @@ import {
   Play,
   RotateCcw,
   RotateCw,
-  Settings2,
   Volume2,
   VolumeX,
 } from 'lucide-react';
@@ -15,20 +14,12 @@ import {
   THUMB,
   cn,
   formatDuration,
-  isCompressedUpload,
-  videoStream,
   videoThumbnail,
 } from '../../lib/format.js';
 import { touchScreen } from '../../lib/pointer.js';
 
 // Only one video plays at a time across the whole app
 let activeVideo = null;
-
-const QUALITIES = [
-  { id: 'auto', label: 'Auto' },
-  { id: 'high', label: 'HD' },
-  { id: 'saver', label: 'Data saver' },
-];
 
 const CONTROLS_HIDE_MS = 2800;
 
@@ -46,30 +37,24 @@ export default function VideoPlayer({
   const wrapRef = useRef(null);
   const videoRef = useRef(null);
   const firedRef = useRef(false);
-  const startingRef = useRef(false); // a play() is in flight
+  const startingRef = useRef(0); // when a play() began (0 = none in flight)
   const [playing, setPlaying] = useState(false);
   const [started, setStarted] = useState(false);
   const [muted, setMuted] = useState(false);
   const [time, setTime] = useState(0);
   const [duration, setDuration] = useState(0);
   const [fullscreen, setFullscreen] = useState(false);
-  const [quality, setQuality] = useState('auto');
-  const [menuOpen, setMenuOpen] = useState(false);
   const [flash, setFlash] = useState(null); // little feedback bubble: "+5s", "Paused"…
   // Between asking to play and the first frame actually moving. On a phone
   // with preload="none" that can take a second or two; without a spinner it
   // looks like the tap did nothing, and the next tap paused it again.
   const [loading, setLoading] = useState(false);
   const [failed, setFailed] = useState(false);
-  // Cloudinary makes each stream version on first request and answers
-  // 423 Locked until it is ready. Then play the original upload instead.
-  const [useOriginal, setUseOriginal] = useState(false);
-  const resumeRef = useRef(false);
   // Phones have no hover, so controls show on tap and fade after a moment.
   const [controlsShown, setControlsShown] = useState(false);
   const hideTimer = useRef(null);
 
-  const src = useOriginal ? video.video_url : videoStream(video.video_url, quality);
+  const src = video.video_url;
 
   // Pause when scrolled out of view
   useEffect(() => {
@@ -117,19 +102,19 @@ export default function VideoPlayer({
     const el = videoRef.current;
     if (!el) return;
     // Still starting up: a second tap must not cancel the first.
-    if (startingRef.current) return;
+    if (startingRef.current && Date.now() - startingRef.current < 700) return;
     if (el.paused) {
       if (failed) {
         setFailed(false);
         el.load(); // try the source again from scratch
       }
       setLoading(true);
-      startingRef.current = true;
+      startingRef.current = Date.now();
       try {
         await el.play();
       } catch (err) {
         setLoading(false);
-        startingRef.current = false;
+        startingRef.current = 0;
         // AbortError just means a pause/source swap interrupted it.
         if (err?.name !== 'AbortError') setFailed(true);
       }
@@ -176,26 +161,6 @@ export default function VideoPlayer({
     } catch {
       /* not supported */
     }
-  };
-
-  const changeQuality = (id) => {
-    const el = videoRef.current;
-    const resumeAt = el?.currentTime || 0;
-    const wasPlaying = el && !el.paused;
-    setQuality(id);
-    setUseOriginal(false);
-    setMenuOpen(false);
-    // Keep position after the source swaps
-    requestAnimationFrame(() => {
-      const next = videoRef.current;
-      if (!next) return;
-      const restore = () => {
-        next.currentTime = resumeAt;
-        if (wasPlaying) next.play().catch(() => {});
-        next.removeEventListener('loadedmetadata', restore);
-      };
-      next.addEventListener('loadedmetadata', restore);
-    });
   };
 
   const onKeyDown = (e) => {
@@ -246,16 +211,8 @@ export default function VideoPlayer({
         onDoubleClick={toggleFullscreen}
         onLoadedMetadata={(e) => {
           setDuration(e.currentTarget.duration || 0);
-          if (resumeRef.current) {
-            resumeRef.current = false;
-            setLoading(true);
-            startingRef.current = true;
-            e.currentTarget.play().catch(() => {
-              startingRef.current = false;
-              setLoading(false);
-            });
-          }
         }}
+        onDurationChange={(e) => setDuration(Number.isFinite(e.currentTarget.duration) ? e.currentTarget.duration : 0)}
         onTimeUpdate={(e) => setTime(e.currentTarget.currentTime || 0)}
         onPlay={(e) => {
           if (activeVideo && activeVideo !== e.currentTarget) activeVideo.pause();
@@ -268,26 +225,19 @@ export default function VideoPlayer({
           }
         }}
         onPlaying={() => {
-          startingRef.current = false;
+          startingRef.current = 0;
           setLoading(false);
         }}
-        onWaiting={() => setLoading(true)}
+        onCanPlay={(e) => e.currentTarget.paused && setLoading(false)}
+        onWaiting={(e) => !e.currentTarget.paused && setLoading(true)}
         onError={() => {
-          // A stream version that isn't ready yet (423) or failed: fall back
-          // to the original upload once, and carry on playing if we were.
-          if (!useOriginal && src !== video.video_url) {
-            resumeRef.current = startingRef.current || playing;
-            startingRef.current = false;
-            setUseOriginal(true);
-            return;
-          }
-          startingRef.current = false;
+          startingRef.current = 0;
           setLoading(false);
           setPlaying(false);
           setFailed(true);
         }}
         onPause={() => {
-          startingRef.current = false;
+          startingRef.current = 0;
           setLoading(false);
           setPlaying(false);
         }}
@@ -318,7 +268,7 @@ export default function VideoPlayer({
             exit={{ opacity: 0, scale: 1.3 }}
             transition={{ type: 'spring', stiffness: 400, damping: 25 }}
             className={cn(
-              'absolute inset-0 m-auto flex h-16 w-16 items-center justify-center rounded-full bg-white/90 text-black shadow-2xl backdrop-blur transition-transform hover:scale-110',
+              'absolute inset-0 m-auto flex h-16 w-16 items-center justify-center rounded-full bg-white/90 text-black transition-transform hover:scale-110',
               started && 'h-14 w-14 bg-white/80'
             )}
           >
@@ -335,7 +285,7 @@ export default function VideoPlayer({
             initial={{ opacity: 0, scale: 0.8 }}
             animate={{ opacity: 1, scale: 1 }}
             exit={{ opacity: 0 }}
-            className="pointer-events-none absolute left-1/2 top-6 flex -translate-x-1/2 items-center gap-2 rounded-full bg-black/70 px-3.5 py-1.5 text-sm font-semibold text-white backdrop-blur"
+            className="pointer-events-none absolute left-1/2 top-6 flex -translate-x-1/2 items-center gap-2 rounded-full bg-black/70 px-3.5 py-1.5 text-sm font-semibold text-white "
           >
             <flash.icon size={15} /> {flash.label}
           </motion.div>
@@ -353,8 +303,8 @@ export default function VideoPlayer({
         <div
           onPointerDownCapture={touchScreen ? showControls : undefined}
           className={cn(
-            'absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/85 via-black/40 to-transparent px-3 pb-2.5 pt-10 transition-opacity duration-300',
-            !playing || menuOpen || controlsShown
+            'absolute inset-x-0 bottom-0 bg-black/75 px-3 pb-2 pt-2 transition-opacity duration-300',
+            !playing || controlsShown
               ? 'opacity-100'
               : touchScreen
                 ? 'pointer-events-none opacity-0'
@@ -392,45 +342,7 @@ export default function VideoPlayer({
               {formatDuration(time)} / {formatDuration(duration)}
             </span>
 
-            {/* Compressed uploads exist in one version only — nothing to pick. */}
-            <div className={cn('relative ml-auto', isCompressedUpload(video.video_url) && 'invisible')}>
-              <button
-                type="button"
-                onClick={() => setMenuOpen((v) => !v)}
-                aria-label="Quality"
-                aria-expanded={menuOpen}
-                className="flex h-9 w-9 items-center justify-center rounded-full hover:bg-white/15"
-              >
-                <Settings2 size={18} className={cn('transition-transform duration-300', menuOpen && 'rotate-90')} />
-              </button>
-              <AnimatePresence>
-                {menuOpen && (
-                  <motion.div
-                    initial={{ opacity: 0, y: 6, scale: 0.95 }}
-                    animate={{ opacity: 1, y: 0, scale: 1 }}
-                    exit={{ opacity: 0, y: 6, scale: 0.95 }}
-                    className="absolute bottom-11 right-0 w-40 origin-bottom-right rounded-md border border-white/10 bg-black/85 p-1.5 backdrop-blur-xl"
-                  >
-                    <p className="px-2.5 pb-1 pt-1.5 text-[11px] font-semibold uppercase tracking-wider text-white/50">Quality</p>
-                    {QUALITIES.map((q) => (
-                      <button
-                        key={q.id}
-                        type="button"
-                        onClick={() => changeQuality(q.id)}
-                        className={cn(
-                          'flex w-full items-center justify-between rounded-xl px-2.5 py-2 text-left text-sm hover:bg-white/10',
-                          quality === q.id ? 'text-white' : 'text-white/70'
-                        )}
-                      >
-                        {q.label}
-                        {quality === q.id && <span className="h-1.5 w-1.5 rounded-full bg-ember" />}
-                      </button>
-                    ))}
-                  </motion.div>
-                )}
-              </AnimatePresence>
-            </div>
-            <button type="button" onClick={toggleFullscreen} aria-label={fullscreen ? 'Exit full screen' : 'Full screen'} className="flex h-9 w-9 items-center justify-center rounded-full hover:bg-white/15">
+            <button type="button" onClick={toggleFullscreen} aria-label={fullscreen ? 'Exit full screen' : 'Full screen'} className="ml-auto flex h-9 w-9 items-center justify-center rounded-full hover:bg-white/15">
               {fullscreen ? <Minimize size={18} /> : <Maximize size={18} />}
             </button>
           </div>

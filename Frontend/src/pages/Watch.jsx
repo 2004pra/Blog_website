@@ -14,7 +14,7 @@ import { CommunityTag } from '../components/feed/Byline.jsx';
 import Avatar from '../components/ui/Avatar.jsx';
 import Button from '../components/ui/Button.jsx';
 import { EmptyState, Page } from '../components/ui/bits.jsx';
-import { THUMB, cn, compact, fullDate, timeAgo, timestamp, videoThumbnail } from '../lib/format.js';
+import { cn, compact, fullDate, timeAgo, timestamp } from '../lib/format.js';
 import { shareLink } from '../lib/share.js';
 
 export default function Watch() {
@@ -78,20 +78,13 @@ export default function Watch() {
 
       <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_360px]">
         <div className="min-w-0">
-          {/* Ambient glow: a blurred copy of the poster behind the player */}
           <div className="relative">
-            <img
-              src={videoThumbnail(video.video_url, THUMB.small)}
-              alt=""
-              aria-hidden="true"
-              className="pointer-events-none absolute inset-0 h-full w-full scale-105 rounded-xl object-cover opacity-50 blur-3xl saturate-150"
-            />
             <VideoPlayer
               key={video.id}
               video={video}
               preload="metadata"
               rounded="rounded-xl"
-              className="relative border border-white/10 shadow-2xl"
+              className="border border-line"
               onFirstPlay={() => isAuthed && recordView.mutate(video.id)}
             />
           </div>

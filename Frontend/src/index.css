@@ -225,7 +225,6 @@
   .nav-active {
     background: var(--color-ember);
     color: #fff;
-    box-shadow: 0 6px 18px -8px var(--c-glow);
   }
 
   .rise { animation: rise 0.4s var(--ease-out-soft) both; }
@@ -235,14 +234,9 @@
     overflow: hidden;
     background: var(--c-elevated);
     border-radius: 10px;
+    animation: pulse 1.6s ease-in-out infinite;
   }
-  .skeleton::after {
-    content: '';
-    position: absolute;
-    inset: 0;
-    background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.045), transparent);
-    animation: var(--animate-shimmer);
-  }
+  @keyframes pulse { 50% { opacity: 0.55; } }
 
   .no-scrollbar { scrollbar-width: none; }
   .no-scrollbar::-webkit-scrollbar { display: none; }
@@ -312,7 +306,7 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .skeleton::after, .rise { animation: none !important; }
+  .skeleton, .rise { animation: none !important; }
   *, *::before, *::after {
     transition-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;

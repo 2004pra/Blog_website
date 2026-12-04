@@ -153,7 +153,7 @@ export default function Landing() {
 
   return (
     <div className="min-h-dvh bg-bg">
-      <header className="sticky top-0 z-40 border-b border-line bg-bg/90 backdrop-blur-md">
+      <header className="sticky top-0 z-40 border-b border-line bg-bg">
         <div className="mx-auto flex w-[min(1180px,100%)] items-center gap-6 px-5 py-3">
           <Link to="/" aria-label="Koma home">
             <Logo size={26} withWord />
@@ -161,6 +161,7 @@ export default function Landing() {
           <nav className="ml-auto hidden items-center gap-6 text-[13.5px] font-semibold text-muted sm:flex">
             <Link to="/explore" className="hover:text-text">Stories</Link>
             <Link to="/videos" className="hover:text-text">Videos</Link>
+            <Link to="/communities" className="hover:text-text">Communities</Link>
             <Link to="/about" className="hover:text-text">About</Link>
           </nav>
           <div className="ml-auto flex items-center gap-3 sm:ml-0">
@@ -178,37 +179,33 @@ export default function Landing() {
       </header>
 
       {/* ── Hero: copy left, product right ── */}
-      <section className="relative overflow-hidden border-b border-line">
-        <div
-          className="pointer-events-none absolute inset-0"
-          style={{ background: 'radial-gradient(55% 45% at 30% 0%, rgba(255,107,53,0.13), transparent 70%)' }}
-        />
+      <section className="relative overflow-hidden bg-ember text-[#1a1310]">
         <div className="relative mx-auto grid w-[min(1180px,100%)] items-center gap-10 px-5 py-14 lg:grid-cols-[0.85fr_1.15fr] lg:py-20">
           <div>
-            <span className="inline-flex items-center gap-2 rounded-full border border-ember/30 bg-ember/10 px-3 py-1 text-[12px] font-semibold text-peach">
+            <span className="inline-flex items-center gap-2 rounded-full bg-[#1a1310] px-3 py-1 text-[12px] font-semibold text-[#ffe3d1]">
               <span className="h-1.5 w-1.5 rounded-full bg-online" />
               {posts.length + videos.length} posts so far
             </span>
 
-            <h1 className="mt-5 text-[clamp(2rem,3.6vw,3.1rem)] font-bold leading-[1.08] tracking-[-0.025em]">
-              A small place to write and film.
+            <h1 className="mt-5 text-[clamp(2rem,3.6vw,3.1rem)] font-extrabold leading-[1.06] tracking-[-0.025em]">
+              Write it. Film it. Be read by people who chose to follow you.
             </h1>
 
-            <p className="mt-4 max-w-[46ch] text-[15.5px] leading-relaxed text-muted">
-              Koma is for written stories and video blogs. Post something, people read it, they
-              say so. No feed deciding what you see and no numbers to chase.
+            <p className="mt-4 max-w-[46ch] text-[16px] leading-relaxed text-[#1a1310]/85">
+              Koma is for written stories and video blogs, side by side. Your followers see your
+              posts in the order you made them. No algorithm deciding who gets to see you.
             </p>
 
             <div className="mt-7 flex flex-wrap items-center gap-3">
               <Link
                 to="/signup"
-                className="inline-flex items-center gap-2 rounded-xl bg-ember px-5 py-3 text-[14.5px] font-bold text-white transition-colors hover:bg-ember-hi"
+                className="inline-flex items-center gap-2 rounded-xl bg-[#1a1310] px-5 py-3 text-[14.5px] font-bold text-white transition-colors hover:bg-black"
               >
                 Sign up with Google <ArrowRight size={16} />
               </Link>
               <Link
                 to="/explore"
-                className="rounded-xl border border-line-strong px-5 py-3 text-[14.5px] font-bold text-soft transition-colors hover:border-ember/60 hover:text-text"
+                className="rounded-xl border-2 border-[#1a1310] px-5 py-3 text-[14.5px] font-bold text-[#1a1310] transition-colors hover:bg-[#1a1310] hover:text-white"
               >
                 Look around first
               </Link>
@@ -218,12 +215,12 @@ export default function Landing() {
               <div className="mt-7 flex items-center gap-2.5">
                 <div className="flex -space-x-2">
                   {creators.slice(0, 5).map((c) => (
-                    <span key={c.id} className="rounded-full ring-2 ring-bg">
+                    <span key={c.id} className="rounded-full ring-2 ring-ember">
                       <Avatar name={c.username} src={avatars[c.id]} size={26} />
                     </span>
                   ))}
                 </div>
-                <p className="text-[13px] text-subtle">
+                <p className="text-[13px] text-[#1a1310]/80">
                   {creators
                     .slice(0, 2)
                     .map((c) => c.username)
@@ -252,6 +249,31 @@ export default function Landing() {
               </div>
             </div>
           ))}
+        </div>
+      </section>
+
+      {/* ── Why Koma ── */}
+      <section className="bg-gold text-[#1a1310]">
+        <div className="mx-auto w-[min(1180px,100%)] px-5 py-14">
+          <h2 className="max-w-[24ch] text-[clamp(1.5rem,2.8vw,2.2rem)] font-extrabold leading-tight">
+            Why another social app?
+          </h2>
+          <p className="mt-3 max-w-[60ch] text-[15.5px] leading-relaxed text-[#1a1310]/85">
+            Most apps split writing and video into different places and then rank all of it for you.
+            Koma keeps the two together and keeps it simple.
+          </p>
+          <div className="mt-8 grid gap-4 md:grid-cols-3">
+            {[
+              ['Writing and video together', 'A blog post and a vlog sit on the same profile and in the same feed. No second app for the other format.'],
+              ['In order, not ranked', 'You see what the people you follow posted, newest first. Nothing is boosted or buried.'],
+              ['Communities that stay small', 'Join a community, answer a couple of questions, and post where the people who care about the topic are.'],
+            ].map(([title, body]) => (
+              <div key={title} className="rounded-2xl bg-[#1a1310] p-5 text-[#f5ede6]">
+                <p className="text-[16px] font-bold">{title}</p>
+                <p className="mt-2 text-[14px] leading-relaxed text-[#d8ccc1]">{body}</p>
+              </div>
+            ))}
+          </div>
         </div>
       </section>
 
@@ -344,14 +366,41 @@ export default function Landing() {
         </div>
       </section>
 
-      <footer className="mx-auto flex w-[min(1180px,100%)] flex-wrap items-center justify-between gap-4 px-5 py-8 text-[12.5px] text-subtle">
-        <Logo size={22} withWord />
-        <div className="flex gap-5">
-          <Link to="/about" className="hover:text-text">About</Link>
-          <Link to="/terms-policies" className="hover:text-text">Terms</Link>
-          <a href="mailto:support@koma.app" className="hover:text-text">Support</a>
+      <footer className="border-t border-line">
+        <div className="mx-auto grid w-[min(1180px,100%)] gap-8 px-5 py-10 text-[13.5px] sm:grid-cols-[1.4fr_1fr_1fr_1fr]">
+          <div>
+            <Logo size={24} withWord />
+            <p className="mt-3 max-w-[30ch] leading-relaxed text-muted">
+              Stories and video blogs from people you follow, in the order they posted.
+            </p>
+          </div>
+          <div>
+            <p className="eyebrow mb-3">Explore</p>
+            <ul className="space-y-2 text-muted">
+              <li><Link to="/explore" className="hover:text-text">Stories</Link></li>
+              <li><Link to="/videos" className="hover:text-text">Videos</Link></li>
+              <li><Link to="/communities" className="hover:text-text">Communities</Link></li>
+            </ul>
+          </div>
+          <div>
+            <p className="eyebrow mb-3">Koma</p>
+            <ul className="space-y-2 text-muted">
+              <li><Link to="/about" className="hover:text-text">About</Link></li>
+              <li><Link to="/terms-policies" className="hover:text-text">Terms and policies</Link></li>
+              <li><a href="mailto:support@koma.app" className="hover:text-text">Support</a></li>
+            </ul>
+          </div>
+          <div>
+            <p className="eyebrow mb-3">Join</p>
+            <ul className="space-y-2 text-muted">
+              <li><Link to="/signup" className="hover:text-text">Sign up</Link></li>
+              <li><Link to="/login" className="hover:text-text">Log in</Link></li>
+            </ul>
+          </div>
         </div>
-        <span>© {new Date().getFullYear()} Koma</span>
+        <p className="mx-auto w-[min(1180px,100%)] px-5 pb-8 text-[12px] text-subtle">
+          © {new Date().getFullYear()} Koma
+        </p>
       </footer>
     </div>
   );

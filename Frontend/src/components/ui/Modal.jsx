@@ -2,23 +2,22 @@ import { useEffect } from 'react';
 import { createPortal } from 'react-dom';
 import { AnimatePresence, motion } from 'motion/react';
 import { X } from 'lucide-react';
-import { useLenis } from 'lenis/react';
 import { cn } from '../../lib/format.js';
 
 // Centered dialog on desktop, bottom sheet on phones.
 export default function Modal({ open, onClose, title, children, className = '' }) {
-  const lenis = useLenis();
 
   useEffect(() => {
     if (!open) return undefined;
-    lenis?.stop();
+    const prev = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
     const onKey = (e) => e.key === 'Escape' && onClose();
     document.addEventListener('keydown', onKey);
     return () => {
-      lenis?.start();
+      document.body.style.overflow = prev;
       document.removeEventListener('keydown', onKey);
     };
-  }, [open, onClose, lenis]);
+  }, [open, onClose]);
 
   return createPortal(
     <AnimatePresence>

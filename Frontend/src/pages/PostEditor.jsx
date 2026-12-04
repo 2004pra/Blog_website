@@ -238,7 +238,7 @@ function Editor({
             e.currentTarget.style.height = `${e.currentTarget.scrollHeight}px`;
           }}
         />
-        <div className="my-5 h-px bg-gradient-to-r from-brand/50 via-ember/30 to-transparent" />
+        <div className="my-5 h-px bg-line-strong" />
         <textarea
           value={content}
           onChange={(e) => setContent(e.target.value)}

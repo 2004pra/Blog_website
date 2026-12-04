@@ -123,7 +123,7 @@ export default function UploadVideo() {
           >
             <motion.span
               animate={dragging ? { y: -8, scale: 1.1 } : { y: 0, scale: 1 }}
-              className="mb-5 flex h-20 w-20 items-center justify-center rounded-xl bg-gradient-to-br from-brand/30 to-ember/20 text-[#9cc5ff]"
+              className="mb-5 flex h-20 w-20 items-center justify-center rounded-xl bg-ember/15 text-ember"
             >
               <CloudUpload size={36} />
             </motion.span>
@@ -131,7 +131,6 @@ export default function UploadVideo() {
               {dragging ? 'Drop it here' : 'Drag a video here'}
             </span>
             <span className="mt-1.5 text-sm text-muted">or click to choose a file · MP4, MOV, WebM · up to {MAX_MB} MB and {MAX_MINUTES} min</span>
-            <span className="pointer-events-none absolute -bottom-24 h-48 w-2/3 rounded-full bg-ember/20 blur-3xl transition-opacity group-hover:opacity-100" />
           </motion.button>
         ) : (
           <motion.div initial={{ opacity: 0, scale: 0.98 }} animate={{ opacity: 1, scale: 1 }} className="relative">
@@ -141,7 +140,7 @@ export default function UploadVideo() {
                 type="button"
                 onClick={() => setFile(null)}
                 aria-label="Remove video"
-                className="absolute right-3 top-3 flex h-9 w-9 items-center justify-center rounded-full bg-black/60 text-white backdrop-blur hover:bg-black/80"
+                className="absolute right-3 top-3 flex h-9 w-9 items-center justify-center rounded-full bg-black/70 text-white hover:bg-black/85"
               >
                 <X size={18} />
               </button>
@@ -177,7 +176,7 @@ export default function UploadVideo() {
               </div>
               <div className="h-2 overflow-hidden rounded-full bg-elevated">
                 <motion.div
-                  className="h-full rounded-full bg-[linear-gradient(90deg,#ff6b35,#ffc247)]"
+                  className="h-full rounded-full bg-ember"
                   animate={{ width: `${progress}%` }}
                   transition={{ ease: 'easeOut' }}
                 />

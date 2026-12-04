@@ -1,6 +1,5 @@
 import { lazy, Suspense, useEffect } from 'react';
 import { Navigate, Route, Routes, useLocation } from 'react-router-dom';
-import { useLenis } from 'lenis/react';
 import { useAuth } from '../auth/context.js';
 import AppShell from './AppShell.jsx';
 
@@ -26,11 +25,9 @@ const NotFound = lazy(() => import('../pages/NotFound.jsx'));
 // Jump to the top whenever the page changes
 function ScrollToTop() {
   const { pathname } = useLocation();
-  const lenis = useLenis();
   useEffect(() => {
-    if (lenis) lenis.scrollTo(0, { immediate: true });
-    else window.scrollTo(0, 0);
-  }, [pathname, lenis]);
+    window.scrollTo(0, 0);
+  }, [pathname]);
   return null;
 }
 
@@ -40,6 +37,27 @@ function RequireAuth({ children }) {
   const location = useLocation();
   if (!isAuthed) return <Navigate to="/login" replace state={{ from: location.pathname }} />;
   return children;
+}
+
+// Download every page's code once the browser is idle, so the first click on a
+// tab doesn't wait for a file as well as for data.
+const PAGES = [
+  () => import('../pages/Home.jsx'),
+  () => import('../pages/Videos.jsx'),
+  () => import('../pages/Communities.jsx'),
+  () => import('../pages/Watch.jsx'),
+  () => import('../pages/Search.jsx'),
+  () => import('../pages/Profile.jsx'),
+  () => import('../pages/Notifications.jsx'),
+  () => import('../pages/About.jsx'),
+];
+function usePrefetchPages() {
+  useEffect(() => {
+    const run = () => PAGES.forEach((load) => load().catch(() => {}));
+    const idle = window.requestIdleCallback || ((fn) => setTimeout(fn, 1200));
+    const id = idle(run);
+    return () => window.cancelIdleCallback?.(id);
+  }, []);
 }
 
 function PageFallback() {
@@ -52,6 +70,7 @@ function PageFallback() {
 
 export default function App() {
   const { isAuthed } = useAuth();
+  usePrefetchPages();
 
   return (
     <>

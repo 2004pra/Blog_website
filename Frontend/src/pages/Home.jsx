@@ -2,7 +2,6 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { AnimatePresence, motion, useInView } from 'motion/react';
 import { ArrowUp, Clapperboard, Feather, Pencil, RefreshCw } from 'lucide-react';
 import { useSearchParams } from 'react-router-dom';
-import { useLenis } from 'lenis/react';
 import { usePosts, useVideos } from '../api/queries.js';
 import { useAuth } from '../auth/context.js';
 import { avatarMap, buildFeed } from '../lib/feed.js';
@@ -54,7 +53,6 @@ function LoadMore({ onVisible }) {
 
 export default function Home() {
   const { user, isAuthed } = useAuth();
-  const lenis = useLenis();
   const postsQuery = usePosts();
   const videosQuery = useVideos();
   const { openCreate } = useCreate();
@@ -83,7 +81,7 @@ export default function Home() {
 
   const showFresh = () => {
     setCutoff(all[0].at);
-    lenis ? lenis.scrollTo(0) : window.scrollTo({ top: 0, behavior: 'smooth' });
+    window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
   const pickTab = (id) => {

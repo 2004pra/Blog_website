@@ -1,4 +1,4 @@
-import { Link, useNavigate } from 'react-router-dom';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { ArrowLeft, Menu, Search } from 'lucide-react';
 import { useAuth } from '../auth/context.js';
 import { useCreate } from './createContext.js';
@@ -17,6 +17,7 @@ export default function PageHeader({
   const { isAuthed } = useAuth();
   const { openMenu } = useCreate();
   const navigate = useNavigate();
+  const location = useLocation();
 
   return (
     <header
@@ -29,7 +30,7 @@ export default function PageHeader({
       {back ? (
         <button
           type="button"
-          onClick={() => (window.history.length > 1 ? navigate(-1) : navigate('/'))}
+          onClick={() => (location.key !== 'default' ? navigate(-1) : navigate('/'))}
           aria-label="Go back"
           className="-ml-1 flex h-9 w-9 shrink-0 items-center justify-center rounded-xl text-muted transition-colors hover:bg-hover hover:text-text"
         >

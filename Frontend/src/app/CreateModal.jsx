@@ -9,14 +9,14 @@ const OPTIONS = [
     icon: PenLine,
     title: 'Write a story',
     body: 'Share a thought, an idea or a long read.',
-    tint: 'from-ember/25 to-brand/10 text-[#c3a8ff]',
+    tint: 'bg-ember text-white',
   },
   {
     to: '/upload-video',
     icon: Clapperboard,
     title: 'Upload a video',
     body: 'Post a video blog for the community.',
-    tint: 'from-brand/25 to-mint/10 text-[#8cbcff]',
+    tint: 'bg-gold text-ink',
   },
 ];
 
@@ -42,7 +42,7 @@ export default function CreateModal({ open, onClose }) {
             className="group flex items-center gap-4 rounded-md border border-line bg-elevated p-4 text-left transition-colors hover:border-line-strong hover:bg-hover"
           >
             <span
-              className={`flex h-12 w-12 shrink-0 items-center justify-center rounded-md bg-gradient-to-br ${option.tint}`}
+              className={`flex h-12 w-12 shrink-0 items-center justify-center rounded-md ${option.tint}`}
             >
               <option.icon size={22} />
             </span>

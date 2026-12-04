@@ -26,27 +26,11 @@ import { shareLink } from '../lib/share.js';
 const HEX = 'polygon(25% 2%, 75% 2%, 100% 50%, 75% 98%, 25% 98%, 0% 50%)';
 
 function Banner({ name, src }) {
-  const [a, b] = paletteFor(name);
-  const [c] = paletteFor(`${name}!`);
+  const [a] = paletteFor(name);
   return (
     <div className="relative h-40 overflow-hidden rounded-2xl border border-line sm:h-52">
-      <div
-        className="absolute inset-0"
-        style={{
-          background: `radial-gradient(70% 110% at 18% 10%, ${a}55, transparent 62%),
-                       radial-gradient(60% 90% at 86% 24%, ${b}44, transparent 62%),
-                       radial-gradient(70% 80% at 55% 115%, ${c}33, transparent 62%), #14101f`,
-        }}
-      />
-      <div className="halftone absolute inset-0 opacity-70" />
-      {/* a few stars, placed not scattered */}
-      <svg className="absolute inset-0 h-full w-full" aria-hidden="true">
-        {[[12, 28], [34, 16], [58, 40], [76, 22], [89, 54], [24, 62]].map(([x, y], i) => (
-          <circle key={i} cx={`${x}%`} cy={`${y}%`} r={i % 2 ? 1.2 : 1.8} fill="#c9b6ff" opacity={0.5} />
-        ))}
-      </svg>
+      <div className="absolute inset-0" style={{ background: a }} />
       {src && <img src={src} alt="" className="absolute inset-0 h-full w-full object-cover" />}
-      <div className="absolute inset-0 bg-gradient-to-t from-bg via-transparent to-transparent" />
     </div>
   );
 }
@@ -214,7 +198,7 @@ export default function Profile() {
               type="button"
               onClick={() => bannerRef.current?.click()}
               disabled={bannerBusy}
-              className="absolute right-3 top-3 flex items-center gap-1.5 rounded-xl border border-line-strong bg-bg/80 px-3 py-1.5 text-[12.5px] font-semibold text-soft backdrop-blur transition-colors hover:text-text disabled:opacity-50"
+              className="absolute right-3 top-3 flex items-center gap-1.5 rounded-xl border border-line-strong bg-bg px-3 py-1.5 text-[12.5px] font-semibold text-soft transition-colors hover:text-text disabled:opacity-50"
             >
               {bannerBusy ? <Loader2 size={14} className="animate-spin" /> : <ImagePlus size={14} />}
               {banner ? 'Change cover' : 'Add cover'}
@@ -239,7 +223,7 @@ export default function Profile() {
               background:
                 uploadProgress != null
                   ? `conic-gradient(var(--color-online) ${ringDeg}deg, var(--c-line-strong) ${ringDeg}deg)`
-                  : 'linear-gradient(145deg, var(--color-ember), var(--color-online))',
+                  : 'var(--color-ember)',
             }}
           >
             <span className="block bg-bg p-[3px]" style={{ clipPath: HEX }}>
@@ -457,7 +441,7 @@ export default function Profile() {
                   {isOwn && (
                     <div className="absolute right-2 top-2 z-10">
                       <Menu
-                        triggerClassName="bg-black/55 text-white backdrop-blur hover:bg-black/75 hover:text-white"
+                        triggerClassName="bg-black/70 text-white hover:bg-black/85 hover:text-white"
                         items={[
                           {
                             label: 'Delete video',

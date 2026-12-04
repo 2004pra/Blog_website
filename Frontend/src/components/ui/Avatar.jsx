@@ -5,7 +5,7 @@ import { cn, paletteFor } from '../../lib/format.js';
 // `ring` draws a thin accent ring (used for creators with fresh videos).
 export default function Avatar({ name = '', src = '', size = 40, ring = false, className = '' }) {
   const [failedSrc, setFailedSrc] = useState('');
-  const [from, to] = paletteFor(name);
+  const [from] = paletteFor(name);
   const showImage = Boolean(src) && failedSrc !== src;
 
   const face = (
@@ -18,7 +18,7 @@ export default function Avatar({ name = '', src = '', size = 40, ring = false, c
         width: size,
         height: size,
         fontSize: Math.round(size * 0.42),
-        background: showImage ? 'var(--c-elevated)' : `linear-gradient(160deg, ${from}, ${to})`,
+        background: showImage ? 'var(--c-elevated)' : from,
       }}
       title={name}
     >

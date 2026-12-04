@@ -32,7 +32,7 @@ export default function VideoCard({ video, index = 0, compactLayout = false }) {
 
   if (compactLayout) {
     return (
-      <Link to={`/watch/${video.id}`} className="group flex gap-3 rounded-md p-1.5 transition-colors hover:bg-hover/60">
+      <Link replace to={`/watch/${video.id}`} className="group flex gap-3 rounded-md p-1.5 transition-colors hover:bg-hover/60">
         <span className="relative aspect-video w-40 shrink-0 overflow-hidden rounded-xl bg-elevated">
           <img
             src={videoThumbnail(video.video_url, THUMB.small)}
@@ -74,11 +74,10 @@ export default function VideoCard({ video, index = 0, compactLayout = false }) {
             loading="lazy"
             className="h-full w-full object-cover transition-transform duration-700 ease-[var(--ease-spring)] group-hover:scale-[1.06]"
           />
-          <span className="absolute inset-0 bg-gradient-to-t from-black/50 via-transparent to-transparent opacity-0 transition-opacity duration-300 group-hover:opacity-100" />
           <span className="absolute inset-0 m-auto flex h-14 w-14 scale-75 items-center justify-center rounded-full bg-white/90 text-black opacity-0 shadow-xl transition-all duration-300 group-hover:scale-100 group-hover:opacity-100">
             <Play size={22} fill="currentColor" className="ml-0.5" />
           </span>
-          <span className="absolute left-3 top-3 rounded-full bg-black/55 px-2.5 py-1 text-[11px] font-semibold text-white backdrop-blur">
+          <span className="absolute left-3 top-3 rounded-full bg-black/70 px-2.5 py-1 text-[11px] font-semibold text-white">
             {compact(video.views)} views
           </span>
         </motion.div>

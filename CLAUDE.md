@@ -31,7 +31,8 @@ React 19 + Vite, Tailwind CSS v4 (tokens in `src/index.css`), Motion (`motion/re
 - Video `likes` field is stale — real counts come from `/likes/like_count/:id`.
 - Comments, views, profiles, follows all require a token.
 - `/users/:id/profile` returns posts/videos without ids — match against the global lists instead.
-- Video streams use only two Cloudinary versions (`lib/format.js` STREAMS: `q_auto:good,f_auto,w_1280,c_limit` and `q_auto:eco,f_auto,w_854,c_limit`). Don't add more: each is stored and transcoded separately and costs plan credits. `q_auto:best` was dropped — it came out bigger than the upload. A new version answers 423 (Locked) while Cloudinary processes it (the "truncated videos" seen before); VideoPlayer falls back to the original URL on error.
+- Videos play from the uploaded file as is (`videoStream` returns the URL unchanged). Derived Cloudinary versions were dropped: they answered 423, handed back half-finished files (a 1:44 video showing 0:01) and were bigger than small originals. New uploads are compressed on the way in (folder `koma/`).
+- Sidebar "People" lists only who you follow and your followers (`app/Connections.jsx`). Top-level nav links use `replace` so Back doesn't walk through every tab. Pages are prefetched on idle and feed lists are cached in localStorage (`main.jsx`). No Lenis, no gradients: flat colour only.
 - Worker CPU: every DB request costs 15–150 ms CPU (free limit 10 ms) because of the per-request Mongo connection. Keep requests per screen low — lists carry like/comment counts and `liked` so items don't fetch their own.
 
 ## Worker notes

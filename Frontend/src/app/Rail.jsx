@@ -47,7 +47,7 @@ function RailTile({ to, end, label, children, active: forced, onClick, badge = 0
   }
 
   return (
-    <NavLink to={to} end={end} aria-label={label} className="group relative flex items-center justify-center">
+    <NavLink replace to={to} end={end} aria-label={label} className="group relative flex items-center justify-center">
       {({ isActive }) => inner(forced ?? isActive)}
     </NavLink>
   );

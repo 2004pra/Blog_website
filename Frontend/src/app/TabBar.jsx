@@ -19,7 +19,7 @@ export default function TabBar() {
   );
 
   const tab = (to, text, Icon, { end = false, badge = 0 } = {}) => (
-    <NavLink
+    <NavLink replace
       to={to}
       end={end}
       className="relative flex h-full flex-1 flex-col items-center justify-center gap-1"
@@ -57,7 +57,7 @@ export default function TabBar() {
         ? tab('/notifications', 'Inbox', Bell, { badge: unread })
         : tab('/search', 'Search', Search)}
       {isAuthed ? (
-        <NavLink to="/profile" className="flex h-full flex-1 flex-col items-center justify-center gap-1">
+        <NavLink replace to="/profile" className="flex h-full flex-1 flex-col items-center justify-center gap-1">
           {({ isActive }) => (
             <>
               <span className={cn('rounded-full ring-2', isActive ? 'ring-text' : 'ring-transparent')}>

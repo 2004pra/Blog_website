@@ -1,11 +1,11 @@
+import Connections from './Connections.jsx';
 import { useState } from 'react';
 import { Link, useLocation, useNavigate, useSearchParams } from 'react-router-dom';
 import { ChevronDown, Clapperboard, FileText, Home, LogOut, Users } from 'lucide-react';
 import { usePosts, useVideos } from '../api/queries.js';
-import { avatarMap, creatorsFrom } from '../lib/feed.js';
 import { useAuth } from '../auth/context.js';
 import Avatar from '../components/ui/Avatar.jsx';
-import { cn, compact, plural } from '../lib/format.js';
+import { cn } from '../lib/format.js';
 
 // Second column: grouped navigation and the people who post here.
 // Dense and dark like a chat app's sidebar, but every row goes somewhere
@@ -33,7 +33,7 @@ function Category({ label, children, action }) {
 
 function Row({ to, label, icon: Icon, active, count }) {
   return (
-    <Link
+    <Link replace
       to={to}
       className={cn(
         'group mx-1 flex items-center gap-1.5 rounded-[5px] px-2 py-[7px] text-[15px] font-medium transition-colors',
@@ -52,12 +52,9 @@ export default function WorldsSidebar() {
   const { pathname } = useLocation();
   const navigate = useNavigate();
   const [params] = useSearchParams();
-  const { data: posts = [], isLoading: lp } = usePosts();
-  const { data: videos = [], isLoading: lv } = useVideos();
+  const { data: posts = [],  } = usePosts();
+  const { data: videos = [],  } = useVideos();
 
-  const loading = lp || lv;
-  const creators = creatorsFrom(posts, videos, user?.id).slice(0, 6);
-  const avatars = avatarMap(videos, user);
   const feed = isAuthed ? '/' : '/explore';
   const tab = params.get('t') || 'all';
   const onFeed = pathname === feed;
@@ -86,36 +83,8 @@ export default function WorldsSidebar() {
           />
         </Category>
 
-        <Category label={`People — ${creators.length}`}>
-          {loading
-            ? [0, 1, 2, 3].map((i) => (
-                <div key={i} className="mx-1 flex items-center gap-2 px-2 py-1.5">
-                  <div className="skeleton h-8 w-8 rounded-full" />
-                  <div className="skeleton h-3 w-24" />
-                </div>
-              ))
-            : creators.map((c) => (
-                <Link
-                  key={c.id}
-                  to={isAuthed ? `/users/${c.id}` : '/login'}
-                  className="group mx-1 flex items-center gap-2 rounded-[5px] px-2 py-1.5 transition-colors hover:bg-hover/60"
-                  title={[
-                    c.posts && plural(c.posts, 'story', 'stories'),
-                    c.videos && plural(c.videos, 'video'),
-                  ]
-                    .filter(Boolean)
-                    .join(' · ')}
-                >
-                  <Avatar name={c.username} src={avatars[c.id]} size={32} />
-                  <span className="min-w-0 flex-1 truncate text-[15px] font-medium text-muted group-hover:text-soft">
-                    {c.username}
-                  </span>
-                  <span className="shrink-0 text-[12px] tabular-nums text-subtle">
-                    {compact(c.posts + c.videos)}
-                  </span>
-                </Link>
-              ))}
-
+        <Category label="People">
+          <Connections />
           <Link
             to="/search"
             className="mx-1 flex items-center gap-1.5 rounded-[5px] px-2 py-[7px] text-[15px] font-medium text-subtle transition-colors hover:bg-hover/60 hover:text-soft"

@@ -296,7 +296,7 @@ export default function Community() {
                   backgroundSize: 'cover',
                   backgroundPosition: 'center',
                 }
-              : { background: 'linear-gradient(135deg, var(--color-ember-dim), var(--c-panel))' }
+              : { background: 'var(--color-ember-dim)' }
           }
         />
         <div className="flex flex-wrap items-end gap-3 p-4">

@@ -1,19 +1,11 @@
-import { useId } from 'react';
 import { cn } from '../../lib/format.js';
 
-// Koma mark: gradient tile with a smile. `withWord` adds the wordmark.
+// Koma mark: flat tile with a smile. `withWord` adds the wordmark.
 export default function Logo({ size = 32, withWord = false, className = '' }) {
-  const gradientId = `koma-${useId().replace(/:/g, '')}`;
   return (
     <span className={cn('inline-flex items-center gap-2.5', className)}>
       <svg width={size} height={size} viewBox="0 0 64 64" aria-hidden="true" className="shrink-0">
-        <defs>
-          <linearGradient id={gradientId} x1="0" y1="0" x2="1" y2="1">
-            <stop offset="0%" stopColor="#ff6b35" />
-            <stop offset="100%" stopColor="#ffc247" />
-          </linearGradient>
-        </defs>
-        <rect x="4" y="4" width="56" height="56" rx="18" fill={`url(#${gradientId})`} />
+        <rect x="4" y="4" width="56" height="56" rx="18" fill="#ff6b35" />
         <path
           d="M20 35c3 6.2 7.4 9.2 12 9.2s9-3 12-9.2"
           fill="none"

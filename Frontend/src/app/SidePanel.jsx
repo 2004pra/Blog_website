@@ -1,10 +1,9 @@
+import Connections from './Connections.jsx';
 import { Link } from 'react-router-dom';
 import { AnimatePresence, motion } from 'motion/react';
 import { ChevronRight, Eye, Play, TrendingUp } from 'lucide-react';
 import { usePosts, useVideos } from '../api/queries.js';
-import { useAuth } from '../auth/context.js';
-import { avatarMap, creatorsFrom } from '../lib/feed.js';
-import { THUMB, compact, timeAgo, timestamp, videoThumbnail } from '../lib/format.js';
+import { THUMB, compact, videoThumbnail } from '../lib/format.js';
 import Avatar from '../components/ui/Avatar.jsx';
 
 const STOP = new Set(
@@ -28,63 +27,15 @@ function tagsFrom(posts, videos) {
     .map(([w]) => w);
 }
 
-// One group of people, with a header count. Declared outside the panel so
-// it keeps its identity across renders.
-function Group({ label, people, avatars, isAuthed, describe }) {
-  if (!people.length) return null;
-  return (
-    <div className="mb-4">
-      <h3 className="mb-1 px-2 text-[12px] font-bold uppercase tracking-[0.04em] text-subtle">
-        {label} — {people.length}
-      </h3>
-      {people.map((c) => (
-        <Link
-          key={c.id}
-          to={isAuthed ? `/users/${c.id}` : '/login'}
-          title={describe(c.id)}
-          className="group flex items-center gap-2.5 rounded-md px-2 py-1.5 transition-colors hover:bg-hover"
-        >
-          <Avatar name={c.username} src={avatars[c.id]} size={32} className="shrink-0" />
-          <span className="min-w-0 flex-1 truncate text-[15px] font-medium text-muted group-hover:text-soft">
-            {c.username}
-          </span>
-        </Link>
-      ))}
-    </div>
-  );
-}
-
 // Right column: who is posting, what is most watched, what words keep
 // coming up. Koma has no presence service, so nobody is marked "online" —
 // the groups are by recent activity, which is something we actually know.
 export default function SidePanel({ collapsed, onToggle }) {
-  const { user, isAuthed } = useAuth();
-  const { data: posts = [], isLoading: lp } = usePosts();
-  const { data: videos = [], isLoading: lv } = useVideos();
-  const loading = lp || lv;
+  const { data: posts = [] } = usePosts();
+  const { data: videos = [] } = useVideos();
 
-  const creators = creatorsFrom(posts, videos, user?.id);
-  const avatars = avatarMap(videos, user);
   const tags = tagsFrom(posts, videos);
   const top = [...videos].sort((a, b) => Number(b.views || 0) - Number(a.views || 0))[0];
-
-  // Split by recent activity, measured against the newest thing on Koma
-  // rather than the wall clock — no impure Date.now during render, and the
-  // grouping still means something on a quiet week.
-  const newest = creators.reduce((max, c) => Math.max(max, c.latestAt), 0);
-  const cutoff = newest - 7 * 24 * 60 * 60 * 1000;
-  const active = creators.filter((c) => c.latestAt >= cutoff);
-  const quiet = creators.filter((c) => c.latestAt < cutoff);
-
-  const latestOf = (id) => {
-    const mine = [...posts, ...videos].filter((x) => x.user_id === id);
-    mine.sort((a, b) => timestamp(b.created_at) - timestamp(a.created_at));
-    const last = mine[0];
-    if (!last) return '';
-    return `${'video_url' in last ? 'Posted a video' : 'Wrote a story'} · ${timeAgo(last.created_at)}`;
-  };
-
-  const groupProps = { avatars, isAuthed, describe: latestOf };
 
   return (
     <AnimatePresence initial={false}>
@@ -111,21 +62,7 @@ export default function SidePanel({ collapsed, onToggle }) {
             </div>
 
             <div className="min-h-0 flex-1 overflow-y-auto px-1.5 pb-5" data-lenis-prevent>
-              {loading ? (
-                <div className="space-y-2 px-2 pt-2">
-                  {[0, 1, 2, 3, 4].map((i) => (
-                    <div key={i} className="flex items-center gap-2.5">
-                      <div className="skeleton h-8 w-8 rounded-full" />
-                      <div className="skeleton h-3 w-24" />
-                    </div>
-                  ))}
-                </div>
-              ) : (
-                <>
-                  <Group label="Posted this week" people={active} {...groupProps} />
-                  <Group label="Quiet lately" people={quiet} {...groupProps} />
-                </>
-              )}
+              <Connections />
 
               {/* Most watched — a YouTube-ish feature card */}
               {top && (
