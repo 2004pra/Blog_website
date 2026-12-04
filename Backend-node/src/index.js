@@ -124,6 +124,15 @@ function matchPath(pattern, path) {
   return params;
 }
 
+// Literal segments beat parameters, whatever order the table is written in.
+// Without this, "/likes/:targetType/:targetId" swallows "/likes/likes/:videoId"
+// — the legacy route becomes unreachable and the generic handler is handed
+// targetType "likes", which is not a target type at all.
+const literalCount = (pattern) =>
+  pattern.split('/').filter((segment) => segment && !segment.startsWith(':')).length;
+
+const ROUTE_TABLE = [...ROUTES].sort((a, b) => literalCount(b[1]) - literalCount(a[1]));
+
 export default {
   async fetch(request, env, ctx) {
     const origin = resolveOrigin(request, env);
@@ -137,7 +146,7 @@ export default {
     const path = url.pathname.length > 1 ? url.pathname.replace(/\/+$/, '') : '/';
 
     let pathExists = false;
-    for (const [method, pattern, handler] of ROUTES) {
+    for (const [method, pattern, handler] of ROUTE_TABLE) {
       const params = matchPath(pattern, path);
       if (!params) continue;
       pathExists = true;
