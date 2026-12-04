@@ -12,8 +12,8 @@ import GoogleButton from '../components/GoogleButton.jsx';
 
 // The art side shows real recent posts instead of decoration
 function RecentColumn() {
-  const { data: posts = [] } = usePosts();
-  const { data: videos = [] } = useVideos();
+  const { data: posts = [] } = usePosts({ feed: true });
+  const { data: videos = [] } = useVideos({ feed: true });
   const creators = creatorsFrom(posts, videos);
   const avatars = avatarMap(videos);
   const items = posts.slice(0, 3);

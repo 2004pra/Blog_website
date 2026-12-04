@@ -55,8 +55,8 @@ function LoadMore({ onVisible }) {
 export default function Home() {
   const { user, isAuthed } = useAuth();
   const lenis = useLenis();
-  const postsQuery = usePosts();
-  const videosQuery = useVideos();
+  const postsQuery = usePosts({ feed: true });
+  const videosQuery = useVideos({ feed: true });
   const { openCreate } = useCreate();
   const [params, setParams] = useSearchParams();
   const tab = ['post', 'video'].includes(params.get('t')) ? params.get('t') : 'all';

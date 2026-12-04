@@ -8,21 +8,29 @@ import { useAuth } from '../auth/context.js';
 const MINUTE = 60 * 1000;
 
 // ── Feed data ───────────────────────────────────────────────────
-export function usePosts() {
+// Anything published into a community belongs to that community's page only.
+// `{ feed: true }` drops those items for the public feeds (Home, Videos,
+// trending, search). Lookups by id (Watch, editing, profiles) leave it off so
+// a community item can still be opened and edited.
+const outsideCommunities = (items) => items.filter((item) => !item.community_id);
+
+export function usePosts({ feed = false } = {}) {
   return useQuery({
     queryKey: ['posts'],
     queryFn: api.posts,
     staleTime: 30 * 1000,
     refetchInterval: MINUTE, // powers the "Show new posts" bar
+    select: feed ? outsideCommunities : undefined,
   });
 }
 
-export function useVideos() {
+export function useVideos({ feed = false } = {}) {
   return useQuery({
     queryKey: ['videos'],
     queryFn: api.videos,
     staleTime: 30 * 1000,
     refetchInterval: MINUTE,
+    select: feed ? outsideCommunities : undefined,
   });
 }
 

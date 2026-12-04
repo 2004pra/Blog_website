@@ -15,8 +15,8 @@ export default function Search() {
   const [params, setParams] = useSearchParams();
   const query = params.get('q') || '';
   const { user } = useAuth();
-  const { data: posts = [] } = usePosts();
-  const { data: videos = [] } = useVideos();
+  const { data: posts = [] } = usePosts({ feed: true });
+  const { data: videos = [] } = useVideos({ feed: true });
   const avatars = useMemo(() => avatarMap(videos, user), [videos, user]);
 
   const results = useMemo(() => {

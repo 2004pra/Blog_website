@@ -59,8 +59,8 @@ function Group({ label, people, avatars, isAuthed, describe }) {
 // the groups are by recent activity, which is something we actually know.
 export default function SidePanel({ collapsed, onToggle }) {
   const { user, isAuthed } = useAuth();
-  const { data: posts = [], isLoading: lp } = usePosts();
-  const { data: videos = [], isLoading: lv } = useVideos();
+  const { data: posts = [], isLoading: lp } = usePosts({ feed: true });
+  const { data: videos = [], isLoading: lv } = useVideos({ feed: true });
   const loading = lp || lv;
 
   const creators = creatorsFrom(posts, videos, user?.id);

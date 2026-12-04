@@ -343,7 +343,7 @@ export default function Community() {
                 <Button to="/create-post" state={postTarget}>
                   <PenLine size={15} /> Write
                 </Button>
-                <Button variant="outline" to="/upload" state={postTarget}>
+                <Button variant="outline" to="/upload-video" state={postTarget}>
                   <Film size={15} /> Video
                 </Button>
               </>

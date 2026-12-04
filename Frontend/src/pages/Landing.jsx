@@ -131,8 +131,8 @@ function AppPreview({ posts, videos, creators, avatars }) {
 
 /* ── Page ─────────────────────────────────────────────────────── */
 export default function Landing() {
-  const { data: posts = [] } = usePosts();
-  const { data: videos = [] } = useVideos();
+  const { data: posts = [] } = usePosts({ feed: true });
+  const { data: videos = [] } = useVideos({ feed: true });
   const creators = creatorsFrom(posts, videos);
   const avatars = avatarMap(videos);
   const totalViews = videos.reduce((n, v) => n + Number(v.views || 0), 0);

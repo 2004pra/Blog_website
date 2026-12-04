@@ -52,8 +52,8 @@ export default function WorldsSidebar() {
   const { pathname } = useLocation();
   const navigate = useNavigate();
   const [params] = useSearchParams();
-  const { data: posts = [], isLoading: lp } = usePosts();
-  const { data: videos = [], isLoading: lv } = useVideos();
+  const { data: posts = [], isLoading: lp } = usePosts({ feed: true });
+  const { data: videos = [], isLoading: lv } = useVideos({ feed: true });
 
   const loading = lp || lv;
   const creators = creatorsFrom(posts, videos, user?.id).slice(0, 6);
