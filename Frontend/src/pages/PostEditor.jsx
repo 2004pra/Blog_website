@@ -1,7 +1,7 @@
 import { useRef, useState } from 'react';
 import { useLocation, useNavigate, useParams } from 'react-router-dom';
 import { motion } from 'motion/react';
-import { FileQuestion, ImagePlus, Loader2, X } from 'lucide-react';
+import { FileQuestion, FileText, ImagePlus, Loader2, Paperclip, X } from 'lucide-react';
 import { toast } from 'sonner';
 import { useAuth } from '../auth/context.js';
 import { useCommunities, useCreatePost, usePosts, useUpdatePost } from '../api/queries.js';
@@ -10,14 +10,23 @@ import PageHeader from '../app/PageHeader.jsx';
 import Avatar from '../components/ui/Avatar.jsx';
 import Button from '../components/ui/Button.jsx';
 import { EmptyState, Page } from '../components/ui/bits.jsx';
-import { cn } from '../lib/format.js';
+import { cn, fileSize } from '../lib/format.js';
 
 const TITLE_MAX = 140;
 const BODY_MAX = 5000;
 
 const MAX_IMAGES = 6;
+const MAX_FILES = 3;
+const MAX_FILE_MB = 20;
 
-function Editor({ initialTitle, initialContent, initialImages = [], initialCommunity = null, editingId }) {
+function Editor({
+  initialTitle,
+  initialContent,
+  initialImages = [],
+  initialFiles = [],
+  initialCommunity = null,
+  editingId,
+}) {
   const { user } = useAuth();
   const navigate = useNavigate();
   const createPost = useCreatePost();
@@ -25,12 +34,15 @@ function Editor({ initialTitle, initialContent, initialImages = [], initialCommu
   const [title, setTitle] = useState(initialTitle);
   const [content, setContent] = useState(initialContent);
   const [images, setImages] = useState(initialImages);
+  const [files, setFiles] = useState(initialFiles);
   const [uploading, setUploading] = useState(0);
+  const [attaching, setAttaching] = useState(false);
   const [communityId, setCommunityId] = useState(initialCommunity);
   const { data: communities = [] } = useCommunities();
   // You can only post into a community you belong to.
   const mine = communities.filter((c) => c.is_member);
   const fileRef = useRef(null);
+  const pdfRef = useRef(null);
 
   // Upload straight to Cloudinary, then keep only the returned URLs.
   const addImages = async (event) => {
@@ -71,18 +83,61 @@ function Editor({ initialTitle, initialContent, initialImages = [], initialCommu
 
   const removeImage = (url) => setImages((prev) => prev.filter((u) => u !== url));
 
+  // PDFs go to Cloudinary's raw store, which serves them back as-is — no
+  // transform, no derived copies, nothing fetched until a reader clicks.
+  const addFiles = async (event) => {
+    const picked = [...(event.target.files || [])];
+    event.target.value = '';
+
+    const room = MAX_FILES - files.length;
+    if (room <= 0) return toast.error(`Up to ${MAX_FILES} PDFs`);
+
+    const allowed = picked.slice(0, room).filter((f) => {
+      if (f.type !== 'application/pdf' && !f.name.toLowerCase().endsWith('.pdf')) {
+        toast.error(`${f.name} is not a PDF`);
+        return false;
+      }
+      if (f.size > MAX_FILE_MB * 1024 * 1024) {
+        toast.error(`${f.name} is over ${MAX_FILE_MB} MB`);
+        return false;
+      }
+      return true;
+    });
+    if (!allowed.length) return undefined;
+
+    setAttaching(true);
+    try {
+      const added = [];
+      for (const file of allowed) {
+        // Sequential, like photos: one signature request per upload.
+        const url = await uploadToCloudinary(file, 'raw');
+        added.push({ url, name: file.name, size: file.size });
+      }
+      setFiles((prev) => [...prev, ...added]);
+    } catch (err) {
+      toast.error(err.message);
+    } finally {
+      setAttaching(false);
+    }
+    return undefined;
+  };
+
+  const removeFile = (url) => setFiles((prev) => prev.filter((f) => f.url !== url));
+
   const busy = createPost.isPending || updatePost.isPending;
   const words = content.trim() ? content.trim().split(/\s+/).length : 0;
   const valid = title.trim() && content.trim() && content.length <= BODY_MAX;
+  const fileKeys = (list) => list.map((f) => f.url).join();
   const dirty =
     title !== initialTitle ||
     content !== initialContent ||
-    images.join() !== initialImages.join();
+    images.join() !== initialImages.join() ||
+    fileKeys(files) !== fileKeys(initialFiles);
 
   const publish = (e) => {
     e.preventDefault();
     if (!valid) return;
-    const payload = { title: title.trim(), content: content.trim(), images, communityId };
+    const payload = { title: title.trim(), content: content.trim(), images, files, communityId };
     const options = {
       onSuccess: () => {
         toast.success(editingId ? 'Story updated' : 'Your story is live');
@@ -147,6 +202,29 @@ function Editor({ initialTitle, initialContent, initialImages = [], initialCommu
           </div>
         )}
 
+        {files.length > 0 && (
+          <ul className="mb-5 flex flex-col gap-2">
+            {files.map((file) => (
+              <li
+                key={file.url}
+                className="flex items-center gap-3 rounded-xl border border-line bg-elevated px-3 py-2"
+              >
+                <FileText size={16} className="shrink-0 text-ember-hi" />
+                <span className="min-w-0 flex-1 truncate text-[14px]">{file.name}</span>
+                <span className="shrink-0 text-[12px] text-subtle">{fileSize(file.size)}</span>
+                <button
+                  type="button"
+                  onClick={() => removeFile(file.url)}
+                  aria-label={`Remove ${file.name}`}
+                  className="shrink-0 text-muted hover:text-love"
+                >
+                  <X size={15} />
+                </button>
+              </li>
+            ))}
+          </ul>
+        )}
+
         <textarea
           value={title}
           onChange={(e) => setTitle(e.target.value.replace(/\n/g, ''))}
@@ -171,7 +249,7 @@ function Editor({ initialTitle, initialContent, initialImages = [], initialCommu
             e.currentTarget.style.height = `${e.currentTarget.scrollHeight}px`;
           }}
         />
-        <div className="mt-5 flex items-center gap-2.5 border-t border-line pt-4">
+        <div className="mt-5 flex flex-wrap items-center gap-2.5 border-t border-line pt-4">
           <button
             type="button"
             onClick={() => fileRef.current?.click()}
@@ -182,6 +260,29 @@ function Editor({ initialTitle, initialContent, initialImages = [], initialCommu
             {images.length > 0 ? `Photos ${images.length}/${MAX_IMAGES}` : 'Add photos'}
           </button>
           <input ref={fileRef} type="file" accept="image/*" multiple hidden onChange={addImages} />
+
+          <button
+            type="button"
+            onClick={() => pdfRef.current?.click()}
+            disabled={files.length >= MAX_FILES || attaching}
+            className="pill disabled:opacity-40"
+          >
+            {attaching ? (
+              <Loader2 size={16} className="animate-spin" />
+            ) : (
+              <Paperclip size={16} />
+            )}
+            {files.length > 0 ? `PDFs ${files.length}/${MAX_FILES}` : 'Attach PDF'}
+          </button>
+          <input
+            ref={pdfRef}
+            type="file"
+            accept="application/pdf,.pdf"
+            multiple
+            hidden
+            onChange={addFiles}
+          />
+
           {uploading > 0 && (
             <span className="text-[13px] text-subtle">Uploading {uploading}…</span>
           )}
@@ -269,6 +370,7 @@ export default function PostEditor() {
         initialTitle={post.title}
         initialContent={post.content}
         initialImages={post.images || []}
+        initialFiles={post.files || []}
         editingId={post.id}
       />
     </Page>

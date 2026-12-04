@@ -1,4 +1,4 @@
-import { countsFor, likedSet, oid, pyDate } from '../lib/db.js';
+import { communityBadges, countsFor, likedSet, oid, pyDate } from '../lib/db.js';
 import { optionalAuth, requireAuth } from '../lib/auth.js';
 import { bad, notFound, readJson } from '../lib/respond.js';
 import { signUploadParams } from '../lib/cloudinary.js';
@@ -10,10 +10,11 @@ export async function myProfile(request, env, _params, getDb) {
   const user = await db.collection('users').findOne({ _id: oid(userId, 'user id') });
   if (!user) throw notFound('User not found');
 
-  const [posts, videos, profile] = await Promise.all([
+  const [posts, videos, profile, communities] = await Promise.all([
     db.collection('posts').find({ user_id: userId }).toArray(),
     db.collection('videos').find({ user_id: userId }).toArray(),
     db.collection('profiles').findOne({ user_id: userId }),
+    communityBadges(db, userId),
   ]);
 
   const postIds = posts.map((p) => String(p._id));
@@ -31,6 +32,8 @@ export async function myProfile(request, env, _params, getDb) {
       banner_url: profile?.banner_url ?? null,
       bio: profile?.bio ?? '',
     },
+    // Communities you are in, and the tags each one gave you.
+    communities,
     posts: posts.map((post) => {
       const id = String(post._id);
       return {
@@ -38,6 +41,7 @@ export async function myProfile(request, env, _params, getDb) {
         title: post.title,
         content: post.content,
         images: Array.isArray(post.images) ? post.images : [],
+        files: Array.isArray(post.files) ? post.files : [],
         user_id: post.user_id,
         username: user.username,
         profile_pic_url: profile?.profile_pic_url ?? null,
@@ -80,13 +84,14 @@ export async function userProfile(request, env, { userId: targetId }, getDb) {
   const target = await db.collection('users').findOne({ _id: oid(targetId, 'user id') });
   if (!target) throw notFound('User Not found');
 
-  const [profile, posts, videos, following] = await Promise.all([
+  const [profile, posts, videos, following, communities] = await Promise.all([
     db.collection('profiles').findOne({ user_id: targetId }),
     db.collection('posts').find({ user_id: targetId }).sort({ created_at: -1 }).toArray(),
     db.collection('videos').find({ user_id: targetId }).sort({ created_at: -1 }).toArray(),
     viewerId
       ? db.collection('followers').findOne({ follower_id: viewerId, following_id: targetId })
       : null,
+    communityBadges(db, targetId),
   ]);
 
   const pic = profile?.profile_pic_url ?? null;
@@ -104,6 +109,7 @@ export async function userProfile(request, env, { userId: targetId }, getDb) {
     profile_banner: profile?.banner_url ?? null,
     profile_bio: profile?.bio ?? '',
     is_following: Boolean(following),
+    communities,
     // These used to come back without ids, so the frontend had to match them
     // against the global lists by title. They carry ids now.
     profile_post: posts.map((post) => {
@@ -113,6 +119,7 @@ export async function userProfile(request, env, { userId: targetId }, getDb) {
         title: post.title,
         content: post.content,
         images: Array.isArray(post.images) ? post.images : [],
+        files: Array.isArray(post.files) ? post.files : [],
         user_id: targetId,
         username: target.username || 'Unknown',
         profile_pic_url: pic,

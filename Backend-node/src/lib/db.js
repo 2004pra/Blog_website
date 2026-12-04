@@ -122,6 +122,48 @@ export async function likedSet(db, userId, type, ids) {
   return new Set(rows.map((r) => String(r.target_id || r.video_id)));
 }
 
+// The communities a user belongs to, with the tags they earned in each, for
+// the badge row on a profile. Two queries: their memberships, then the
+// communities those point at — the tag labels live on the community, so a
+// renamed tag updates everywhere at once and nothing has to be back-filled.
+export async function communityBadges(db, userId) {
+  if (!userId) return [];
+  const rows = await db
+    .collection('memberships')
+    .find({ user_id: String(userId), role: { $ne: 'banned' } })
+    .project({ community_id: 1, role: 1, tags: 1 })
+    .toArray();
+
+  const ids = [...new Set(rows.map((r) => r.community_id))].filter((id) => ObjectId.isValid(id));
+  if (!ids.length) return [];
+
+  const communities = await db
+    .collection('communities')
+    .find({ _id: { $in: ids.map((id) => new ObjectId(id)) } })
+    .project({ slug: 1, name: 1, avatar_url: 1, tags: 1 })
+    .toArray();
+
+  const byId = Object.fromEntries(communities.map((c) => [String(c._id), c]));
+
+  return rows
+    .map((row) => {
+      const community = byId[row.community_id];
+      if (!community) return null; // community deleted out from under the row
+      const labels = Object.fromEntries((community.tags || []).map((t) => [t.id, t.label]));
+      return {
+        id: row.community_id,
+        slug: community.slug,
+        name: community.name,
+        avatar_url: community.avatar_url ?? null,
+        role: row.role,
+        tags: (row.tags || [])
+          .filter((id) => labels[id])
+          .map((id) => ({ id, label: labels[id] })),
+      };
+    })
+    .filter(Boolean);
+}
+
 // Full profile row per user: picture and banner in one trip.
 export async function profileMap(db, userIds) {
   const ids = [...new Set(userIds.filter(Boolean))];

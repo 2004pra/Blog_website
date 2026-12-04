@@ -9,26 +9,33 @@ export const api = {
 
   // Posts
   posts: () => request('/posts/'),
-  createPost: (title, content, images = [], communityId = null) =>
+  createPost: (title, content, images = [], communityId = null, files = []) =>
     request('/posts/create_post', {
       method: 'POST',
-      body: { title, content, images, community_id: communityId },
+      body: { title, content, images, files, community_id: communityId },
       auth: true,
     }),
-  updatePost: (id, title, content, images) =>
+  // Leaving `images` or `files` out keeps whatever the post already has; an
+  // empty array clears them.
+  updatePost: (id, title, content, images, files) =>
     request(`/posts/update/${id}`, {
       method: 'PUT',
-      body: images === undefined ? { title, content } : { title, content, images },
+      body: {
+        title,
+        content,
+        ...(images === undefined ? {} : { images }),
+        ...(files === undefined ? {} : { files }),
+      },
       auth: true,
     }),
   deletePost: (id) => request(`/posts/delete/${id}`, { method: 'DELETE', auth: true }),
 
   // Videos
   videos: () => request('/api/videos/'),
-  createVideo: (title, description, video_url) =>
+  createVideo: (title, description, video_url, communityId = null) =>
     request('/api/videos/Upload_video', {
       method: 'POST',
-      body: { title, description, video_url },
+      body: { title, description, video_url, community_id: communityId },
       auth: true,
     }),
   deleteVideo: (id) => request(`/api/videos/delete/${id}`, { method: 'DELETE', auth: true }),
@@ -52,12 +59,34 @@ export const api = {
   deleteComment: (id) => request(`/comments/${id}`, { method: 'DELETE', auth: true }),
 
   // Communities
-  communities: () => request('/communities'),
+  // Both reads are public, but send the token when there is one: that is what
+  // fills in is_member, role and the viewer's own tags.
+  communities: () => request('/communities', { authOptional: true }),
   createCommunity: (body) => request('/communities', { method: 'POST', body, auth: true }),
-  community: (slug) => request(`/communities/${slug}`),
+  community: (slug) => request(`/communities/${slug}`, { authOptional: true }),
   updateCommunity: (id, patch) =>
     request(`/communities/${id}`, { method: 'PATCH', body: patch, auth: true }),
-  toggleMembership: (id) => request(`/communities/${id}/join`, { method: 'POST', auth: true }),
+
+  // Joining carries the screening answers; the server turns them into tags.
+  joinCommunity: (id, answers = []) =>
+    request(`/communities/${id}/join`, { method: 'POST', body: { answers }, auth: true }),
+  leaveCommunity: (id) => request(`/communities/${id}/leave`, { method: 'POST', auth: true }),
+
+  // Roster and moderation
+  // Anyone can read the roster; moderators also get answers and the ban list.
+  communityMembers: (id) => request(`/communities/${id}/members`, { authOptional: true }),
+  updateMember: (id, userId, patch) =>
+    request(`/communities/${id}/members/${userId}`, { method: 'PATCH', body: patch, auth: true }),
+  removeMember: (id, userId) =>
+    request(`/communities/${id}/members/${userId}`, { method: 'DELETE', auth: true }),
+  banMember: (id, userId, reason = '') =>
+    request(`/communities/${id}/members/${userId}/ban`, {
+      method: 'POST',
+      body: { reason },
+      auth: true,
+    }),
+  unbanMember: (id, userId) =>
+    request(`/communities/${id}/members/${userId}/unban`, { method: 'POST', auth: true }),
 
   // Profiles and follows
   myProfile: () => request('/profile', { auth: true }),

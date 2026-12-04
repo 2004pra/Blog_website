@@ -1,76 +1,32 @@
-import { useRef, useState } from 'react';
+import { useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
-import { Crown, ImagePlus, Loader2, PenLine, Plus, Users } from 'lucide-react';
+import { Crown, Film, HelpCircle, PenLine, Plus, Settings, ShieldAlert, Users } from 'lucide-react';
 import { toast } from 'sonner';
 import {
   useCommunities,
   useCommunity,
   useCreateCommunity,
-  useToggleMembership,
-  useUpdateCommunity,
+  useJoinCommunity,
+  useLeaveCommunity,
 } from '../api/queries.js';
-import { uploadToCloudinary } from '../api/client.js';
 import { useAuth } from '../auth/context.js';
 import PageHeader from '../app/PageHeader.jsx';
 import PostItem from '../components/feed/PostItem.jsx';
 import VideoPostItem from '../components/feed/VideoPostItem.jsx';
+import CommunitySettings from '../components/community/CommunitySettings.jsx';
+import JoinScreening from '../components/community/JoinScreening.jsx';
+import MembersPanel from '../components/community/MembersPanel.jsx';
+import TagChip from '../components/community/TagChip.jsx';
 import Avatar from '../components/ui/Avatar.jsx';
 import Button from '../components/ui/Button.jsx';
 import Modal from '../components/ui/Modal.jsx';
+import PickButton from '../components/ui/ImagePick.jsx';
+import { useImagePick } from '../lib/useImagePick.js';
 import { EmptyState, Page } from '../components/ui/bits.jsx';
 import { compact, plural, timestamp } from '../lib/format.js';
 
-// Upload one image to Cloudinary and hand back the URL. The hook owns the
-// upload state; PickButton owns the hidden input and its ref, so no ref is
-// ever read while rendering.
-function useImagePick(onDone) {
-  const [busy, setBusy] = useState(false);
-
-  const run = async (file) => {
-    if (!file) return;
-    if (!file.type.startsWith('image/')) return toast.error('Pick an image file');
-    if (file.size > 8 * 1024 * 1024) return toast.error('Images must be under 8 MB');
-    try {
-      setBusy(true);
-      onDone(await uploadToCloudinary(file, 'image'));
-    } catch (err) {
-      toast.error(err.message);
-    } finally {
-      setBusy(false);
-    }
-  };
-
-  return { busy, run };
-}
-
-function PickButton({ picker, label }) {
-  const inputRef = useRef(null);
-
-  return (
-    <>
-      <button
-        type="button"
-        onClick={() => inputRef.current?.click()}
-        disabled={picker.busy}
-        className="pill disabled:opacity-50"
-      >
-        {picker.busy ? <Loader2 size={15} className="animate-spin" /> : <ImagePlus size={15} />}
-        {label}
-      </button>
-      <input
-        ref={inputRef}
-        type="file"
-        accept="image/*"
-        hidden
-        onChange={(e) => {
-          const file = e.target.files?.[0];
-          e.target.value = '';
-          picker.run(file);
-        }}
-      />
-    </>
-  );
-}
+// One account may own this many communities.
+const MAX_OWNED = 2;
 
 /* ── Create ───────────────────────────────────────────────────── */
 function CreateCommunity({ open, onClose }) {
@@ -116,7 +72,8 @@ function CreateCommunity({ open, onClose }) {
             className="mt-1.5 h-11 w-full rounded-xl border border-line bg-elevated px-3.5 text-[15px] focus:border-ember focus:outline-none"
           />
           <span className="mt-1 block text-[12px] text-subtle">
-            The link becomes /communities/{name.trim().toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || '…'}
+            The link becomes /communities/
+            {name.trim().toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || '…'}
           </span>
         </label>
 
@@ -146,6 +103,11 @@ function CreateCommunity({ open, onClose }) {
           )}
         </div>
 
+        <p className="rounded-xl border border-line bg-elevated px-3.5 py-2.5 text-[13px] leading-relaxed text-muted">
+          Rules, tags and the questions people answer on the way in are all set up in settings once
+          it exists.
+        </p>
+
         <div className="flex justify-end gap-2">
           <Button type="button" variant="ghost" onClick={onClose}>
             Cancel
@@ -163,18 +125,33 @@ function CreateCommunity({ open, onClose }) {
 export function CommunityList() {
   const { isAuthed, user } = useAuth();
   const { data: communities = [], isLoading } = useCommunities();
-  const join = useToggleMembership();
   const [creating, setCreating] = useState(false);
+
+  const owned = communities.filter((c) => c.owner_id === user?.id).length;
+  const atLimit = owned >= MAX_OWNED;
+
+  const startCreating = () => {
+    if (atLimit) {
+      return toast.error(`You already own ${MAX_OWNED} communities — that is the limit.`);
+    }
+    return setCreating(true);
+  };
 
   return (
     <Page size="medium">
       <PageHeader title="Communities" subtitle={`${communities.length} on Koma`}>
         {isAuthed && (
-          <Button size="sm" onClick={() => setCreating(true)}>
+          <Button size="sm" onClick={startCreating} variant={atLimit ? 'outline' : 'primary'}>
             <Plus size={16} /> New
           </Button>
         )}
       </PageHeader>
+
+      {isAuthed && owned > 0 && (
+        <p className="mb-4 px-1 text-[13px] text-subtle">
+          You own {owned} of {MAX_OWNED} communities.
+        </p>
+      )}
 
       {isLoading ? (
         <div className="space-y-3">
@@ -187,7 +164,13 @@ export function CommunityList() {
           icon={Users}
           title="No communities yet"
           body="Make the first one. It is a place inside Koma where posts get grouped together."
-          action={isAuthed ? <Button onClick={() => setCreating(true)}>Create one</Button> : <Button to="/login">Log in</Button>}
+          action={
+            isAuthed ? (
+              <Button onClick={startCreating}>Create one</Button>
+            ) : (
+              <Button to="/login">Log in</Button>
+            )
+          }
         />
       ) : (
         <div className="space-y-3">
@@ -197,29 +180,37 @@ export function CommunityList() {
                 <Avatar name={c.name} src={c.avatar_url} size={48} />
               </Link>
               <div className="min-w-0 flex-1">
-                <Link to={`/communities/${c.slug}`} className="block truncate text-[16px] font-bold hover:text-ember">
+                <Link
+                  to={`/communities/${c.slug}`}
+                  className="block truncate text-[16px] font-bold hover:text-ember"
+                >
                   {c.name}
                 </Link>
                 <p className="truncate text-[13px] text-muted">
-                  {c.description || `${plural(c.members, 'member')}`}
+                  {c.description || plural(c.members, 'member')}
                 </p>
-                <p className="mt-0.5 text-[12px] text-subtle">{compact(c.members)} members</p>
+                <p className="mt-0.5 flex items-center gap-2 text-[12px] text-subtle">
+                  <span>{compact(c.members)} members</span>
+                  {c.questions_count > 0 && (
+                    <span className="flex items-center gap-1">
+                      <HelpCircle size={11} /> {c.questions_count} to answer
+                    </span>
+                  )}
+                </p>
               </div>
-              {isAuthed &&
-                (c.owner_id === user?.id ? (
-                  <span className="chip !border-amber/40 !text-amber">
-                    <Crown size={13} /> Owner
-                  </span>
-                ) : (
-                  <Button
-                    size="sm"
-                    variant={c.is_member ? 'outline' : 'primary'}
-                    onClick={() => join.mutate(c.id)}
-                    loading={join.isPending}
-                  >
-                    {c.is_member ? 'Leave' : 'Join'}
-                  </Button>
-                ))}
+              {c.owner_id === user?.id ? (
+                <span className="chip !border-amber/40 !text-amber">
+                  <Crown size={13} /> Owner
+                </span>
+              ) : c.is_banned ? (
+                <span className="chip !border-love/35 !text-love">Banned</span>
+              ) : (
+                // Joining needs the question screen, so the list links across
+                // rather than joining in place.
+                <Button size="sm" variant={c.is_member ? 'outline' : 'primary'} to={`/communities/${c.slug}`}>
+                  {c.is_member ? 'Open' : 'View'}
+                </Button>
+              )}
             </div>
           ))}
         </div>
@@ -231,15 +222,21 @@ export function CommunityList() {
 }
 
 /* ── One community ────────────────────────────────────────────── */
+const TABS = [
+  ['feed', 'Posts'],
+  ['members', 'Members'],
+  ['about', 'About'],
+];
+
 export default function Community() {
   const { slug } = useParams();
   const { isAuthed, user } = useAuth();
   const { data: community, isLoading, error } = useCommunity(slug);
-  const join = useToggleMembership(slug);
-  const update = useUpdateCommunity(slug);
-  const isOwner = Boolean(community && community.owner_id === user?.id);
-  const avatarPick = useImagePick((url) => update.mutate({ id: community.id, avatar_url: url }));
-  const bannerPick = useImagePick((url) => update.mutate({ id: community.id, banner_url: url }));
+  const join = useJoinCommunity(slug);
+  const leave = useLeaveCommunity(slug);
+  const [tab, setTab] = useState('feed');
+  const [screening, setScreening] = useState(false);
+  const [editing, setEditing] = useState(false);
 
   if (isLoading) {
     return (
@@ -254,10 +251,26 @@ export default function Community() {
     return (
       <Page size="medium">
         <PageHeader title="Community" back />
-        <EmptyState icon={Users} title="Community not found" body={error?.message} action={<Button to="/communities">All communities</Button>} />
+        <EmptyState
+          icon={Users}
+          title="Community not found"
+          body={error?.message}
+          action={<Button to="/communities">All communities</Button>}
+        />
       </Page>
     );
   }
+
+  const isOwner = community.owner_id === user?.id;
+  const canPost = community.is_member;
+  const hasScreening = Boolean(community.rules) || (community.questions || []).length > 0;
+  const postTarget = { communityId: community.id, communityName: community.name };
+
+  // With nothing to screen on, joining is a single request — no modal.
+  const startJoin = () => {
+    if (hasScreening) return setScreening(true);
+    return join.mutate({ id: community.id, answers: [] });
+  };
 
   // Posts and videos share one timeline, newest first.
   const feed = [
@@ -274,7 +287,11 @@ export default function Community() {
           className="h-28 bg-elevated sm:h-36"
           style={
             community.banner_url
-              ? { backgroundImage: `url(${community.banner_url})`, backgroundSize: 'cover', backgroundPosition: 'center' }
+              ? {
+                  backgroundImage: `url(${community.banner_url})`,
+                  backgroundSize: 'cover',
+                  backgroundPosition: 'center',
+                }
               : { background: 'linear-gradient(135deg, var(--color-ember-dim), var(--c-panel))' }
           }
         />
@@ -288,64 +305,174 @@ export default function Community() {
               <p className="mt-1 text-[14px] leading-relaxed text-muted">{community.description}</p>
             )}
           </div>
+
           <div className="flex flex-wrap items-center gap-2">
             {isOwner && (
               <>
                 <span className="chip !border-amber/40 !text-amber">
                   <Crown size={13} /> Owner
                 </span>
-                <PickButton picker={avatarPick} label="Icon" />
-                <PickButton picker={bannerPick} label="Cover" />
+                <Button variant="outline" size="sm" onClick={() => setEditing(true)}>
+                  <Settings size={15} /> Settings
+                </Button>
               </>
             )}
-            {isAuthed && !isOwner && (
+
+            {isAuthed && !isOwner && community.is_banned && (
+              <span className="chip !border-love/35 !text-love">
+                <ShieldAlert size={13} /> Banned
+              </span>
+            )}
+
+            {isAuthed && !isOwner && !community.is_banned && (
               <Button
                 variant={community.is_member ? 'outline' : 'primary'}
-                onClick={() => join.mutate(community.id)}
-                loading={join.isPending}
+                loading={join.isPending || leave.isPending}
+                onClick={() =>
+                  community.is_member ? leave.mutate(community.id) : startJoin()
+                }
               >
-                {community.is_member ? 'Leave' : 'Join'}
+                {community.is_member ? 'Leave' : hasScreening ? 'Join' : 'Join now'}
               </Button>
             )}
-            {isAuthed && (community.is_member || isOwner) && (
-              <Button
-                to="/create-post"
-                state={{ communityId: community.id, communityName: community.name }}
-              >
-                <PenLine size={15} /> Write here
-              </Button>
+
+            {!isAuthed && <Button to="/login">Log in to join</Button>}
+
+            {canPost && (
+              <>
+                <Button to="/create-post" state={postTarget}>
+                  <PenLine size={15} /> Write
+                </Button>
+                <Button variant="outline" to="/upload" state={postTarget}>
+                  <Film size={15} /> Video
+                </Button>
+              </>
             )}
           </div>
         </div>
+
+        {/* Your own tags in here, so the reward for the join screen is visible. */}
+        {community.is_member && (community.my_tags || []).length > 0 && (
+          <div className="flex flex-wrap items-center gap-2 border-t border-line px-4 py-3">
+            <span className="text-[12.5px] text-subtle">Your tags:</span>
+            {community.my_tags.map((id) => {
+              const tag = (community.tags || []).find((t) => t.id === id);
+              return tag ? <TagChip key={id} label={tag.label} /> : null;
+            })}
+          </div>
+        )}
+      </div>
+
+      <div className="mt-5 flex gap-1 border-b border-line">
+        {TABS.map(([key, label]) => (
+          <button
+            key={key}
+            type="button"
+            onClick={() => setTab(key)}
+            className={`-mb-px border-b-2 px-3.5 py-2.5 text-[14px] font-semibold transition ${
+              tab === key ? 'border-ember text-text' : 'border-transparent text-muted hover:text-text'
+            }`}
+          >
+            {label}
+            {key === 'members' && ` · ${compact(community.members)}`}
+          </button>
+        ))}
       </div>
 
       <div className="mt-5">
-        {feed.length === 0 ? (
-          <EmptyState
-            icon={Users}
-            title="Nothing posted here yet"
-            body={community.is_member ? 'Write the first story in this community.' : 'Join to start posting.'}
-            action={
-              community.is_member || isOwner ? (
-                <Button
-                  to="/create-post"
-                  state={{ communityId: community.id, communityName: community.name }}
-                >
-                  Write a story
-                </Button>
-              ) : null
-            }
-          />
-        ) : (
-          feed.map((item, i) =>
-            item.kind === 'post' ? (
-              <PostItem key={item.data.id} post={item.data} index={i} />
-            ) : (
-              <VideoPostItem key={item.data.id} video={item.data} index={i} />
+        {tab === 'feed' &&
+          (feed.length === 0 ? (
+            <EmptyState
+              icon={Users}
+              title="Nothing posted here yet"
+              body={
+                canPost
+                  ? 'Write the first story, or upload a video. You can attach PDFs to a story too.'
+                  : 'Join to start posting.'
+              }
+              action={
+                canPost ? (
+                  <Button to="/create-post" state={postTarget}>
+                    Write a story
+                  </Button>
+                ) : null
+              }
+            />
+          ) : (
+            feed.map((item, i) =>
+              item.kind === 'post' ? (
+                <PostItem key={item.data.id} post={item.data} index={i} />
+              ) : (
+                <VideoPostItem key={item.data.id} video={item.data} index={i} />
+              )
             )
-          )
+          ))}
+
+        {tab === 'members' && <MembersPanel community={community} />}
+
+        {tab === 'about' && (
+          <div className="space-y-5">
+            <section className="card p-4">
+              <h3 className="text-[16px] font-bold">About</h3>
+              <p className="mt-1.5 whitespace-pre-line text-[14.5px] leading-relaxed text-soft">
+                {community.description || 'The owner has not written a description yet.'}
+              </p>
+            </section>
+
+            {community.rules && (
+              <section className="card p-4">
+                <h3 className="text-[16px] font-bold">Rules</h3>
+                <p className="mt-1.5 whitespace-pre-line text-[14.5px] leading-relaxed text-soft">
+                  {community.rules}
+                </p>
+              </section>
+            )}
+
+            {(community.questions || []).length > 0 && (
+              <section className="card p-4">
+                <h3 className="text-[16px] font-bold">Questions on the way in</h3>
+                <p className="mt-1 text-[13px] text-subtle">
+                  Everyone answers the same set. Some answers hand out a tag.
+                </p>
+                <ol className="mt-3 space-y-3">
+                  {community.questions.map((question) => (
+                    <li key={question.id}>
+                      <p className="text-[14.5px] font-semibold">{question.prompt}</p>
+                      {question.type === 'choice' && (
+                        <div className="mt-1.5 flex flex-wrap gap-1.5">
+                          {question.options.map((option) => (
+                            <span
+                              key={option.id}
+                              className="chip !border-line-strong !text-muted"
+                            >
+                              {option.label}
+                            </span>
+                          ))}
+                        </div>
+                      )}
+                    </li>
+                  ))}
+                </ol>
+              </section>
+            )}
+          </div>
         )}
       </div>
+
+      {screening && (
+        <JoinScreening
+          community={community}
+          open={screening}
+          onClose={() => setScreening(false)}
+        />
+      )}
+      {editing && (
+        <CommunitySettings
+          community={community}
+          open={editing}
+          onClose={() => setEditing(false)}
+        />
+      )}
     </Page>
   );
 }

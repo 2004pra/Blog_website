@@ -7,6 +7,7 @@ import Menu from '../ui/Menu.jsx';
 import { useAuth } from '../../auth/context.js';
 import { useDeletePost } from '../../api/queries.js';
 import ImageGrid from './ImageGrid.jsx';
+import FileList from './FileList.jsx';
 import PostActions from './PostActions.jsx';
 import { fullDate, timeAgo } from '../../lib/format.js';
 import { shareLink } from '../../lib/share.js';
@@ -87,6 +88,7 @@ export default function PostItem({ post, avatar = '', index = 0 }) {
         )}
 
         <ImageGrid images={post.images} alt={post.title} />
+        <FileList files={post.files} />
 
         <div className="mt-4 flex flex-wrap items-center gap-2.5">
           <span className="pill pointer-events-none">

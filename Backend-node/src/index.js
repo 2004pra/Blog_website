@@ -24,11 +24,17 @@ import {
 } from './routes/likes.js';
 import { addCommentOn, deleteComment, listCommentsOn } from './routes/comments.js';
 import {
+  banMember,
   createCommunity,
   getCommunity,
+  joinCommunity,
+  leaveCommunity,
   listCommunities,
-  toggleMembership,
+  listMembers,
+  removeMember,
+  unbanMember,
   updateCommunity,
+  updateMember,
 } from './routes/communities.js';
 import {
   myProfile,
@@ -75,7 +81,18 @@ const ROUTES = [
   ['POST', '/communities', createCommunity],
   ['GET', '/communities/:slug', getCommunity],
   ['PATCH', '/communities/:communityId', updateCommunity],
-  ['POST', '/communities/:communityId/join', toggleMembership],
+
+  // Joining answers the screening questions; leaving is its own call so a
+  // half-finished screen can never be read as "leave".
+  ['POST', '/communities/:communityId/join', joinCommunity],
+  ['POST', '/communities/:communityId/leave', leaveCommunity],
+
+  // The roster is public; the moderation calls on it are not.
+  ['GET', '/communities/:communityId/members', listMembers],
+  ['PATCH', '/communities/:communityId/members/:userId', updateMember],
+  ['DELETE', '/communities/:communityId/members/:userId', removeMember],
+  ['POST', '/communities/:communityId/members/:userId/ban', banMember],
+  ['POST', '/communities/:communityId/members/:userId/unban', unbanMember],
 
   ['GET', '/profile', myProfile],
   ['PATCH', '/profile', updateProfile],

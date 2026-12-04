@@ -11,6 +11,7 @@ import PageHeader from '../app/PageHeader.jsx';
 import PostItem from '../components/feed/PostItem.jsx';
 import VideoCard from '../components/video/VideoCard.jsx';
 import FollowButton from '../components/FollowButton.jsx';
+import CommunityBadges from '../components/community/CommunityBadges.jsx';
 import Avatar from '../components/ui/Avatar.jsx';
 import Lightbox from '../components/ui/Lightbox.jsx';
 import Button from '../components/ui/Button.jsx';
@@ -124,6 +125,8 @@ export default function Profile() {
     ? user.profile_pic_url || me.data?.user?.profile_pic_url || ''
     : other.data?.profile_pic || '';
   const banner = isOwn ? me.data?.user?.banner_url || null : other.data?.profile_banner || null;
+  // Community memberships, with the tags each one handed this person.
+  const communities = (isOwn ? me.data?.communities : other.data?.communities) || [];
   const followers = follow.data?.followers || [];
   const following = follow.data?.following || [];
 
@@ -368,6 +371,8 @@ export default function Profile() {
           </div>
         </div>
       </div>
+
+      <CommunityBadges communities={communities} />
 
       {/* Stats */}
       <div className="mt-6 grid grid-cols-2 divide-x divide-line rounded-2xl border border-line bg-panel sm:grid-cols-5">

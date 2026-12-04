@@ -21,7 +21,10 @@ export class ApiError extends Error {
 
 export const SESSION_EXPIRED_EVENT = 'koma:session-expired';
 
-export async function request(path, { method = 'GET', body, auth = false } = {}) {
+export async function request(
+  path,
+  { method = 'GET', body, auth = false, authOptional = false } = {}
+) {
   const headers = {};
   if (body !== undefined) headers['Content-Type'] = 'application/json';
 
@@ -29,6 +32,11 @@ export async function request(path, { method = 'GET', body, auth = false } = {})
     const token = getToken();
     if (!token) throw new ApiError('Log in to continue.', 401);
     headers.Authorization = `Bearer ${token}`;
+  } else if (authOptional) {
+    // Public route that answers more fully when it knows who is asking —
+    // signed out is a valid answer, not an error.
+    const token = getToken();
+    if (token) headers.Authorization = `Bearer ${token}`;
   }
 
   let response;

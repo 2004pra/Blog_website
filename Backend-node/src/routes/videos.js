@@ -1,6 +1,7 @@
 import { oid, profilePicMap, pyDate, usernameMap } from '../lib/db.js';
 import { requireAuth } from '../lib/auth.js';
 import { bad, forbidden, notFound, readJson } from '../lib/respond.js';
+import { assertCanPost } from './communities.js';
 
 // GET /api/videos/  (public)
 export async function listVideos(request, env, _params, getDb) {
@@ -17,6 +18,7 @@ export async function listVideos(request, env, _params, getDb) {
     user_id: video.user_id,
     username: names[video.user_id] || 'Unknown',
     profile_pic_url: pics[video.user_id] ?? null,
+    community_id: video.community_id ?? null,
     created_at: pyDate(video.created_at),
     likes: Number(video.likes || 0),
     views: Number(video.views || 0),
@@ -26,16 +28,26 @@ export async function listVideos(request, env, _params, getDb) {
 // POST /api/videos/Upload_video
 export async function createVideo(request, env, _params, getDb) {
   const userId = await requireAuth(request, env);
-  const { title, description, video_url: videoUrl } = await readJson(request);
+  const {
+    title,
+    description,
+    video_url: videoUrl,
+    community_id: communityId,
+  } = await readJson(request);
   if (!videoUrl) throw bad('No video uploaded from user');
   if (!title || !description) throw bad('Missing feilds');
 
   const db = await getDb();
+
+  // Same rule as posts: a video can be published into a community you are in.
+  if (communityId) await assertCanPost(db, communityId, userId);
+
   const result = await db.collection('videos').insertOne({
     title,
     description,
     video_url: videoUrl,
     user_id: userId,
+    community_id: communityId ? String(communityId) : null,
     created_at: new Date(),
     likes: 0,
     views: 0,

@@ -1,10 +1,10 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useLocation, useNavigate } from 'react-router-dom';
 import { AnimatePresence, motion } from 'motion/react';
 import { CheckCircle2, CloudUpload, Film, X } from 'lucide-react';
 import { toast } from 'sonner';
 import { uploadToCloudinary } from '../api/client.js';
-import { useCreateVideo } from '../api/queries.js';
+import { useCommunities, useCreateVideo } from '../api/queries.js';
 import PageHeader from '../app/PageHeader.jsx';
 import Button from '../components/ui/Button.jsx';
 import { Page } from '../components/ui/bits.jsx';
@@ -16,8 +16,13 @@ const MAX_MB = 30;
 
 export default function UploadVideo() {
   const navigate = useNavigate();
+  const location = useLocation();
   const createVideo = useCreateVideo();
   const inputRef = useRef(null);
+  // The community page links here with a target already chosen.
+  const [communityId, setCommunityId] = useState(location.state?.communityId || null);
+  const { data: communities = [] } = useCommunities();
+  const mine = communities.filter((c) => c.is_member);
   const [file, setFile] = useState(null);
   const [dragging, setDragging] = useState(false);
   const [title, setTitle] = useState('');
@@ -46,10 +51,17 @@ export default function UploadVideo() {
     try {
       setProgress(0);
       const url = await uploadToCloudinary(file, 'video', setProgress);
-      await createVideo.mutateAsync({ title: title.trim(), description: description.trim(), url });
+      await createVideo.mutateAsync({
+        title: title.trim(),
+        description: description.trim(),
+        url,
+        communityId,
+      });
       setDone(true);
       toast.success('Your video is live');
-      setTimeout(() => navigate('/videos'), 900);
+      // Land where the video actually went.
+      const target = mine.find((c) => c.id === communityId);
+      setTimeout(() => navigate(target ? `/communities/${target.slug}` : '/videos'), 900);
     } catch (err) {
       setProgress(null);
       toast.error(err.message);
@@ -175,6 +187,24 @@ export default function UploadVideo() {
               className="w-full resize-none rounded-md border border-line bg-surface px-4 py-3 text-[15px] leading-relaxed placeholder:text-subtle transition-colors focus:border-ember/60 focus:outline-none"
             />
           </label>
+
+          {mine.length > 0 && (
+            <label className="block">
+              <span className="mb-2 block text-sm font-semibold text-soft">Post to</span>
+              <select
+                value={communityId || ''}
+                onChange={(e) => setCommunityId(e.target.value || null)}
+                className="h-12 w-full rounded-md border border-line bg-surface px-4 text-[15px] transition-colors focus:border-ember/60 focus:outline-none"
+              >
+                <option value="">Videos — everyone on Koma</option>
+                {mine.map((c) => (
+                  <option key={c.id} value={c.id}>
+                    {c.name}
+                  </option>
+                ))}
+              </select>
+            </label>
+          )}
         </div>
       </form>
     </Page>

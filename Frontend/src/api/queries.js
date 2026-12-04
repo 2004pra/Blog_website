@@ -115,12 +115,13 @@ export function useRecordView() {
 export function useCreatePost() {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: ({ title, content, images, communityId }) =>
-      api.createPost(title, content, images, communityId),
-    onSuccess: () => {
+    mutationFn: ({ title, content, images, communityId, files }) =>
+      api.createPost(title, content, images, communityId, files),
+    onSuccess: (_data, { communityId }) => {
       queryClient.invalidateQueries({ queryKey: ['posts'] });
       queryClient.invalidateQueries({ queryKey: ['me'] });
-      queryClient.invalidateQueries({ queryKey: ['communities'] });
+      // A community post only shows up in that community's feed.
+      if (communityId) queryClient.invalidateQueries({ queryKey: ['community'] });
     },
   });
 }
@@ -128,7 +129,8 @@ export function useCreatePost() {
 export function useUpdatePost() {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: ({ id, title, content, images }) => api.updatePost(id, title, content, images),
+    mutationFn: ({ id, title, content, images, files }) =>
+      api.updatePost(id, title, content, images, files),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['posts'] });
       queryClient.invalidateQueries({ queryKey: ['me'] });
@@ -155,10 +157,12 @@ export function useDeletePost() {
 export function useCreateVideo() {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: ({ title, description, url }) => api.createVideo(title, description, url),
-    onSuccess: () => {
+    mutationFn: ({ title, description, url, communityId }) =>
+      api.createVideo(title, description, url, communityId),
+    onSuccess: (_data, { communityId }) => {
       queryClient.invalidateQueries({ queryKey: ['videos'] });
       queryClient.invalidateQueries({ queryKey: ['me'] });
+      if (communityId) queryClient.invalidateQueries({ queryKey: ['community'] });
     },
   });
 }
@@ -357,17 +361,109 @@ export function useUpdateCommunity(slug) {
   });
 }
 
-export function useToggleMembership(slug) {
+// The roster: member count, who is in, their tags, and — for moderators —
+// screening answers and the ban list, all in one request.
+export function useCommunityMembers(communityId, enabled = true) {
+  return useQuery({
+    queryKey: ['community-members', communityId],
+    queryFn: () => api.communityMembers(communityId),
+    enabled: Boolean(communityId) && enabled,
+    staleTime: 30 * 1000,
+  });
+}
+
+// Anything that changes a community or its roster invalidates the same three
+// caches, so they are refreshed from one place.
+function useCommunityRefresh(slug, communityId) {
+  const queryClient = useQueryClient();
+  return () => {
+    queryClient.invalidateQueries({ queryKey: ['communities'] });
+    queryClient.invalidateQueries({ queryKey: ['community', slug] });
+    queryClient.invalidateQueries({ queryKey: ['community-members', communityId] });
+  };
+}
+
+export function useJoinCommunity(slug) {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: (communityId) => api.toggleMembership(communityId),
-    onSuccess: (data) => {
+    mutationFn: ({ id, answers }) => api.joinCommunity(id, answers),
+    onSuccess: (_data, { id }) => {
       queryClient.invalidateQueries({ queryKey: ['communities'] });
-      if (slug) queryClient.invalidateQueries({ queryKey: ['community', slug] });
-      toast.success(data?.is_member ? 'Joined' : 'Left');
+      queryClient.invalidateQueries({ queryKey: ['community', slug] });
+      queryClient.invalidateQueries({ queryKey: ['community-members', id] });
+      // Tags earned on joining show up on your profile.
+      queryClient.invalidateQueries({ queryKey: ['me'] });
+      toast.success('Welcome in');
     },
     onError: (error) => toast.error(error.message),
   });
+}
+
+export function useLeaveCommunity(slug) {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (id) => api.leaveCommunity(id),
+    onSuccess: (_data, id) => {
+      queryClient.invalidateQueries({ queryKey: ['communities'] });
+      queryClient.invalidateQueries({ queryKey: ['community', slug] });
+      queryClient.invalidateQueries({ queryKey: ['community-members', id] });
+      queryClient.invalidateQueries({ queryKey: ['me'] });
+      toast.success('Left the community');
+    },
+    onError: (error) => toast.error(error.message),
+  });
+}
+
+/* ── Moderation ──────────────────────────────────────────────────
+ * One hook per action, each taking { userId, ... }, so a member row can call
+ * them without knowing which community it is in.
+ */
+function useMemberAction(slug, communityId, run, done) {
+  const refresh = useCommunityRefresh(slug, communityId);
+  return useMutation({
+    mutationFn: (vars) => run(communityId, vars),
+    onSuccess: () => {
+      refresh();
+      toast.success(done);
+    },
+    onError: (error) => toast.error(error.message),
+  });
+}
+
+export function useUpdateMember(slug, communityId) {
+  return useMemberAction(
+    slug,
+    communityId,
+    (id, { userId, ...patch }) => api.updateMember(id, userId, patch),
+    'Member updated'
+  );
+}
+
+export function useRemoveMember(slug, communityId) {
+  return useMemberAction(
+    slug,
+    communityId,
+    (id, { userId }) => api.removeMember(id, userId),
+    'Removed from the community'
+  );
+}
+
+export function useBanMember(slug, communityId) {
+  return useMemberAction(
+    slug,
+    communityId,
+    (id, { userId, reason }) => api.banMember(id, userId, reason),
+    'Banned'
+  );
+}
+
+export function useUnbanMember(slug, communityId) {
+  return useMemberAction(
+    slug,
+    communityId,
+    (id, { userId }) => api.unbanMember(id, userId),
+    'Ban lifted'
+  );
 }
 
 /* ── Profile editing ─────────────────────────────────────────── */
