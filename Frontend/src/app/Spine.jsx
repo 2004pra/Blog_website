@@ -117,9 +117,9 @@ function You() {
           aria-expanded={open}
           className="flex min-w-0 flex-1 items-center gap-2.5 rounded px-1 py-0.5 text-left transition-colors hover:bg-hover"
         >
-          <span className="cut shrink-0 bg-accent p-[2px]">
-            <span className="cut block">
-              <Avatar name={user.username} src={user.profile_pic_url} size={34} className="!rounded-none" />
+          <span className="rounded-full shrink-0 bg-accent p-[2px]">
+            <span className="rounded-full block">
+              <Avatar name={user.username} src={user.profile_pic_url} size={34} />
             </span>
           </span>
           <span className="hidden min-w-0 flex-1 leading-tight lg:block">

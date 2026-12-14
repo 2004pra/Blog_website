@@ -21,7 +21,7 @@ export default function ReelShelf({ videos }) {
           <Link
             key={v.id}
             to={`/videos?v=${v.id}`}
-            className="cut group relative aspect-[9/16] w-[150px] shrink-0 snap-start overflow-hidden bg-elevated sm:w-[172px]"
+            className="group relative aspect-[9/16] rounded-xl w-[150px] shrink-0 snap-start overflow-hidden bg-elevated sm:w-[172px]"
           >
             <SpoilerCover item={v}>
               <img

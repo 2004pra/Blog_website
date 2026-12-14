@@ -30,7 +30,7 @@ function Notice({ gate, compact = false }) {
   return (
     <div className={`relative z-10 w-full max-w-[400px] border-2 border-text/80 bg-panel shadow-[5px_5px_0_var(--color-accent)] ${compact ? 'p-3.5' : 'p-4'}`}>
       <div className="flex items-start gap-3">
-        {s.image && <img src={s.image} alt="" className="cut h-[58px] w-[42px] shrink-0 object-cover" />}
+        {s.image && <img src={s.image} alt="" className="h-[58px] w-[42px] rounded-md shrink-0 object-cover" />}
         <div className="min-w-0">
           <p className="flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-[0.24em] text-accent">
             <EyeOff size={13} /> Spoiler

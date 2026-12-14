@@ -29,7 +29,7 @@ export default function SeriesPicker({ value, onChange }) {
   if (value) {
     return (
       <div className="flex items-center gap-3 rounded-md border border-accent/50 bg-accent/5 p-2.5">
-        {value.image && <img src={value.image} alt="" className="cut h-14 w-10 shrink-0 object-cover" />}
+        {value.image && <img src={value.image} alt="" className="h-14 w-10 rounded-md shrink-0 object-cover" />}
         <div className="min-w-0 flex-1">
           <p className="flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-[0.2em] text-accent">
             <EyeOff size={12} /> Spoilers for

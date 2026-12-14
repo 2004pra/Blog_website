@@ -71,7 +71,7 @@ export default function StoryPanel(props) {
       onClick={() => props.onOpen(props.post)}
       className={`pf-panel flex h-full min-h-[150px] w-full flex-col items-center justify-center gap-2 p-4 text-center ${props.className || ''}`}
     >
-      {s.image && <img src={s.image} alt="" className="cut h-16 w-12 object-cover opacity-60 blur-[1px]" />}
+      {s.image && <img src={s.image} alt="" className="h-16 w-12 rounded-md object-cover opacity-60 blur-[1px]" />}
       <span className="flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-[0.24em] text-[var(--pa)]">
         <EyeOff size={13} /> Spoiler
       </span>

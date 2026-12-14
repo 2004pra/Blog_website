@@ -186,7 +186,7 @@ export default function MediaPicker({ open, shape = 'avatar', accent, onClose, o
   };
 
   const tile =
-    'cut group flex flex-col items-center gap-3 border-2 border-line bg-bg px-4 py-7 text-center transition-colors hover:border-[var(--pa,var(--color-accent))]';
+    'group flex flex-col rounded-xl items-center gap-3 border-2 border-line bg-bg px-4 py-7 text-center transition-colors hover:border-[var(--pa,var(--color-accent))]';
 
   return (
     <Modal open={open} onClose={close} title={TITLES[shape][step]} className="sm:!max-w-[660px]">

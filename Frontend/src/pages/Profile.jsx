@@ -76,7 +76,7 @@ function Cover({ name, src, panels }) {
         </>
       )}
       <span className="absolute inset-y-0 left-0 w-1.5 bg-[var(--pa)]" />
-      <span className="absolute bottom-3 left-5 rounded-sm bg-[#0c0a09]/85 px-2.5 py-1 text-[10px] font-semibold uppercase tracking-[0.24em] text-[var(--pa)]">
+      <span className="absolute left-5 top-3 rounded-sm bg-[#0c0a09]/85 px-2.5 py-1 text-[10px] font-semibold uppercase tracking-[0.24em] text-[var(--pa)]">
         Vol. 01 · {panels} {panels === 1 ? 'panel' : 'panels'}
       </span>
     </div>
@@ -267,23 +267,23 @@ export default function Profile() {
             transition={{ type: 'spring', stiffness: 260, damping: 20, delay: 0.1 }}
             className="relative w-fit shrink-0"
           >
-            {/* Koma's cut-corner photo. Your own: hover shows "Change". */}
+            {/* Round photo in the owner's colour. Your own: hover shows "Change". */}
             <span
-              className="cut group/photo relative block p-[3px]"
+              className="rounded-full group/photo relative block p-[3px]"
               style={{ background: 'var(--pa)' }}
             >
-              <span className="cut block bg-bg p-[3px]">
+              <span className="rounded-full block bg-bg p-[3px]">
                 {loading ? (
-                  <span className="skeleton block h-[118px] w-[118px] sm:h-[132px] sm:w-[132px]" />
+                  <span className="skeleton block h-[118px] w-[118px] rounded-full sm:h-[132px] sm:w-[132px]" />
                 ) : (
                   <button
                     type="button"
                     onClick={() => avatar && setZoom(avatar)}
                     disabled={!avatar}
                     aria-label={avatar ? 'View profile photo full size' : undefined}
-                    className="cut block overflow-hidden disabled:cursor-default"
+                    className="rounded-full block overflow-hidden disabled:cursor-default"
                   >
-                    <Avatar name={username} src={avatar} size={132} className="!rounded-none" />
+                    <Avatar name={username} src={avatar} size={132} />
                   </button>
                 )}
               </span>
@@ -292,9 +292,9 @@ export default function Profile() {
                   type="button"
                   onClick={() => setPicker('avatar')}
                   aria-label="Change profile photo"
-                  className="absolute inset-x-[6px] bottom-[6px] flex h-9 items-center justify-center gap-1.5 bg-black/70 text-[12.5px] font-semibold text-white opacity-0 transition-opacity focus-visible:opacity-100 group-hover/photo:opacity-100"
+                  className="absolute inset-[6px] flex flex-col items-center justify-center gap-1 rounded-full bg-black/60 text-[12.5px] font-semibold text-white opacity-0 transition-opacity focus-visible:opacity-100 group-hover/photo:opacity-100"
                 >
-                  <Camera size={14} /> Change
+                  <Camera size={20} /> Change
                 </button>
               )}
             </span>
@@ -540,9 +540,7 @@ export default function Profile() {
                 {videos.map((video, i) => (
                   <div
                     key={video.id}
-                    className={`group relative overflow-hidden bg-elevated ${i % 7 === 0 ? 'col-span-2 row-span-2' : ''} ${
-                      i % 7 === 0 ? 'cut' : ''
-                    }`}
+                    className={`group relative overflow-hidden rounded-lg bg-elevated ${i % 7 === 0 ? 'col-span-2 row-span-2' : ''}`}
                   >
                     <Link to={`/videos?v=${video.id}`} className="block aspect-[9/16]">
                       <SpoilerCover item={video}>

@@ -62,7 +62,7 @@ function UpNext({ videos, current, onPick }) {
                 onClick={() => onPick(current + 1 + i)}
                 className="group flex w-full gap-3 rounded-md p-1.5 text-left transition-colors hover:bg-hover/60"
               >
-                <span className="cut relative block aspect-[9/16] w-[64px] shrink-0 overflow-hidden bg-elevated">
+                <span className="relative block aspect-[9/16] w-[64px] rounded-md shrink-0 overflow-hidden bg-elevated">
                   <SpoilerCover item={v}>
                     <img src={videoThumbnail(v.video_url, THUMB.small)} alt="" loading="lazy" className="h-full w-full object-cover" />
                   </SpoilerCover>
@@ -111,8 +111,8 @@ function ReelTalk({ video, index, total, onPrev, onNext }) {
       </div>
 
       <Link to={card.to} onClick={card.onClick} className="group mt-6 flex items-center gap-3">
-        <span className="cut block">
-          <Avatar name={name} src={video.profile_pic_url} size={48} className="!rounded-none" />
+        <span className="rounded-full block">
+          <Avatar name={name} src={video.profile_pic_url} size={48} />
         </span>
         <span>
           <span className="block text-[17px] font-semibold group-hover:text-accent">{name}</span>
@@ -228,8 +228,8 @@ function Reel({ video, active, sound, onSound, index, total }) {
             screens this moves out into the talk column beside the reel. */}
         <div className="absolute inset-x-0 bottom-0 bg-black/55 p-4 text-white xl:hidden">
           <Link to={card.to} onClick={card.onClick} className="flex items-center gap-2.5">
-            <span className="cut block">
-              <Avatar name={name} src={video.profile_pic_url} size={36} className="!rounded-none" />
+            <span className="rounded-full block">
+              <Avatar name={name} src={video.profile_pic_url} size={36} />
             </span>
             <span className="font-semibold">{name}</span>
             <span className="text-[12px] text-white/60">· {timeAgo(video.created_at)}</span>

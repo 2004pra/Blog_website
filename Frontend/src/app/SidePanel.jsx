@@ -54,7 +54,7 @@ export default function SidePanel() {
               Most watched <span className="h-px flex-1 bg-line" />
             </h3>
             <Link to={`/videos?v=${top.id}`} className="group flex gap-3.5">
-              <span className="cut relative block aspect-[9/16] w-[92px] shrink-0 overflow-hidden bg-elevated">
+              <span className="relative block aspect-[9/16] rounded-lg w-[92px] shrink-0 overflow-hidden bg-elevated">
                 <SpoilerCover item={top}>
                   <img
                     src={videoThumbnail(top.video_url, THUMB.small)}

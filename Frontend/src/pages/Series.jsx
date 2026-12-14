@@ -198,9 +198,9 @@ export default function Series() {
       <div className="grid gap-8 md:grid-cols-[minmax(0,1fr)_300px]">
         <div className="flex gap-5">
           {series.image ? (
-            <img src={series.image} alt="" className="cut h-[190px] w-[134px] shrink-0 object-cover sm:h-[228px] sm:w-[160px]" />
+            <img src={series.image} alt="" className="h-[190px] w-[134px] shrink-0 rounded-xl object-cover sm:h-[228px] sm:w-[160px]" />
           ) : (
-            <span className="cut h-[190px] w-[134px] shrink-0 bg-elevated" />
+            <span className="h-[190px] w-[134px] shrink-0 rounded-xl bg-elevated" />
           )}
           <div className="min-w-0">
             <p className="text-[11px] font-semibold uppercase tracking-[0.24em] text-accent">{type === 'anime' ? 'Anime' : 'Manga'}</p>

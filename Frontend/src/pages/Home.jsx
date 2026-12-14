@@ -180,8 +180,8 @@ export default function Home() {
       {/* Where you post from: one line, not a big button */}
       {isAuthed && (
         <div className="mt-5 flex items-center gap-3 border border-line bg-panel p-3 transition-colors focus-within:border-accent/60 hover:border-line-strong sm:p-4">
-          <span className="cut hidden shrink-0 sm:block">
-            <Avatar name={user.username} src={user.profile_pic_url} size={44} className="!rounded-none" />
+          <span className="rounded-full hidden shrink-0 sm:block">
+            <Avatar name={user.username} src={user.profile_pic_url} size={44} />
           </span>
           <button
             type="button"

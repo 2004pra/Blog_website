@@ -13,8 +13,8 @@ function Row({ person, avatars }) {
       onClick={card.onClick}
       className="group flex items-center gap-3 rounded-md px-2 py-2 transition-colors hover:bg-hover"
     >
-      <span className="cut block shrink-0">
-        <Avatar name={person.username} src={person.profile_pic_url || avatars[person.user_id]} size={38} className="!rounded-none" />
+      <span className="rounded-full block shrink-0">
+        <Avatar name={person.username} src={person.profile_pic_url || avatars[person.user_id]} size={38} />
       </span>
       <span className="min-w-0 flex-1 truncate text-[16px] font-medium text-soft group-hover:text-text">
         {person.username}

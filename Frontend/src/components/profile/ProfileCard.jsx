@@ -98,10 +98,10 @@ function Card({ userId, rect, onClose, onOpenFull }) {
 
         <div className="relative px-5 pb-5">
           <div className="-mt-10 flex items-end justify-between">
-            <span className="cut block bg-[var(--pa)] p-[3px]">
-              <span className="cut block bg-surface p-[2px]">
-                <span className="cut block">
-                  <Avatar name={name} src={data.pic} size={76} className="!rounded-none" />
+            <span className="rounded-full block bg-[var(--pa)] p-[3px]">
+              <span className="rounded-full block bg-surface p-[2px]">
+                <span className="rounded-full block">
+                  <Avatar name={name} src={data.pic} size={76} />
                 </span>
               </span>
             </span>

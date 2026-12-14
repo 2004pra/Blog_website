@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { Image as ImageIcon, RotateCcw } from 'lucide-react';
 
 /* ═══════════════════════════════════════════════════════════════
-   Crop a photo or GIF into a profile photo (Koma's cut-corner square)
+   Crop a photo or GIF into a profile photo (a circle)
    or a cover (4:1). Drag to move it, slider / wheel / pinch-free
    buttons to zoom. Everything outside the frame is dimmed.
    onApply gets the crop as fractions of the image: { x, y, w, h }.
@@ -103,10 +103,11 @@ export default function ImageCropper({ src, shape = 'avatar', busy = false, appl
     });
   };
 
-  // The dimmed surround with a frame-shaped hole: the cut corner for photos.
+  // The dimmed surround with a frame-shaped hole: a circle for photos.
+  const r = FW / 2;
   const hole =
     shape === 'avatar'
-      ? `M${fx} ${fy}H${fx + FW}V${fy + FH * 0.74}L${fx + FW * 0.74} ${fy + FH}H${fx}Z`
+      ? `M${fx} ${fy + r}a${r} ${r} 0 1 0 ${FW} 0a${r} ${r} 0 1 0 ${-FW} 0Z`
       : `M${fx} ${fy}H${fx + FW}V${fy + FH}H${fx}Z`;
 
   return (
