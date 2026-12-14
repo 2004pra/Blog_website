@@ -67,7 +67,9 @@ export default function AuthProvider({ children }) {
   }, []);
 
   useEffect(() => {
-    if (user && !user.profile_pic_url) refreshProfile();
+    // Always re-read the photo from the server: the cached copy is per browser
+    // and per site, so it goes stale when the photo changes somewhere else.
+    if (user) refreshProfile();
     // run once on start-up
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
