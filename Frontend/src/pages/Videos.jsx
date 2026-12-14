@@ -27,13 +27,12 @@ import { useSpoiler } from '../components/spoiler/useSpoiler.js';
 // Reel width follows the screen height (9:16), capped at 495px (= 880px tall).
 // Written out in full so the scroller beside the side columns can size to it.
 const REEL_W = 'md:w-[min(100%,calc((100dvh-3rem)*9/16),30.9375rem)]';
-const SCROLLER_W = 'xl:w-[calc(min((100dvh-3rem)*9/16,30.9375rem)+5.25rem)]';
+const SCROLLER_W = 'min-[75rem]:w-[calc(min((100dvh-3rem)*9/16,30.9375rem)+5.25rem)]';
 
-const pad = (n) => String(n).padStart(2, '0');
 
 // Wide enough for the talk column? Checked so phones don't fetch comments
 // for a column they never show (every request costs Worker CPU).
-const WIDE = '(min-width: 1280px)';
+const WIDE = '(min-width: 1200px)';
 const subscribeWide = (cb) => {
   const mq = window.matchMedia(WIDE);
   mq.addEventListener('change', cb);
@@ -49,7 +48,7 @@ const roundBtn =
 function UpNext({ videos, current, onPick }) {
   const next = videos.slice(current + 1, current + 5);
   return (
-    <aside className="hidden w-[14.375rem] shrink-0 flex-col py-8 2xl:flex">
+    <aside className="hidden w-[14.375rem] min-w-[10rem] shrink flex-col py-8 min-[75rem]:flex">
       <h2 className="mb-4 flex items-center gap-3 text-[0.6875rem] font-semibold uppercase tracking-[0.24em] text-subtle">
         Next up <span className="h-px flex-1 bg-line" />
       </h2>
@@ -68,8 +67,7 @@ function UpNext({ videos, current, onPick }) {
                   </SpoilerCover>
                 </span>
                 <span className="min-w-0 pt-0.5">
-                  <span className="block text-[0.6875rem] font-semibold tracking-[0.2em] text-accent">#{pad(current + 2 + i)}</span>
-                  <span className="mt-1 line-clamp-2 block text-[0.9375rem] font-medium leading-snug text-text group-hover:text-accent"><SafeTitle item={v} /></span>
+                  <span className="line-clamp-2 block text-[0.9375rem] font-medium leading-snug text-text group-hover:text-accent"><SafeTitle item={v} /></span>
                   <span className="mt-1 block truncate text-[0.8125rem] text-subtle">{v.username}</span>
                 </span>
               </button>
@@ -96,11 +94,8 @@ function ReelTalk({ video, index, total, onPrev, onNext }) {
   const card = useProfileLink(video.user_id);
   const { locked } = useSpoiler(video);
   return (
-    <aside className="hidden w-[23.75rem] shrink-0 flex-col py-6 xl:flex 2xl:w-[26.875rem]">
+    <aside className="hidden w-[23.75rem] shrink-0 flex-col py-6 min-[75rem]:flex 2xl:w-[26.875rem]">
       <div className="flex items-center gap-2">
-        <span className="text-[0.75rem] font-semibold tracking-[0.24em] text-accent">
-          #{pad(index + 1)} <span className="text-subtle">/ {pad(total)}</span>
-        </span>
         <span className="h-px flex-1 bg-line" />
         <button type="button" onClick={onPrev} disabled={index === 0} aria-label="Previous reel" className={roundBtn}>
           <ChevronUp size={18} />
@@ -142,7 +137,7 @@ function ReelTalk({ video, index, total, onPrev, onNext }) {
   );
 }
 
-function Reel({ video, active, sound, onSound, index, total }) {
+function Reel({ video, active, sound, onSound, index }) {
   const ref = useRef(null);
   const { isAuthed } = useAuth();
   const recordView = useRecordView();
@@ -209,11 +204,8 @@ function Reel({ video, active, sound, onSound, index, total }) {
           </span>
         )}
 
-        {/* Panel number and sound, top */}
-        <div className="absolute inset-x-0 top-0 flex items-center justify-between p-3">
-          <span className="rounded-sm bg-black/60 px-2 py-1 text-[0.625rem] font-semibold tracking-[0.24em] text-accent">
-            #{String(index + 1).padStart(2, '0')} / {String(total).padStart(2, '0')}
-          </span>
+        {/* Sound, top right */}
+        <div className="absolute inset-x-0 top-0 flex items-center justify-end p-3">
           <button
             type="button"
             onClick={onSound}
@@ -226,7 +218,7 @@ function Reel({ video, active, sound, onSound, index, total }) {
 
         {/* Who and what, bottom; a flat dark band, no gradient. On wide
             screens this moves out into the talk column beside the reel. */}
-        <div className="absolute inset-x-0 bottom-0 bg-black/55 p-4 text-white xl:hidden">
+        <div className="absolute inset-x-0 bottom-0 bg-black/55 p-4 text-white min-[75rem]:hidden">
           <Link to={card.to} onClick={card.onClick} className="flex items-center gap-2.5">
             <span className="rounded-full block">
               <Avatar name={name} src={video.profile_pic_url} size={36} />
@@ -360,12 +352,12 @@ export default function Videos() {
   }
 
   return (
-    <div className="relative flex h-[100dvh] justify-center gap-8 xl:px-6">
+    <div className="relative flex h-[100dvh] justify-center gap-8 min-[75rem]:px-6">
       <UpNext videos={videos} current={current} onPick={goTo} />
 
       <div
         ref={scroller}
-        className={`h-full w-full snap-y snap-mandatory overflow-y-auto overscroll-contain px-2 [scrollbar-width:none] xl:shrink-0 xl:px-0 ${SCROLLER_W}`}
+        className={`h-full w-full snap-y snap-mandatory overflow-y-auto overscroll-contain px-2 [scrollbar-width:none] min-[75rem]:shrink-0 min-[75rem]:px-0 ${SCROLLER_W}`}
         data-lenis-prevent
       >
         {videos.map((v, i) => (
@@ -373,7 +365,6 @@ export default function Videos() {
             key={v.id}
             video={v}
             index={i}
-            total={videos.length}
             active={i === current}
             sound={sound}
             onSound={toggleSound}
@@ -390,7 +381,7 @@ export default function Videos() {
       />}
 
       {/* Up / down for the mouse on mid-size screens; wider ones have them in the talk column */}
-      <div className="absolute right-5 top-1/2 hidden -translate-y-1/2 flex-col gap-2 lg:flex xl:hidden">
+      <div className="absolute right-5 top-1/2 hidden -translate-y-1/2 flex-col gap-2 lg:flex min-[75rem]:hidden">
         <button type="button" onClick={() => goTo(Math.max(0, current - 1))} disabled={current === 0} aria-label="Previous reel" className={roundBtn}>
           <ChevronUp size={20} />
         </button>
