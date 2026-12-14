@@ -1,7 +1,7 @@
 # Koma — project notes for Claude
 
 Social app: written stories + video blogs, likes/comments (videos only), follows.
-Live: https://koma-7.vercel.app (Vercel, auto-deploys on push to `main`) · API: https://koma-api.prashant37364.workers.dev (Cloudflare Worker in `Backend-node/`, Google Sign-In only, ~1.3s per DB request). `Backend/` (Flask, Render) is kept for learning only.
+Live: https://koma-7.vercel.app (Vercel, auto-deploys on push to `main`) · API: https://koma-api.prashant37364.workers.dev (Cloudflare Worker in `Backend-node/`, Google Sign-In or email + password, ~1.3s per DB request). `Backend/` (Flask, Render) is kept for learning only.
 
 ## Working rules
 - Run commands yourself (git, npm, dev server, build, lint) — this overrides `.agents/AGENTS.md`. Still ask before pushing or deploying.
@@ -36,6 +36,6 @@ React 19 + Vite, Tailwind CSS v4 (tokens in `src/index.css`), Motion (`motion/re
 - Worker CPU: every DB request costs 15–150 ms CPU (free limit 10 ms) because of the per-request Mongo connection. Keep requests per screen low — lists carry like/comment counts and `liked` so items don't fetch their own.
 
 ## Worker notes
-- Workers free plan = 10 ms CPU/request, so no bcrypt; auth is Google ID-token verification (`Backend-node/src/lib/auth.js`).
+- Workers free plan = 10 ms CPU/request, so no bcrypt. Auth is Google ID-token verification (`Backend-node/src/lib/auth.js`) or email + password hashed with PBKDF2-SHA256 via WebCrypto, 100k iterations (`src/lib/password.js`; rules mirrored in `Frontend/src/lib/passwordRules.js`). Five wrong passwords lock an account for 15 minutes. Emails aren't verified, so a Google sign-in on the same email drops an unverified password.
 - One MongoDB connection per request (Workers forbids reusing sockets across requests) — see `src/lib/db.js`.
 - Pending: reattach old password-account content (batman, kunal022) to their new Google accounts; site redesign to look less AI-made and less oversized.

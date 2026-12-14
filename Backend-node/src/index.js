@@ -4,7 +4,7 @@
 
 import { HttpError, corsHeaders, json, resolveOrigin } from './lib/respond.js';
 import { dbProvider } from './lib/db.js';
-import { googleSignIn } from './routes/auth.js';
+import { googleSignIn, loginWithPassword, registerWithPassword } from './routes/auth.js';
 import { createPost, deletePost, listPosts, updatePost } from './routes/posts.js';
 import {
   addComment,
@@ -58,6 +58,8 @@ const ROUTES = [
   ['GET', '/', () => ({ status: 'ok', service: 'koma-api' })],
 
   ['POST', '/auth/google', googleSignIn],
+  ['POST', '/auth/register', registerWithPassword],
+  ['POST', '/auth/login', loginWithPassword],
 
   ['GET', '/posts', listPosts],
   ['POST', '/posts/create_post', createPost],

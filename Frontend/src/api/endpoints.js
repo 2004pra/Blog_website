@@ -6,6 +6,9 @@ export const api = {
   // Google Sign-In: the browser gets a signed token from Google, the backend
   // verifies it and returns our own session token. No passwords anywhere.
   googleSignIn: (credential) => request('/auth/google', { method: 'POST', body: { credential } }),
+  passwordRegister: (username, email, password) =>
+    request('/auth/register', { method: 'POST', body: { username, email, password } }),
+  passwordLogin: (email, password) => request('/auth/login', { method: 'POST', body: { email, password } }),
 
   // Posts
   posts: () => request('/posts/', { authOptional: true }),
