@@ -54,7 +54,10 @@ export async function searchGifs(request, env) {
     .filter((g) => g && g.type !== 'ad')
     .map((g) => {
       const preview = pick(g.file, ['sm', 'xs', 'md'], ['webp', 'gif']);
-      const full = pick(g.file, ['hd', 'md'], ['gif', 'webp']);
+      // The file a profile links to for good: animated WebP where Klipy has
+      // it (a fraction of the GIF's size), medium size is plenty for a
+      // photo or cover.
+      const full = pick(g.file, ['md', 'hd'], ['webp', 'gif']);
       if (!preview || !full) return null;
       return { id: String(g.id ?? g.slug), title: g.title || '', preview: preview.url, url: full.url, width: full.width, height: full.height };
     })

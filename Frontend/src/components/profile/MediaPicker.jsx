@@ -11,8 +11,10 @@ import { withCrop } from '../../lib/crop.js';
 /* ═══════════════════════════════════════════════════════════════
    New profile photo or cover: upload an image or pick a GIF, then
    crop it. Three steps in one dialog:  choose → (gifs) → crop.
-   Still images are cropped for real and uploaded small; animated
-   ones are stored whole with the crop kept in the URL (lib/crop.js).
+   Still images are cropped for real and uploaded small; uploaded
+   animated ones are stored whole with the crop kept in the URL
+   (lib/crop.js). GIFs picked from Klipy aren't stored at all: the
+   profile keeps Klipy's own link, plus the crop.
    onDone(url) saves it; the dialog closes once that resolves.
    ═══════════════════════════════════════════════════════════════ */
 
@@ -164,7 +166,8 @@ export default function MediaPicker({ open, shape = 'avatar', accent, onClose, o
     try {
       let url;
       if (source.gifUrl) {
-        url = withCrop((await api.importMedia(source.gifUrl)).url, crop);
+        // Klipy GIFs are shown straight from Klipy: nothing stored on our side.
+        url = withCrop(source.gifUrl, crop);
       } else if (source.animated) {
         url = withCrop(await uploadMedia(source.file, 'image', setProgress, { keep: true }), crop);
       } else {

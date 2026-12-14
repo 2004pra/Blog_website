@@ -110,41 +110,6 @@ export async function uploadMedia(request, env) {
   return { url: `${origin}/media/${key}`, key };
 }
 
-// POST /media/import  { url }
-// Keeps a copy of a GIF picked from Klipy, so a profile photo or cover never
-// breaks if Klipy drops or moves the file. Only Klipy's own media hosts.
-const IMPORT_HOSTS = /(^|\.)klipy\.com$/;
-
-export async function importMedia(request, env) {
-  const userId = await requireAuth(request, env);
-  let source;
-  try {
-    source = new URL((await request.json()).url);
-  } catch {
-    throw bad('Missing url');
-  }
-  if (source.protocol !== 'https:' || !IMPORT_HOSTS.test(source.hostname)) throw bad('Only Klipy GIFs can be imported');
-
-  const res = await fetch(source.toString());
-  if (!res.ok) throw new HttpError(502, 'Couldn’t fetch that GIF');
-  const type = (res.headers.get('content-type') || '').split(';')[0].trim().toLowerCase();
-  if (!/^image\/(gif|webp)$/.test(type)) throw bad('That isn’t a GIF');
-  const body = await res.arrayBuffer();
-  if (body.byteLength > KINDS.image.max) throw new HttpError(413, 'That GIF is too big');
-
-  const key = `i/${userId}/${randomId()}.${EXT[type]}`;
-  const put = await b2(env).fetch(objectUrl(env, key), {
-    method: 'PUT',
-    headers: { 'content-type': type, 'cache-control': 'public, max-age=31536000, immutable' },
-    body,
-  });
-  if (!put.ok) {
-    console.error('B2 import failed', put.status, await put.text().catch(() => ''));
-    throw new HttpError(502, 'Couldn’t save that GIF. Try again.');
-  }
-  return { url: `${new URL(request.url).origin}/media/${key}`, key };
-}
-
 // GET|HEAD /media/<key> — public. Range requests pass through so videos can
 // seek; browsers keep the file for a year (keys never change content).
 const PASS_UP = ['range', 'if-none-match', 'if-modified-since'];

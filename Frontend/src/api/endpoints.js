@@ -108,12 +108,11 @@ export const api = {
   followView: (id) => request(`/follow/view/${id}`, { auth: true }),
   toggleFollow: (id) => request(`/follow/${id}`, { method: 'POST', auth: true }),
 
-  // GIF picker (Klipy, through the API) and keeping a picked GIF
+  // GIF picker (Klipy, through the API)
   searchGifs: (q, page = 1) => request(`/gifs?q=${encodeURIComponent(q)}&page=${page}`, { auth: true }),
   // How far you are in a series (spoiler gates, profile shelf)
   myProgress: () => request('/progress', { auth: true }),
   userProgress: (id) => request(`/users/${id}/progress`, { auth: true }),
   saveProgress: (row) => request('/progress', { method: 'PUT', body: row, auth: true }),
   removeProgress: (type, malId) => request(`/progress/${type}/${malId}`, { method: 'DELETE', auth: true }),
-  importMedia: (url) => request('/media/import', { method: 'POST', body: { url }, auth: true }),
 };
