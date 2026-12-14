@@ -1,7 +1,9 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { Maximize2, Minimize2, Pause, Play, SkipBack, SkipForward, Volume2, X } from 'lucide-react';
+import { ListMusic, Maximize2, Minimize2, Pause, Play, Plus, SkipBack, SkipForward, Volume2, X } from 'lucide-react';
+import { toast } from 'sonner';
+import { useAuth } from '../auth/context.js';
 import { MusicContext } from './context.js';
-import { TRACKS } from './tracks.js';
+import { TRACKS, youtubeId } from './tracks.js';
 
 /* ═══════════════════════════════════════════════════════════════
    Music for the whole site, from YouTube.
@@ -19,6 +21,17 @@ import { TRACKS } from './tracks.js';
 
 const OFF_KEY = 'koma-music-off'; // sessionStorage: closed during this visit
 const VOLUME = 60;
+// localStorage, per account: songs the reader added, and the one to start with.
+const mineKey = (uid) => `koma-music-mine:${uid}`;
+const pickKey = (uid) => `koma-music-pick:${uid}`;
+const readList = (key) => {
+  try {
+    const list = JSON.parse(localStorage.getItem(key) || '[]');
+    return Array.isArray(list) ? list.filter((t) => t && typeof t.id === 'string') : [];
+  } catch {
+    return [];
+  }
+};
 
 let apiPromise = null;
 function loadYouTube() {
@@ -56,6 +69,27 @@ const writeStore = (store, key, value) => {
 };
 
 export default function MusicProvider({ children }) {
+  const { user } = useAuth();
+  const uid = user?.id || '';
+  // Bumped after every write to localStorage so the lists below re-read it.
+  const [saved, setSaved] = useState(0);
+  const mine = useMemo(() => (uid ? readList(mineKey(uid)) : []), [uid, saved]); // eslint-disable-line react-hooks/exhaustive-deps
+  const pick = useMemo(() => (uid ? readStore(localStorage, pickKey(uid)) : null), [uid, saved]); // eslint-disable-line react-hooks/exhaustive-deps
+  // Signed out (the landing page): the site's list. Signed in: the site's
+  // list plus the reader's own songs, starting from the one they picked.
+  const list = useMemo(
+    () => [...TRACKS, ...mine.filter((m) => !TRACKS.some((t) => t.id === m.id)).map((m) => ({ ...m, mine: true }))],
+    [mine]
+  );
+  const listRef = useRef(list);
+  const pickRef = useRef(pick);
+  const namedRef = useRef(null);
+  useEffect(() => {
+    listRef.current = list;
+    pickRef.current = pick;
+  }, [list, pick]);
+  const [showList, setShowList] = useState(false);
+
   const host = useRef(null);
   const player = useRef(null);
   const ready = useRef(false);
@@ -75,8 +109,9 @@ export default function MusicProvider({ children }) {
   const [songId, setSongId] = useState('');
 
   const play = useCallback((i) => {
-    index.current = (i + TRACKS.length) % TRACKS.length;
-    player.current?.loadVideoById?.(TRACKS[index.current]);
+    const songs = listRef.current;
+    index.current = (i + songs.length) % songs.length;
+    player.current?.loadVideoById?.(songs[index.current].id);
   }, []);
 
   // Turn the sound on. Safe to call before the player is ready: it is
@@ -135,14 +170,18 @@ export default function MusicProvider({ children }) {
     let cancelled = false;
     loadYouTube().then((YT) => {
       if (cancelled || player.current) return;
+      const songs = listRef.current;
+      index.current = Math.max(0, songs.findIndex((t) => t.id === pickRef.current));
       player.current = new YT.Player(host.current, {
         width: '100%',
         height: '100%',
-        videoId: pending.current || TRACKS[index.current],
+        videoId: pending.current || songs[index.current].id,
         // Always starts muted: that is the one kind of autoplay every
         // browser allows. Trying with sound first left the player stuck
         // on pause whenever the browser refused.
-        playerVars: { autoplay: 1, mute: 1, playsinline: 1, rel: 0, modestbranding: 1 },
+        // No YouTube controls: our buttons drive it. Their settings and
+        // account menus would show the viewer's own Google account.
+        playerVars: { autoplay: 1, mute: 1, playsinline: 1, rel: 0, modestbranding: 1, controls: 0, disablekb: 1, fs: 0, iv_load_policy: 3 },
         events: {
           onReady: (e) => {
             ready.current = true;
@@ -156,8 +195,10 @@ export default function MusicProvider({ children }) {
             const YTState = window.YT.PlayerState;
             setPlaying(e.data === YTState.PLAYING);
             if (e.data === YTState.PLAYING) {
-              setTitle(e.target.getVideoData()?.title || '');
-              setSongId(e.target.getVideoData()?.video_id || '');
+              const data = e.target.getVideoData() || {};
+              setTitle(data.title || '');
+              setSongId(data.video_id || '');
+              namedRef.current?.(data.video_id, data.title);
               setMuted(e.target.isMuted());
               // Once it is safely playing, try the sound once. Chrome allows
               // it on sites where the reader often listens with sound; where
@@ -177,6 +218,67 @@ export default function MusicProvider({ children }) {
       cancelled = true;
     };
   }, [open, play, sound]);
+
+  // Keep the playlist position in step with whatever is playing.
+  useEffect(() => {
+    const at = list.findIndex((t) => t.id === songId);
+    if (at >= 0) index.current = at;
+  }, [songId, list]);
+
+  // Songs the reader added get their YouTube title the first time they play.
+  useEffect(() => {
+    namedRef.current = (id, name) => {
+      if (!uid || !id || !name) return;
+      const songs = readList(mineKey(uid));
+      const song = songs.find((t) => t.id === id);
+      if (!song || song.title) return;
+      song.title = name;
+      writeStore(localStorage, mineKey(uid), JSON.stringify(songs));
+      setSaved((n) => n + 1);
+    };
+  }, [uid]);
+
+  // Play a song from the list now; it also starts the next visit.
+  const choose = useCallback(
+    (id) => {
+      if (uid) {
+        writeStore(localStorage, pickKey(uid), id);
+        setSaved((n) => n + 1);
+      }
+      wantSound.current = true;
+      if (ready.current && player.current) {
+        player.current.loadVideoById(id);
+        sound();
+      } else pending.current = id;
+    },
+    [uid, sound]
+  );
+
+  const addSong = useCallback(
+    (link) => {
+      const id = youtubeId(link);
+      if (!id) {
+        toast.error('That is not a YouTube link');
+        return false;
+      }
+      const songs = readList(mineKey(uid));
+      if (!TRACKS.some((t) => t.id === id) && !songs.some((t) => t.id === id)) {
+        writeStore(localStorage, mineKey(uid), JSON.stringify([...songs, { id, title: '' }].slice(-50)));
+      }
+      choose(id);
+      return true;
+    },
+    [uid, choose]
+  );
+
+  const removeSong = useCallback(
+    (id) => {
+      writeStore(localStorage, mineKey(uid), JSON.stringify(readList(mineKey(uid)).filter((t) => t.id !== id)));
+      if (pickRef.current === id) writeStore(localStorage, pickKey(uid), null);
+      setSaved((n) => n + 1);
+    },
+    [uid]
+  );
 
   const toggle = useCallback(() => {
     if (!open) {
@@ -271,14 +373,25 @@ export default function MusicProvider({ children }) {
       <div
         data-music
         className={`fixed bottom-[calc(76px+env(safe-area-inset-bottom))] right-3 z-[70] overflow-hidden border border-accent/30 bg-[#16110e]/95 shadow-[0_18px_50px_-12px_rgba(0,0,0,0.8),0_0_40px_-16px_rgba(255,107,53,0.6)] backdrop-blur-md transition-[opacity,transform] duration-300 md:bottom-4 md:right-4 ${
-          mini ? 'flex w-[264px] items-center gap-2.5 rounded-full p-1.5 pr-2' : 'flex w-[220px] flex-col rounded-[6px]'
+          mini ? 'flex w-[264px] items-center gap-2.5 rounded-full p-1.5 pr-2' : `flex flex-col rounded-[6px] ${showList ? 'w-[260px]' : 'w-[220px]'}`
         } ${open ? 'translate-y-0 opacity-100' : 'pointer-events-none invisible translate-y-3 opacity-0'}`}
         aria-hidden={!open}
       >
         {!mini && (
           <div className="flex items-center gap-2 px-3 pb-2 pt-3">
             <span className="text-[10px] font-semibold uppercase tracking-[0.24em] text-accent">Now playing</span>
-            <button type="button" onClick={toggleMini} aria-label="Minimise player" className="ml-auto text-subtle transition-colors hover:text-text">
+            {uid && (
+              <button
+                type="button"
+                onClick={() => setShowList((v) => !v)}
+                aria-label="Choose a song"
+                aria-pressed={showList}
+                className={`ml-auto transition-colors hover:text-text ${showList ? 'text-accent' : 'text-subtle'}`}
+              >
+                <ListMusic size={15} />
+              </button>
+            )}
+            <button type="button" onClick={toggleMini} aria-label="Minimise player" className={`${uid ? '' : 'ml-auto '}text-subtle transition-colors hover:text-text`}>
               <Minimize2 size={14} />
             </button>
             <button type="button" onClick={close} aria-label="Stop music" className="text-subtle transition-colors hover:text-text">
@@ -287,7 +400,7 @@ export default function MusicProvider({ children }) {
           </div>
         )}
 
-        <div className={mini ? 'h-11 w-11 shrink-0 overflow-hidden rounded-full bg-black' : 'aspect-square w-full bg-black'}>
+        <div className={`pointer-events-none select-none ${mini ? 'h-11 w-11 shrink-0 overflow-hidden rounded-full bg-black' : 'aspect-square w-full bg-black'}`}>
           <div ref={host} />
         </div>
 
@@ -328,9 +441,62 @@ export default function MusicProvider({ children }) {
                 <SkipForward size={15} />
               </button>
             </div>
+            {uid && showList && (
+              <SongList songs={list} current={songId} pick={pick} onChoose={choose} onAdd={addSong} onRemove={removeSong} btn={btn} />
+            )}
           </>
         )}
       </div>
     </MusicContext.Provider>
+  );
+}
+
+/* The signed-in reader's songs: the site's list plus their own, with a
+   box to paste a YouTube link. */
+function SongList({ songs, current, pick, onChoose, onAdd, onRemove, btn }) {
+  const [link, setLink] = useState('');
+  return (
+    <div className="border-t border-accent/20 px-2 pb-2.5 pt-2">
+      <ul className="max-h-44 overflow-y-auto">
+        {songs.map((t) => (
+          <li key={t.id} className="flex items-center gap-1">
+            <button
+              type="button"
+              onClick={() => onChoose(t.id)}
+              className={`min-w-0 flex-1 truncate rounded px-2 py-1.5 text-left text-[12px] transition-colors hover:bg-accent/10 ${
+                t.id === current ? 'text-accent' : 'text-soft'
+              }`}
+              title={t.title || 'YouTube song'}
+            >
+              {t.title || 'YouTube song'}
+              {t.id === pick && <span className="ml-1.5 text-[10px] text-subtle">· starts first</span>}
+            </button>
+            {t.mine && (
+              <button type="button" onClick={() => onRemove(t.id)} aria-label="Remove song" className="shrink-0 p-1 text-subtle hover:text-text">
+                <X size={12} />
+              </button>
+            )}
+          </li>
+        ))}
+      </ul>
+      <form
+        className="mt-2 flex items-center gap-1"
+        onSubmit={(e) => {
+          e.preventDefault();
+          if (link.trim() && onAdd(link)) setLink('');
+        }}
+      >
+        <input
+          value={link}
+          onChange={(e) => setLink(e.target.value)}
+          placeholder="Paste a YouTube link"
+          aria-label="YouTube link"
+          className="min-w-0 flex-1 rounded bg-black/40 px-2 py-1.5 text-[12px] text-text outline-none placeholder:text-subtle focus:ring-1 focus:ring-accent"
+        />
+        <button type="submit" aria-label="Add song" className={btn}>
+          <Plus size={14} />
+        </button>
+      </form>
+    </div>
   );
 }
