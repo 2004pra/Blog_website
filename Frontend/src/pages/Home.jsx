@@ -1,20 +1,38 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { Fragment, useEffect, useMemo, useRef, useState } from 'react';
 import { AnimatePresence, motion, useInView } from 'motion/react';
-import { ArrowUp, Clapperboard, Feather, Pencil, RefreshCw } from 'lucide-react';
-import { useSearchParams } from 'react-router-dom';
+import { ArrowUp, Clapperboard, Feather, RefreshCw } from 'lucide-react';
+import { Link, Navigate, useSearchParams } from 'react-router-dom';
+import Avatar from '../components/ui/Avatar.jsx';
+import ReelShelf from '../components/feed/ReelShelf.jsx';
 import { usePosts, useVideos } from '../api/queries.js';
 import { useAuth } from '../auth/context.js';
 import { avatarMap, buildFeed } from '../lib/feed.js';
 import { useCreate } from '../app/createContext.js';
 import MobileTopBar from '../app/MobileTopBar.jsx';
 import PostItem from '../components/feed/PostItem.jsx';
-import VideoPostItem from '../components/feed/VideoPostItem.jsx';
 import Button from '../components/ui/Button.jsx';
 import { EmptyState, Page, WakeNote } from '../components/ui/bits.jsx';
 import useSlowLoading from '../hooks/useSlowLoading.js';
-import { cn } from '../lib/format.js';
+import { cn, parseDate } from '../lib/format.js';
 
 const PAGE_SIZE = 10;
+
+// "Today", "Yesterday", or a short date: the divider over each day's posts.
+function dayLabel(value) {
+  const d = parseDate(value);
+  if (!d) return '';
+  const now = new Date();
+  const s = d.toDateString();
+  if (s === now.toDateString()) return 'Today';
+  if (s === new Date(now.getTime() - 864e5).toDateString()) return 'Yesterday';
+  return d.toLocaleDateString(undefined, {
+    day: 'numeric',
+    month: 'short',
+    year: d.getFullYear() === now.getFullYear() ? undefined : 'numeric',
+  });
+}
+
+const todayStamp = () => new Date().toLocaleDateString(undefined, { weekday: 'long', day: 'numeric', month: 'short' });
 
 function FeedSkeleton() {
   return (
@@ -90,13 +108,22 @@ export default function Home() {
   };
 
   const tabs = [
-    { id: 'all', label: 'For you' },
+    { id: 'all', label: 'Everything' },
     { id: 'post', label: 'Stories' },
-    { id: 'video', label: 'Videos' },
   ];
 
+  // Videos ride in a sideways shelf; the column itself is stories,
+  // grouped under a divider for each day.
+  const reels = shown.filter((it) => it.kind === 'video').slice(0, 12).map((it) => it.data);
+  const stories = visible.filter((it) => it.kind === 'post');
+  const dayOf = (item) => dayLabel(item.data.created_at);
+  const stamp = todayStamp();
+
+  // Videos live in the reels view now.
+  if (params.get('t') === 'video') return <Navigate to="/videos" replace />;
+
   return (
-    <Page size="medium">
+    <Page className="!max-w-[780px]">
       {/* Phones: compact bar with plain underline tabs */}
       <MobileTopBar>
         <div className="flex px-2">
@@ -116,52 +143,67 @@ export default function Home() {
         </div>
       </MobileTopBar>
 
-      {/* Masthead */}
-      <header className="relative hidden items-center gap-4 pb-6 pt-8 md:flex">
-        <div className="relative min-w-0 flex-1 select-none">
-          <h1 className="brush -rotate-[3deg] text-[44px] leading-none text-text sm:text-[64px]">
-            The
-            <span className="ml-3 text-ember">Feed</span>
-          </h1>
-          <div className="mt-1 flex items-center gap-3 pl-24 sm:pl-32">
-            <p className="text-[15px] font-medium italic text-soft">Share • Discuss • Belong</p>
-          </div>
+      {/* Chapter strip and the feed's two sections, set as type */}
+      <header className="sticky top-0 z-20 -mx-4 hidden bg-bg px-4 pb-3 pt-7 sm:-mx-6 sm:px-6 md:block">
+        <div className="flex items-center gap-4 text-[11px] font-semibold uppercase tracking-[0.24em]">
+          <span className="text-accent">01 — Home</span>
+          <span className="h-px flex-1 bg-line" />
+          <span className="text-subtle">{stamp}</span>
         </div>
-        <button
-          type="button"
-          onClick={openCreate}
-          className="flex shrink-0 items-center gap-2.5 rounded-2xl bg-ember px-4 py-3 text-[16px] font-bold text-white shadow-[0_10px_30px_-10px_rgba(255,107,53,0.75)] transition-colors hover:bg-ember-hi sm:px-7 sm:py-3.5 sm:text-[18px]"
-        >
-          <Pencil size={19} strokeWidth={2.6} />
-          <span className="hidden sm:inline">Create Post</span>
-        </button>
-      </header>
-
-      {/* Feed tabs */}
-      <div className="sticky top-0 z-10 -mx-4 mb-2 hidden bg-bg px-4 py-2 sm:-mx-6 sm:px-6 md:top-[76px] md:block lg:hidden">
-        <div className="flex gap-1 rounded-2xl border-[1.5px] border-[var(--c-frame)] bg-panel p-1">
+        <nav className="mt-4 flex items-end gap-7">
           {tabs.map((t) => (
             <button
               key={t.id}
               type="button"
               onClick={() => pickTab(t.id)}
               className={cn(
-                'relative flex-1 rounded-xl py-2.5 text-[14px] font-semibold transition-colors',
-                tab === t.id ? 'text-white' : 'text-subtle hover:text-soft'
+                'relative pb-1.5 font-display text-[28px] leading-none transition-colors',
+                tab === t.id ? 'text-text' : 'text-subtle hover:text-soft'
               )}
             >
+              {t.label}
               {tab === t.id && (
                 <motion.span
                   layoutId="feed-tab"
-                  className="nav-active absolute inset-0 rounded-xl"
+                  className="absolute inset-x-0 bottom-0 h-[3px] bg-accent shadow-[0_0_10px_rgba(255,107,53,0.7)]"
                   transition={{ type: 'spring', stiffness: 500, damping: 38 }}
                 />
               )}
-              <span className="relative">{t.label}</span>
             </button>
           ))}
+          <Link to="/videos" className="pb-1.5 font-display text-[28px] leading-none text-subtle transition-colors hover:text-accent">
+            Reels ↗
+          </Link>
+        </nav>
+      </header>
+
+      {/* Where you post from: one line, not a big button */}
+      {isAuthed && (
+        <div className="mt-5 flex items-center gap-3 border border-line bg-panel p-3 transition-colors focus-within:border-accent/60 hover:border-line-strong sm:p-4">
+          <span className="cut hidden shrink-0 sm:block">
+            <Avatar name={user.username} src={user.profile_pic_url} size={44} className="!rounded-none" />
+          </span>
+          <button
+            type="button"
+            onClick={openCreate}
+            className="min-w-0 flex-1 truncate text-left font-display text-[17px] font-medium text-subtle transition-colors hover:text-soft"
+          >
+            What happened today, {user.username}?
+          </button>
+          <Link
+            to="/create-post"
+            className="flex h-10 items-center gap-1.5 rounded-md border border-line px-3 text-[13.5px] font-semibold text-soft transition-colors hover:border-violet hover:text-violet"
+          >
+            <Feather size={16} /> <span className="hidden sm:inline">Write</span>
+          </Link>
+          <Link
+            to="/upload-video"
+            className="flex h-10 items-center gap-1.5 rounded-md border border-line px-3 text-[13.5px] font-semibold text-soft transition-colors hover:border-accent hover:text-accent"
+          >
+            <Clapperboard size={16} /> <span className="hidden sm:inline">Film</span>
+          </Link>
         </div>
-      </div>
+      )}
 
       {/* New posts bar */}
       <AnimatePresence>
@@ -225,13 +267,24 @@ export default function Home() {
           />
         ) : (
           <>
-            {visible.map((item, i) =>
-              item.kind === 'post' ? (
-                <PostItem key={item.id} post={item.data} avatar={avatars[item.data.user_id]} index={i} />
-              ) : (
-                <VideoPostItem key={item.id} video={item.data} index={i} />
-              )
-            )}
+            {tab === 'all' && stories.length < 2 && <ReelShelf videos={reels} />}
+            {stories.map((item, i) => {
+              const day = dayOf(item);
+              const newDay = i === 0 || day !== dayOf(stories[i - 1]);
+              return (
+                <Fragment key={item.id}>
+                  {newDay && (
+                    <div className="mb-5 mt-8 flex items-center gap-4 first:mt-4">
+                      <span className="h-px flex-1 bg-line" />
+                      <span className="font-display text-[14px] font-semibold uppercase tracking-[0.12em] text-muted">{day}</span>
+                      <span className="h-px flex-1 bg-line" />
+                    </div>
+                  )}
+                  <PostItem post={item.data} avatar={avatars[item.data.user_id]} index={i} />
+                  {tab === 'all' && i === 1 && <ReelShelf videos={reels} />}
+                </Fragment>
+              );
+            })}
             {visible.length < filtered.length ? (
               <LoadMore key={limit} onVisible={() => setLimit((n) => (n < filtered.length ? n + PAGE_SIZE : n))} />
             ) : (

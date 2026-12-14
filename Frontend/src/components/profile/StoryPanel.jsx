@@ -27,8 +27,8 @@ export default function StoryPanel({ post, n, big = false, pinned = false, onOpe
           <span className="pf-no ml-auto">#{String(n).padStart(2, '0')}</span>
         </span>
         <span
-          className={`mt-1.5 font-display leading-[1.1] text-text [overflow-wrap:anywhere] ${
-            big || pinned ? 'text-[28px] sm:text-[34px]' : 'text-[21px]'
+          className={`mt-1.5 font-display font-semibold leading-[1.15] text-text [overflow-wrap:anywhere] ${
+            big || pinned ? 'text-[24px] sm:text-[28px]' : 'text-[18px]'
           }`}
         >
           {post.title}

@@ -106,7 +106,7 @@
   --color-sun: #d4dce4;
 
   --font-sans: 'Inter', ui-sans-serif, system-ui, sans-serif;
-  --font-display: 'Instrument Serif', Georgia, 'Times New Roman', serif;
+  --font-display: 'Space Grotesk', 'Inter', ui-sans-serif, system-ui, sans-serif;
   --font-serif: 'Instrument Serif', Georgia, serif;
 
   --ease-out-soft: cubic-bezier(0.22, 1, 0.36, 1);
@@ -157,11 +157,17 @@
     overflow-x: hidden;
   }
 
-  /* Instrument Serif ships at 400 only. Asking for 700 makes the
-     browser synthesise a smeared fake bold, so the scale carries the
-     emphasis instead of the weight. */
+  /* Inside the app, headings are Space Grotesk: plain and easy to read,
+     with a little character. The landing page keeps its serif (see
+     .serif-world). */
   h1, h2, h3, h4 {
     @apply font-display;
+    font-weight: 600;
+    letter-spacing: -0.02em;
+  }
+  /* The landing page's world keeps its editorial serif */
+  .serif-world { --font-display: 'Instrument Serif', Georgia, 'Times New Roman', serif; }
+  .serif-world h1, .serif-world h2, .serif-world h3, .serif-world h4 {
     font-weight: 400;
     letter-spacing: -0.015em;
   }

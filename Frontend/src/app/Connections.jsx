@@ -8,10 +8,12 @@ function Row({ person, avatars }) {
   return (
     <Link
       to={`/users/${person.user_id}`}
-      className="group flex items-center gap-2.5 rounded-md px-2 py-1.5 transition-colors hover:bg-hover"
+      className="group flex items-center gap-3 rounded-md px-2 py-2 transition-colors hover:bg-hover"
     >
-      <Avatar name={person.username} src={person.profile_pic_url || avatars[person.user_id]} size={30} className="shrink-0" />
-      <span className="min-w-0 flex-1 truncate text-[15px] font-medium text-muted group-hover:text-soft">
+      <span className="cut block shrink-0">
+        <Avatar name={person.username} src={person.profile_pic_url || avatars[person.user_id]} size={38} className="!rounded-none" />
+      </span>
+      <span className="min-w-0 flex-1 truncate text-[16px] font-medium text-soft group-hover:text-text">
         {person.username}
       </span>
     </Link>
@@ -22,8 +24,8 @@ function Group({ label, people, avatars }) {
   if (!people.length) return null;
   return (
     <div className="mb-3">
-      <h3 className="mb-1 px-2 text-[12px] font-bold uppercase tracking-[0.04em] text-subtle">
-        {label} — {people.length}
+      <h3 className="mb-1 px-2 text-[12.5px] font-semibold text-muted">
+        {label} <span className="text-subtle">· {people.length}</span>
       </h3>
       {people.map((p) => (
         <Row key={p.user_id} person={p} avatars={avatars} />
@@ -41,7 +43,7 @@ export default function Connections() {
 
   if (!isAuthed) {
     return (
-      <p className="px-2 py-2 text-[13.5px] leading-relaxed text-muted">
+      <p className="px-2 py-2 text-[15px] leading-relaxed text-muted">
         <Link to="/login" className="font-semibold text-ember hover:underline">Log in</Link> to see the people you follow.
       </p>
     );
@@ -59,7 +61,7 @@ export default function Connections() {
   const followers = data?.followers || [];
   if (!following.length && !followers.length) {
     return (
-      <p className="px-2 py-2 text-[13.5px] leading-relaxed text-muted">
+      <p className="px-2 py-2 text-[15px] leading-relaxed text-muted">
         Nobody yet. Follow someone from their profile and they show up here.
       </p>
     );

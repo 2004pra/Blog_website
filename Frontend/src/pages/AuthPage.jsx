@@ -29,7 +29,7 @@ const COPY = {
       <>
         Pick up where
         <br />
-        you <em className="text-accent">left off.</em>
+        you <span className="text-accent">left off.</span>
       </>
     ),
     line: 'Your people kept posting while you were away.',
@@ -40,7 +40,7 @@ const COPY = {
       <>
         Draw your
         <br />
-        <em className="text-accent">first panel.</em>
+        <span className="text-accent">first panel.</span>
       </>
     ),
     line: 'Sign in with Google. Ten seconds, no password to invent.',
@@ -60,7 +60,7 @@ function JustPosted() {
       <ul className="mt-3 space-y-2.5">
         {items.map((post) => (
           <li key={post.id} className="flex items-baseline gap-3 text-[14px]">
-            <span className="min-w-0 flex-1 truncate font-display text-[18px] italic text-soft">{post.title}</span>
+            <span className="min-w-0 flex-1 truncate font-display text-[16px] font-medium text-soft">{post.title}</span>
             <span className="shrink-0 text-[12px] text-subtle">{post.username}</span>
           </li>
         ))}
@@ -146,7 +146,7 @@ export default function AuthPage({ mode }) {
                   {copy.strip}
                   <span className="h-px w-10 bg-accent/60" />
                 </p>
-                <h1 className="mt-4 font-display text-[clamp(2.6rem,5vw,3.6rem)] leading-[0.98] tracking-[-0.02em]">
+                <h1 className="mt-4 font-display text-[clamp(2.2rem,4.4vw,3.1rem)] leading-[1.02] tracking-[-0.03em]">
                   {copy.title}
                 </h1>
                 <p className="mt-4 text-[15px] leading-relaxed text-muted">{copy.line}</p>

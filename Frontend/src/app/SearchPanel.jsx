@@ -161,7 +161,7 @@ function SearchBody({ onClose }) {
                 }}
                 placeholder="Find a story, a video or a person"
                 aria-label="Search"
-                className="w-full bg-transparent font-display text-[22px] text-text placeholder:font-sans placeholder:text-[15px] placeholder:text-subtle focus:outline-none"
+                className="w-full bg-transparent font-display text-[19px] text-text placeholder:font-sans placeholder:text-[15px] placeholder:text-subtle focus:outline-none"
               />
               {query ? (
                 <button type="button" onClick={() => setQuery('')} aria-label="Clear" className="text-subtle hover:text-text">
@@ -214,7 +214,7 @@ function SearchBody({ onClose }) {
                     return (
                       <button key={p.id} type="button" data-i={i} onMouseEnter={() => setCursor(i)} onClick={() => go(items[i])} className={row(i)}>
                         <Feather size={16} className="shrink-0 text-violet" />
-                        <span className="min-w-0 flex-1 truncate font-display text-[18px] italic">{p.title}</span>
+                        <span className="min-w-0 flex-1 truncate font-display text-[16px] font-medium">{p.title}</span>
                         <span className="shrink-0 text-[12px] text-subtle">
                           {p.username} · {timeAgo(p.created_at)}
                         </span>

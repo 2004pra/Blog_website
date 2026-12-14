@@ -374,7 +374,7 @@ export default function Profile() {
                     </button>
                   </form>
                 ) : (
-                  <h2 className="group flex items-center gap-2 font-display text-[40px] leading-[1.05] tracking-[-0.01em] sm:text-[48px]">
+                  <h2 className="group flex items-center gap-2 font-display text-[34px] leading-[1.05] tracking-[-0.03em] sm:text-[42px]">
                     <span className="[overflow-wrap:anywhere]">{username}</span>
                     {isOwn && (
                       <button
@@ -445,7 +445,7 @@ export default function Profile() {
 
             {/* The tagline, set like a volume's subtitle */}
             {bio ? (
-              <p className="mt-4 max-w-[52ch] font-display text-[21px] italic leading-snug text-soft [overflow-wrap:anywhere]">
+              <p className="mt-4 max-w-[52ch] font-display text-[18px] font-medium leading-snug text-soft [overflow-wrap:anywhere]">
                 “{bio}”
               </p>
             ) : (
@@ -453,7 +453,7 @@ export default function Profile() {
                 <button
                   type="button"
                   onClick={openCustomize}
-                  className="mt-4 font-display text-[19px] italic text-subtle transition-colors hover:text-[var(--pa)]"
+                  className="mt-4 font-display text-[16px] text-subtle transition-colors hover:text-[var(--pa)]"
                 >
                   + Add a tagline
                 </button>

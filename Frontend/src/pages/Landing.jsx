@@ -88,7 +88,7 @@ export default function Landing() {
     .slice(0, 14);
 
   return (
-    <div className="min-h-dvh bg-[#16110e]">
+    <div className="serif-world min-h-dvh bg-[#16110e]">
       <EmberCursor />
       <Nav />
 

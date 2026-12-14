@@ -1,163 +1,272 @@
-import { useMemo, useState } from 'react';
-import { Link } from 'react-router-dom';
-import { motion } from 'motion/react';
-import { Clapperboard, Play, Search } from 'lucide-react';
-import { useVideos } from '../api/queries.js';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { Link, useSearchParams } from 'react-router-dom';
+import { ChevronDown, ChevronUp, Clapperboard, Eye, MessageCircle, Share2, Volume2, VolumeX } from 'lucide-react';
+import { useRecordView, useVideos } from '../api/queries.js';
 import { useAuth } from '../auth/context.js';
-import PageHeader from '../app/PageHeader.jsx';
-import VideoCard from '../components/video/VideoCard.jsx';
+import LikeButton from '../components/video/LikeButton.jsx';
 import Avatar from '../components/ui/Avatar.jsx';
 import Button from '../components/ui/Button.jsx';
-import { EmptyState, Page, WakeNote } from '../components/ui/bits.jsx';
+import { EmptyState, WakeNote } from '../components/ui/bits.jsx';
 import useSlowLoading from '../hooks/useSlowLoading.js';
-import { THUMB, cn, compact, timeAgo, timestamp, videoThumbnail } from '../lib/format.js';
-import { matchesQuery } from '../lib/feed.js';
+import { THUMB, compact, timeAgo, timestamp, videoStream, videoThumbnail } from '../lib/format.js';
+import { shareLink } from '../lib/share.js';
+import { useMusic } from '../music/context.js';
 
-const SORTS = [
-  { id: 'new', label: 'Latest' },
-  { id: 'views', label: 'Most viewed' },
-];
+/* ═══════════════════════════════════════════════════════════════
+   Videos as reels: one to a screen, scroll (or ↑ ↓, J K) to the next,
+   and each one snaps into place. Only the reel on screen plays. Sound
+   is one switch for all of them; turning it on pauses the site music so
+   the two never play over each other.
+   `?v=<id>` opens at that video (the feed's reel shelf links here).
+   ═══════════════════════════════════════════════════════════════ */
 
-// Big banner for the most-watched video
-function Featured({ video }) {
+function Reel({ video, active, sound, onSound, index, total }) {
+  const ref = useRef(null);
+  const { user, isAuthed } = useAuth();
+  const recordView = useRecordView();
+  const counted = useRef(false);
+  const [paused, setPaused] = useState(false);
+  const name = video.username || 'unknown';
+  const profile = user ? (video.user_id === user.id ? '/profile' : `/users/${video.user_id}`) : '/login';
+
+  // Play only while on screen; rewind when it leaves.
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    if (active) {
+      el.play().catch(() => {});
+      if (!counted.current && isAuthed) {
+        counted.current = true;
+        recordView.mutate(video.id);
+      }
+    } else {
+      el.pause();
+      el.currentTime = 0;
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [active]);
+
+  const togglePlay = () => {
+    const el = ref.current;
+    if (!el) return;
+    if (el.paused) {
+      el.play().catch(() => {});
+      setPaused(false);
+    } else {
+      el.pause();
+      setPaused(true);
+    }
+  };
+
+  const side =
+    'flex flex-col items-center gap-1 text-[12px] font-semibold text-soft [&>span:first-child]:flex [&>span:first-child]:h-12 [&>span:first-child]:w-12 [&>span:first-child]:items-center [&>span:first-child]:justify-center [&>span:first-child]:rounded-full [&>span:first-child]:bg-panel [&>span:first-child]:transition-colors hover:[&>span:first-child]:bg-hover';
+
   return (
-    <motion.div
-      initial={{ opacity: 0, scale: 0.98 }}
-      animate={{ opacity: 1, scale: 1 }}
-      transition={{ duration: 0.7, ease: [0.22, 1, 0.36, 1] }}
-    >
-      <Link
-        to={`/watch/${video.id}`}
-        className="group relative mb-8 block overflow-hidden rounded-xl border border-line transition-colors hover:border-line-strong"
-      >
-        <div className="relative grid items-center gap-6 bg-surface p-5 sm:p-6 lg:grid-cols-[1fr_1.15fr]">
-          <div className="order-2 lg:order-1">
-            <span className="text-[11px] font-semibold uppercase tracking-[0.12em] text-subtle">
-              Most watched
-            </span>
-            <h2 className="mt-3 text-[26px] leading-tight sm:text-3xl">{video.title}</h2>
-            {video.description && (
-              <p className="mt-2 line-clamp-2 max-w-md text-[14.5px] leading-relaxed text-muted">
-                {video.description}
-              </p>
-            )}
-            <div className="mt-5 flex items-center gap-3">
-              <Avatar name={video.username} src={video.profile_pic_url} size={34} />
-              <span className="text-sm">
-                <span className="font-medium">{video.username}</span>
-                <span className="text-subtle"> · {compact(video.views)} views · {timeAgo(video.created_at)}</span>
-              </span>
-            </div>
-            <span className="mt-5 inline-flex h-9 items-center gap-2 rounded-md bg-ember px-4 text-sm font-medium text-white">
-              <Play size={15} fill="currentColor" /> Watch
-            </span>
-          </div>
-          <div className="order-1 overflow-hidden rounded border border-line lg:order-2">
-            <img
-              src={videoThumbnail(video.video_url, THUMB.full)}
-              alt=""
-              className="aspect-video w-full object-cover transition-transform duration-700 group-hover:scale-105"
-            />
-          </div>
+    <section data-reel={index} className="flex h-[100dvh] snap-start snap-always items-center justify-center gap-4 py-4 md:py-6">
+      <div className="relative h-full max-h-[880px] w-full max-w-[min(100%,calc((100dvh-3rem)*9/16))] overflow-hidden bg-black md:rounded-md md:border-2 md:border-text/80 md:shadow-[8px_8px_0_var(--color-accent)]">
+        <video
+          ref={ref}
+          src={videoStream(video.video_url)}
+          poster={videoThumbnail(video.video_url, THUMB.full)}
+          muted={!sound}
+          loop
+          playsInline
+          preload={active ? 'auto' : 'metadata'}
+          onClick={togglePlay}
+          className="h-full w-full cursor-pointer object-contain"
+        />
+
+        {paused && (
+          <span className="pointer-events-none absolute inset-0 flex items-center justify-center">
+            <span className="flex h-16 w-16 items-center justify-center rounded-full bg-black/60 text-white">▶</span>
+          </span>
+        )}
+
+        {/* Panel number and sound, top */}
+        <div className="absolute inset-x-0 top-0 flex items-center justify-between p-3">
+          <span className="rounded-sm bg-black/60 px-2 py-1 text-[10px] font-semibold tracking-[0.24em] text-accent">
+            #{String(index + 1).padStart(2, '0')} / {String(total).padStart(2, '0')}
+          </span>
+          <button
+            type="button"
+            onClick={onSound}
+            aria-label={sound ? 'Mute' : 'Sound on'}
+            className="flex h-10 w-10 items-center justify-center rounded-full bg-black/60 text-white transition-colors hover:bg-black/80"
+          >
+            {sound ? <Volume2 size={18} /> : <VolumeX size={18} />}
+          </button>
         </div>
-      </Link>
-    </motion.div>
+
+        {/* Who and what, bottom; a flat dark band, no gradient */}
+        <div className="absolute inset-x-0 bottom-0 bg-black/55 p-4 text-white">
+          <Link to={profile} className="flex items-center gap-2.5">
+            <span className="cut block">
+              <Avatar name={name} src={video.profile_pic_url} size={36} className="!rounded-none" />
+            </span>
+            <span className="font-semibold">{name}</span>
+            <span className="text-[12px] text-white/60">· {timeAgo(video.created_at)}</span>
+          </Link>
+          <Link to={`/watch/${video.id}`} className="mt-2 block font-display text-[19px] leading-tight hover:underline">
+            {video.title}
+          </Link>
+          {video.description && <p className="mt-1 line-clamp-2 text-[13.5px] text-white/75">{video.description}</p>}
+        </div>
+
+        {/* Actions sit inside the frame on phones */}
+        <div className="absolute bottom-36 right-3 flex flex-col gap-4 md:hidden">
+          <LikeButton videoId={video.id} className="!h-12 !w-12 !justify-center !rounded-full !bg-black/60 !px-0 !text-white" />
+          <Link to={`/watch/${video.id}#comments`} aria-label="Comments" className="flex h-12 w-12 items-center justify-center rounded-full bg-black/60 text-white">
+            <MessageCircle size={20} />
+          </Link>
+        </div>
+      </div>
+
+      {/* Actions beside the frame on wider screens */}
+      <div className="hidden flex-col gap-5 self-end pb-8 md:flex">
+        <LikeButton videoId={video.id} size="lg" className="!flex-col !gap-1 !h-auto !px-0 !bg-transparent hover:!bg-transparent [&>span:first-child]:flex [&>span:first-child]:h-12 [&>span:first-child]:w-12 [&>span:first-child]:items-center [&>span:first-child]:justify-center [&>span:first-child]:rounded-full [&>span:first-child]:bg-panel" />
+        <Link to={`/watch/${video.id}#comments`} className={side}>
+          <span>
+            <MessageCircle size={21} />
+          </span>
+          <span>{video.comments > 0 ? compact(video.comments) : 'Talk'}</span>
+        </Link>
+        <span className={side}>
+          <span>
+            <Eye size={21} />
+          </span>
+          <span>{compact(video.views)}</span>
+        </span>
+        <button type="button" onClick={() => shareLink(`/watch/${video.id}`, video.title)} className={side}>
+          <span>
+            <Share2 size={20} />
+          </span>
+          <span>Share</span>
+        </button>
+      </div>
+    </section>
   );
 }
 
 export default function Videos() {
   const { isAuthed } = useAuth();
-  const { data: videos = [], isLoading, isError, refetch } = useVideos();
+  const { data = [], isLoading, isError, refetch } = useVideos();
   const slow = useSlowLoading(isLoading);
-  const [query, setQuery] = useState('');
-  const [sort, setSort] = useState('new');
+  const [params] = useSearchParams();
+  const music = useMusic();
+  const scroller = useRef(null);
+  const [current, setCurrent] = useState(0);
+  const [sound, setSound] = useState(false);
 
-  const featured = useMemo(
-    () => [...videos].sort((a, b) => Number(b.views || 0) - Number(a.views || 0))[0],
-    [videos]
-  );
+  const videos = useMemo(() => [...data].sort((a, b) => timestamp(b.created_at) - timestamp(a.created_at)), [data]);
+  const startId = params.get('v');
 
-  const list = useMemo(() => {
-    const filtered = videos.filter(
-      (v) => !query || matchesQuery(`${v.title} ${v.description} ${v.username}`, query)
+  // Which reel is on screen.
+  useEffect(() => {
+    const root = scroller.current;
+    if (!root || !videos.length) return undefined;
+    const io = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((e) => {
+          if (e.isIntersecting) setCurrent(Number(e.target.dataset.reel));
+        });
+      },
+      { root, threshold: 0.6 }
     );
-    return filtered.sort((a, b) =>
-      sort === 'views'
-        ? Number(b.views || 0) - Number(a.views || 0)
-        : timestamp(b.created_at) - timestamp(a.created_at)
+    root.querySelectorAll('[data-reel]').forEach((el) => io.observe(el));
+    return () => io.disconnect();
+  }, [videos.length]);
+
+  // Opened from the feed's shelf: start at that video.
+  useEffect(() => {
+    if (!startId || !videos.length) return;
+    const i = videos.findIndex((v) => v.id === startId);
+    if (i > 0) scroller.current?.querySelector(`[data-reel="${i}"]`)?.scrollIntoView({ block: 'start' });
+  }, [startId, videos]);
+
+  const goTo = useCallback((i) => {
+    scroller.current?.querySelector(`[data-reel="${i}"]`)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }, []);
+
+  useEffect(() => {
+    const onKey = (e) => {
+      if (e.target instanceof HTMLElement && e.target.closest('input, textarea, [contenteditable]')) return;
+      if (e.key === 'ArrowDown' || e.key === 'j') {
+        e.preventDefault();
+        goTo(Math.min(videos.length - 1, current + 1));
+      } else if (e.key === 'ArrowUp' || e.key === 'k') {
+        e.preventDefault();
+        goTo(Math.max(0, current - 1));
+      } else if (e.key === 'm') setSound((s) => !s);
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [current, videos.length, goTo]);
+
+  const toggleSound = () => {
+    setSound((s) => {
+      // Reels with sound and the site's music never play together.
+      if (!s && music?.playing) music.toggle();
+      return !s;
+    });
+  };
+
+  if (isLoading || isError || !videos.length) {
+    return (
+      <div className="mx-auto max-w-[680px] px-4 pt-10">
+        {slow && <WakeNote />}
+        {isLoading ? (
+          <div className="skeleton mx-auto aspect-[9/16] h-[80dvh] rounded-md" />
+        ) : isError ? (
+          <EmptyState icon={Clapperboard} title="Videos didn’t load" body="Check your connection and try again." action={<Button onClick={() => refetch()}>Try again</Button>} />
+        ) : (
+          <EmptyState
+            icon={Clapperboard}
+            title="No reels yet"
+            body="Upload the first one. Straight from your phone works."
+            action={isAuthed ? <Button to="/upload-video">Upload a video</Button> : null}
+          />
+        )}
+      </div>
     );
-  }, [videos, query, sort]);
+  }
 
   return (
-    <Page wide>
-      <PageHeader title="Videos" subtitle={videos.length ? `${videos.length} video blogs` : undefined} />
-
-      {slow && <WakeNote />}
-
-      {!isLoading && featured && !query && <Featured video={featured} />}
-
-      <div className="mb-6 flex flex-col gap-3 sm:flex-row sm:items-center">
-        <label className="flex h-11 flex-1 items-center gap-2.5 rounded-full border border-line bg-surface px-4 text-muted transition-colors focus-within:border-ember/60 sm:max-w-md">
-          <Search size={17} />
-          <input
-            value={query}
-            onChange={(e) => setQuery(e.target.value)}
-            placeholder="Search videos, creators…"
-            className="w-full bg-transparent text-sm text-text placeholder:text-subtle focus:outline-none"
-            aria-label="Search videos"
+    <div className="relative">
+      <div ref={scroller} className="h-[100dvh] snap-y snap-mandatory overflow-y-auto overscroll-contain px-2 [scrollbar-width:none]" data-lenis-prevent>
+        {videos.map((v, i) => (
+          <Reel
+            key={v.id}
+            video={v}
+            index={i}
+            total={videos.length}
+            active={i === current}
+            sound={sound}
+            onSound={toggleSound}
           />
-        </label>
-        <div className="flex gap-2">
-          {SORTS.map((s) => (
-            <button
-              key={s.id}
-              type="button"
-              onClick={() => setSort(s.id)}
-              className={cn(
-                'relative h-10 rounded-full px-4 text-sm font-semibold transition-colors',
-                sort === s.id ? 'text-bg' : 'text-muted hover:text-text'
-              )}
-            >
-              {sort === s.id && (
-                <motion.span layoutId="video-sort" className="absolute inset-0 rounded-full bg-text" />
-              )}
-              <span className="relative">{s.label}</span>
-            </button>
-          ))}
-        </div>
+        ))}
       </div>
 
-      {isLoading ? (
-        <div className="grid gap-x-5 gap-y-9 sm:grid-cols-2 xl:grid-cols-3">
-          {Array.from({ length: 6 }, (_, i) => (
-            <div key={i}>
-              <div className="skeleton aspect-video rounded-xl" />
-              <div className="mt-3.5 flex gap-3">
-                <div className="skeleton h-9 w-9 shrink-0 rounded-full" />
-                <div className="flex-1 space-y-2">
-                  <div className="skeleton h-4 w-4/5" />
-                  <div className="skeleton h-3 w-1/2" />
-                </div>
-              </div>
-            </div>
-          ))}
-        </div>
-      ) : isError ? (
-        <EmptyState icon={Clapperboard} title="Videos didn’t load" body="Check your connection and try again." action={<Button onClick={() => refetch()}>Try again</Button>} />
-      ) : list.length === 0 ? (
-        <EmptyState
-          icon={Clapperboard}
-          title={query ? 'No matches' : 'No videos yet'}
-          body={query ? `Nothing matches “${query}”.` : 'Upload the first one. Straight from your phone works.'}
-          action={isAuthed && !query ? <Button to="/upload-video">Upload a video</Button> : null}
-        />
-      ) : (
-        <div className="grid gap-x-5 gap-y-9 sm:grid-cols-2 xl:grid-cols-3">
-          {list.map((video, i) => (
-            <VideoCard key={video.id} video={video} index={i} />
-          ))}
-        </div>
-      )}
-    </Page>
+      {/* Up / down, for the mouse */}
+      <div className="absolute right-5 top-1/2 hidden -translate-y-1/2 flex-col gap-2 lg:flex">
+        <button
+          type="button"
+          onClick={() => goTo(Math.max(0, current - 1))}
+          disabled={current === 0}
+          aria-label="Previous reel"
+          className="flex h-11 w-11 items-center justify-center rounded-full border border-line text-soft transition-colors hover:border-accent hover:text-accent disabled:opacity-30"
+        >
+          <ChevronUp size={20} />
+        </button>
+        <button
+          type="button"
+          onClick={() => goTo(Math.min(videos.length - 1, current + 1))}
+          disabled={current === videos.length - 1}
+          aria-label="Next reel"
+          className="flex h-11 w-11 items-center justify-center rounded-full border border-line text-soft transition-colors hover:border-accent hover:text-accent disabled:opacity-30"
+        >
+          <ChevronDown size={20} />
+        </button>
+      </div>
+    </div>
   );
 }

@@ -36,65 +36,69 @@ export default function SidePanel() {
   const tags = tagsFrom(posts, videos);
   const top = [...videos].sort((a, b) => Number(b.views || 0) - Number(a.views || 0))[0];
 
+  const heading = 'mb-3 flex items-center gap-3 text-[11px] font-semibold uppercase tracking-[0.24em] text-subtle';
+
   return (
-    <aside className="sticky top-0 z-20 hidden h-dvh w-[268px] shrink-0 border-l border-line bg-bg xl:block">
-          <div className="flex h-full flex-col">
-            <div className="flex h-[60px] shrink-0 items-end px-5 pb-2">
-              <h2 className="text-[10px] font-semibold uppercase tracking-[0.24em] text-subtle">Your people</h2>
-            </div>
+    <aside className="sticky top-0 z-20 hidden h-dvh w-[304px] shrink-0 border-l border-line bg-bg xl:block">
+      <div className="h-full overflow-y-auto px-5 pb-8 pt-7" data-lenis-prevent>
+        <h2 className={heading}>
+          Your people <span className="h-px flex-1 bg-line" />
+        </h2>
+        <Connections />
 
-            <div className="min-h-0 flex-1 overflow-y-auto px-3 pb-5" data-lenis-prevent>
-              <Connections />
+        {/* The most watched reel, upright like the reels themselves */}
+        {top && (
+          <section className="mt-8">
+            <h3 className={heading}>
+              Most watched <span className="h-px flex-1 bg-line" />
+            </h3>
+            <Link to={`/videos?v=${top.id}`} className="group flex gap-3.5">
+              <span className="cut relative block aspect-[9/16] w-[92px] shrink-0 overflow-hidden bg-elevated">
+                <img
+                  src={videoThumbnail(top.video_url, THUMB.small)}
+                  alt=""
+                  loading="lazy"
+                  className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
+                />
+                <span className="absolute inset-0 flex items-center justify-center bg-ink/50 opacity-0 transition-opacity group-hover:opacity-100">
+                  <Play size={22} fill="#fff" color="#fff" />
+                </span>
+              </span>
+              <span className="min-w-0 pt-1">
+                <span className="block font-display text-[17px] leading-tight text-text group-hover:text-accent">{top.title}</span>
+                <span className="mt-2 flex items-center gap-1.5 text-[13.5px] text-muted">
+                  <Eye size={14} /> {compact(top.views)} views
+                </span>
+                <span className="mt-0.5 block text-[13.5px] text-subtle">{top.username}</span>
+              </span>
+            </Link>
+          </section>
+        )}
 
-              {/* Most watched — a YouTube-ish feature card */}
-              {top && (
-                <div className="mt-6 px-2">
-                  <h3 className="mb-2 text-[10px] font-semibold uppercase tracking-[0.24em] text-subtle">
-                    Most watched
-                  </h3>
-                  <Link to={`/watch/${top.id}`} className="group block">
-                    <span className="relative block aspect-video overflow-hidden rounded-xl bg-elevated">
-                      <img
-                        src={videoThumbnail(top.video_url, THUMB.small)}
-                        alt=""
-                        loading="lazy"
-                        className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
-                      />
-                      <span className="absolute inset-0 flex items-center justify-center bg-ink/50 opacity-0 transition-opacity group-hover:opacity-100">
-                        <Play size={22} fill="#fff" color="#fff" />
-                      </span>
+        {/* What people keep writing about, ranked */}
+        {tags.length > 0 && (
+          <section className="mt-8">
+            <h3 className={heading}>
+              <TrendingUp size={14} /> On everyone’s pages <span className="h-px flex-1 bg-line" />
+            </h3>
+            <ol className="space-y-0.5">
+              {tags.slice(0, 6).map((t, i) => (
+                <li key={t}>
+                  <Link
+                    to={`/search?q=${encodeURIComponent(t)}`}
+                    className="group flex items-baseline gap-3 rounded-md px-2 py-1.5 transition-colors hover:bg-hover/60"
+                  >
+                    <span className="w-6 text-[11px] font-semibold tabular-nums tracking-[0.15em] text-accent">
+                      {String(i + 1).padStart(2, '0')}
                     </span>
-                    <span className="mt-1.5 block line-clamp-2 text-[13.5px] font-semibold leading-snug text-soft group-hover:text-text">
-                      {top.title}
-                    </span>
-                    <span className="mt-0.5 flex items-center gap-1 text-[12px] text-subtle">
-                      <Eye size={11} /> {compact(top.views)} views · {top.username}
-                    </span>
+                    <span className="font-display text-[17px] font-medium leading-none text-soft group-hover:text-text">#{t}</span>
                   </Link>
-                </div>
-              )}
-
-              {/* Trending words — Reddit's sidebar tag cloud */}
-              {tags.length > 0 && (
-                <div className="mt-6 px-2">
-                  <h3 className="mb-2 flex items-center gap-1.5 text-[10px] font-semibold uppercase tracking-[0.24em] text-subtle">
-                    <TrendingUp size={13} /> Trending
-                  </h3>
-                  <div className="flex flex-wrap gap-1.5">
-                    {tags.map((t) => (
-                      <Link
-                        key={t}
-                        to={`/search?q=${encodeURIComponent(t)}`}
-                        className="rounded-full bg-elevated px-2.5 py-1 text-[12.5px] font-medium text-muted transition-colors hover:bg-ember hover:text-white"
-                      >
-                        #{t}
-                      </Link>
-                    ))}
-                  </div>
-                </div>
-              )}
-            </div>
-          </div>
+                </li>
+              ))}
+            </ol>
+          </section>
+        )}
+      </div>
     </aside>
   );
 }
