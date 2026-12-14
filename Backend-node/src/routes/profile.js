@@ -31,6 +31,7 @@ export async function myProfile(request, env, _params, getDb) {
       profile_pic_url: profile?.profile_pic_url ?? null,
       banner_url: profile?.banner_url ?? null,
       bio: profile?.bio ?? '',
+      style: cleanStyle(profile?.style),
     },
     // Communities you are in, and the tags each one gave you.
     communities,
@@ -108,6 +109,7 @@ export async function userProfile(request, env, { userId: targetId }, getDb) {
     profile_pic: pic,
     profile_banner: profile?.banner_url ?? null,
     profile_bio: profile?.bio ?? '',
+    profile_style: cleanStyle(profile?.style),
     is_following: Boolean(following),
     communities,
     // These used to come back without ids, so the frontend had to match them
@@ -144,12 +146,31 @@ export async function userProfile(request, env, { userId: targetId }, getDb) {
   };
 }
 
-// PATCH /profile  { username?, bio? }
+// How someone has dressed their profile. Every field is checked against a
+// fixed list, so nothing a client sends ends up in a page as is.
+const ACCENTS = ['ember', 'ink', 'sakura', 'jade', 'gold', 'violet'];
+const FRAMES = ['clean', 'ink', 'double'];
+const LAYOUTS = ['panels', 'list'];
+const ID_RE = /^[a-f0-9]{24}$/;
+const SONG_RE = /^[\w-]{11}$/;
+
+export function cleanStyle(raw) {
+  const s = raw && typeof raw === 'object' ? raw : {};
+  return {
+    accent: ACCENTS.includes(s.accent) ? s.accent : 'ember',
+    frame: FRAMES.includes(s.frame) ? s.frame : 'clean',
+    layout: LAYOUTS.includes(s.layout) ? s.layout : 'panels',
+    pinned: typeof s.pinned === 'string' && ID_RE.test(s.pinned) ? s.pinned : null,
+    song: typeof s.song === 'string' && SONG_RE.test(s.song) ? s.song : null,
+  };
+}
+
+// PATCH /profile  { username?, bio?, style? }
 const USERNAME_RE = /^[a-zA-Z0-9_.]{3,20}$/;
 
 export async function updateProfile(request, env, _params, getDb) {
   const userId = await requireAuth(request, env);
-  const { username, bio } = await readJson(request);
+  const { username, bio, style } = await readJson(request);
   const db = await getDb();
 
   if (username !== undefined) {
@@ -168,14 +189,13 @@ export async function updateProfile(request, env, _params, getDb) {
     await db.collection('users').updateOne({ _id: oid(userId, 'user id') }, { $set: { username: clean } });
   }
 
-  if (bio !== undefined) {
+  const set = {};
+  if (bio !== undefined) set.bio = String(bio).trim().slice(0, 200);
+  if (style !== undefined) set.style = cleanStyle(style);
+  if (Object.keys(set).length) {
     await db
       .collection('profiles')
-      .updateOne(
-        { user_id: userId },
-        { $set: { user_id: userId, bio: String(bio).trim().slice(0, 200) } },
-        { upsert: true }
-      );
+      .updateOne({ user_id: userId }, { $set: { user_id: userId, ...set } }, { upsert: true });
   }
 
   const user = await db.collection('users').findOne({ _id: oid(userId, 'user id') });
@@ -189,6 +209,7 @@ export async function updateProfile(request, env, _params, getDb) {
       profile_pic_url: profile?.profile_pic_url ?? null,
       banner_url: profile?.banner_url ?? null,
       bio: profile?.bio ?? '',
+      style: cleanStyle(profile?.style),
     },
   };
 }

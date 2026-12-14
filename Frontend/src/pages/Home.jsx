@@ -210,8 +210,8 @@ export default function Home() {
         ) : filtered.length === 0 ? (
           <EmptyState
             icon={tab === 'video' ? Clapperboard : Feather}
-            title={tab === 'video' ? 'No videos yet' : 'Start the conversation'}
-            body={tab === 'video' ? 'Be the first to upload a video blog.' : 'Nothing here yet. Share the first story.'}
+            title={tab === 'video' ? 'No videos yet' : 'Nothing here yet'}
+            body={tab === 'video' ? 'Upload the first one. Straight from your phone works.' : 'Follow someone, or post the first panel.'}
             action={
               isAuthed ? (
                 <Button to={tab === 'video' ? '/upload-video' : '/create-post'}>

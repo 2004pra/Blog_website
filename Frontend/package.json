@@ -10,6 +10,7 @@
     "preview": "vite preview"
   },
   "dependencies": {
+    "@react-three/fiber": "^9.8.2",
     "@tailwindcss/vite": "^4.3.5",
     "@tanstack/react-query": "^5.108.4",
     "lenis": "^1.3.30",
@@ -19,7 +20,8 @@
     "react-dom": "^19.2.4",
     "react-router-dom": "^7.14.0",
     "sonner": "^2.0.8",
-    "tailwindcss": "^4.3.5"
+    "tailwindcss": "^4.3.5",
+    "three": "^0.187.0"
   },
   "devDependencies": {
     "@eslint/js": "^9.39.4",

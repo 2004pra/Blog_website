@@ -4,54 +4,74 @@ import { AnimatePresence, motion } from 'motion/react';
 import { AlertCircle, Loader2, ShieldCheck } from 'lucide-react';
 import { toast } from 'sonner';
 import { useAuth } from '../auth/context.js';
-import { usePosts, useVideos } from '../api/queries.js';
-import { avatarMap, creatorsFrom } from '../lib/feed.js';
+import { usePosts } from '../api/queries.js';
 import Logo from '../components/ui/Logo.jsx';
-import Avatar from '../components/ui/Avatar.jsx';
 import GoogleButton from '../components/GoogleButton.jsx';
+import { SketchFigure } from '../components/landing/Chapter.jsx';
 
-// The art side shows real recent posts instead of decoration
-function RecentColumn() {
+/* ═══════════════════════════════════════════════════════════════
+   The door between the landing page and the app, so it belongs to the
+   landing's world: the warm dark, a figure drawing itself in, sparks.
+   The form itself is one manga panel with nothing in it but the way in.
+   ═══════════════════════════════════════════════════════════════ */
+
+const SPARKS = Array.from({ length: 14 }, (_, i) => ({
+  left: `${8 + ((i * 43) % 84)}%`,
+  delay: `${((i * 1.13) % 5).toFixed(2)}s`,
+  dur: `${(4.2 + ((i * 0.77) % 2.8)).toFixed(2)}s`,
+  size: 2 + (i % 3),
+}));
+
+const COPY = {
+  login: {
+    strip: 'Welcome back',
+    title: (
+      <>
+        Pick up where
+        <br />
+        you <em className="text-accent">left off.</em>
+      </>
+    ),
+    line: 'Your people kept posting while you were away.',
+  },
+  signup: {
+    strip: 'New here',
+    title: (
+      <>
+        Draw your
+        <br />
+        <em className="text-accent">first panel.</em>
+      </>
+    ),
+    line: 'Sign in with Google. Ten seconds, no password to invent.',
+  },
+};
+
+/* Three titles that went up recently, so the door shows what is behind it */
+function JustPosted() {
   const { data: posts = [] } = usePosts();
-  const { data: videos = [] } = useVideos();
-  const creators = creatorsFrom(posts, videos);
-  const avatars = avatarMap(videos);
   const items = posts.slice(0, 3);
-
+  if (!items.length) return null;
   return (
-    <div className="max-w-sm">
-      <p className="text-[11px] font-semibold uppercase tracking-[0.12em] text-subtle">
-        Posted recently
+    <div className="mt-10">
+      <p className="flex items-center gap-2 text-[10px] font-semibold uppercase tracking-[0.24em] text-subtle">
+        <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-accent" /> Just posted
       </p>
-      <div className="mt-4 space-y-5">
+      <ul className="mt-3 space-y-2.5">
         {items.map((post) => (
-          <div key={post.id} className="border-t border-line pt-4">
-            <h2 className="text-[17px] leading-snug">{post.title}</h2>
-            <p className="mt-1 line-clamp-2 text-[14px] leading-relaxed text-muted">{post.content}</p>
-            <p className="mt-2 text-[12.5px] text-subtle">{post.username}</p>
-          </div>
+          <li key={post.id} className="flex items-baseline gap-3 text-[14px]">
+            <span className="min-w-0 flex-1 truncate font-display text-[18px] italic text-soft">{post.title}</span>
+            <span className="shrink-0 text-[12px] text-subtle">{post.username}</span>
+          </li>
         ))}
-      </div>
-      {creators.length > 0 && (
-        <div className="mt-8 flex items-center gap-2.5 border-t border-line pt-5">
-          <div className="flex -space-x-1.5">
-            {creators.slice(0, 4).map((c) => (
-              <span key={c.id} className="rounded-full ring-2 ring-panel">
-                <Avatar name={c.username} src={avatars[c.id]} size={24} />
-              </span>
-            ))}
-          </div>
-          <p className="text-[13px] text-subtle">
-            {creators.length} {creators.length === 1 ? 'person' : 'people'} posting
-          </p>
-        </div>
-      )}
+      </ul>
     </div>
   );
 }
 
 export default function AuthPage({ mode }) {
   const isLogin = mode === 'login';
+  const copy = COPY[isLogin ? 'login' : 'signup'];
   const { signInWithGoogle } = useAuth();
   const navigate = useNavigate();
   const location = useLocation();
@@ -73,78 +93,107 @@ export default function AuthPage({ mode }) {
   };
 
   return (
-    <div className="grid min-h-dvh lg:grid-cols-[1fr_1fr]">
-      {/* Recent posts, as the left-hand column */}
-      <div className="hidden border-r border-line bg-panel lg:flex lg:flex-col lg:justify-between lg:p-12">
-        <Link to="/">
-          <Logo size={32} withWord />
+    <div className="relative min-h-dvh overflow-hidden bg-[#16110e] text-[#f3e9df]">
+      {/* The giant faint コマ behind everything, as on the landing page */}
+      <span
+        aria-hidden="true"
+        className="pointer-events-none absolute -right-10 top-1/2 -translate-y-1/2 select-none font-display text-[42vw] leading-none text-accent/[0.035] lg:text-[30vw]"
+      >
+        コマ
+      </span>
+
+      <header className="relative z-10 flex items-center justify-between px-5 py-5 sm:px-10">
+        <Link to="/" aria-label="Koma home">
+          <Logo size={30} withWord />
         </Link>
-        <RecentColumn />
-        <p className="text-[13px] text-subtle">Stories and video blogs, posted by people who read each other.</p>
-      </div>
-
-      {/* Sign-in side */}
-      <div className="flex items-center justify-center px-5 py-12">
-        <motion.div
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          transition={{ duration: 0.2 }}
-          className="w-full max-w-[380px]"
+        <Link
+          to={isLogin ? '/signup' : '/login'}
+          replace
+          className="text-[13px] font-semibold text-muted transition-colors hover:text-accent"
         >
-          <Link to="/" className="mb-10 inline-block lg:hidden">
-            <Logo size={36} withWord />
-          </Link>
+          {isLogin ? 'New here? Sign up' : 'Have an account? Log in'}
+        </Link>
+      </header>
 
-          <AnimatePresence mode="wait">
-            <motion.div key={mode} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
-              <h1 className="text-3xl">{isLogin ? 'Log in' : 'Sign up'}</h1>
-              <p className="mt-2 text-[15px] text-muted">
-                {isLogin
-                  ? 'Sign in with Google to pick up where you left off.'
-                  : 'Sign in with Google. There is no password to invent.'}
-              </p>
-            </motion.div>
-          </AnimatePresence>
+      <main className="relative z-10 mx-auto grid w-[min(1180px,100%)] items-center gap-6 px-5 pb-16 sm:px-10 lg:min-h-[calc(100dvh-80px)] lg:grid-cols-[1fr_minmax(0,460px)] lg:gap-16 lg:pb-0">
+        {/* The figure, drawing itself in on arrival */}
+        <div className="relative hidden lg:block">
+          <SketchFigure file="pose-kneel" alt="Figure study, kneeling with a sword" lit height="h-[520px]" />
+        </div>
 
-          <div className="mt-9">
-            {busy ? (
-              <div className="flex h-11 items-center justify-center gap-2 text-sm text-muted">
-                <Loader2 size={18} className="animate-spin" /> Signing you in…
-              </div>
-            ) : (
-              <GoogleButton onCredential={handleCredential} />
-            )}
+        {/* The panel */}
+        <motion.div
+          initial={{ opacity: 0, y: 16 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
+          className="relative mx-auto w-full max-w-[460px] pt-6 lg:pt-0"
+        >
+          <div className="relative mr-2 border-2 border-[#f3e9df]/85 bg-[#1b1511] p-7 shadow-[8px_8px_0_#ff6b35] sm:mr-0 sm:p-9">
+            {/* Panel number, top corner */}
+            <span className="absolute right-4 top-3 text-[10px] font-semibold tracking-[0.24em] text-accent">#00</span>
+            {SPARKS.map((s, i) => (
+              <span
+                key={i}
+                aria-hidden="true"
+                className="ember-spark"
+                style={{ left: s.left, width: s.size, height: s.size, animationDelay: s.delay, animationDuration: s.dur }}
+              />
+            ))}
+
+            <AnimatePresence mode="wait">
+              <motion.div key={mode} initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -6 }}>
+                <p className="flex items-center gap-3 text-[10px] font-semibold uppercase tracking-[0.24em] text-accent">
+                  {copy.strip}
+                  <span className="h-px w-10 bg-accent/60" />
+                </p>
+                <h1 className="mt-4 font-display text-[clamp(2.6rem,5vw,3.6rem)] leading-[0.98] tracking-[-0.02em]">
+                  {copy.title}
+                </h1>
+                <p className="mt-4 text-[15px] leading-relaxed text-muted">{copy.line}</p>
+              </motion.div>
+            </AnimatePresence>
+
+            <div className="mt-8">
+              {busy ? (
+                <div className="flex h-11 items-center justify-center gap-2 text-sm text-muted">
+                  <Loader2 size={18} className="animate-spin" /> Opening your feed…
+                </div>
+              ) : (
+                <GoogleButton onCredential={handleCredential} />
+              )}
+            </div>
+
+            <AnimatePresence>
+              {error && (
+                <motion.p
+                  initial={{ opacity: 0, height: 0 }}
+                  animate={{ opacity: 1, height: 'auto' }}
+                  exit={{ opacity: 0, height: 0 }}
+                  className="mt-4 flex items-start gap-2 px-1 text-sm text-love"
+                  role="alert"
+                >
+                  <AlertCircle size={16} className="mt-0.5 shrink-0" /> {error}
+                </motion.p>
+              )}
+            </AnimatePresence>
+
+            <p className="mt-8 flex items-start gap-2.5 border-t border-dashed border-[#f3e9df]/20 pt-5 text-[12.5px] leading-relaxed text-subtle">
+              <ShieldCheck size={15} className="mt-0.5 shrink-0 text-accent/80" />
+              No password ever reaches Koma. Google confirms it’s you; we keep your name and photo, nothing else.
+            </p>
           </div>
 
-          <AnimatePresence>
-            {error && (
-              <motion.p
-                initial={{ opacity: 0, height: 0 }}
-                animate={{ opacity: 1, height: 'auto' }}
-                exit={{ opacity: 0, height: 0 }}
-                className="mt-4 flex items-start gap-2 px-1 text-sm text-love"
-                role="alert"
-              >
-                <AlertCircle size={16} className="mt-0.5 shrink-0" /> {error}
-              </motion.p>
-            )}
-          </AnimatePresence>
-
-          <p className="mt-8 flex items-start gap-2.5 border-t border-line pt-5 text-[13px] leading-relaxed text-muted">
-            <ShieldCheck size={15} className="mt-0.5 shrink-0 text-subtle" />
-            Koma never sees or stores a password. Google confirms it’s you, and we keep only your
-            name and profile photo.
-          </p>
-
-          <p className="mt-5 text-xs text-subtle">
+          <p className="mt-6 text-center text-xs text-subtle">
             By continuing you agree to the{' '}
-            <Link to="/terms-policies" className="underline underline-offset-2 hover:text-text">
+            <Link to="/terms-policies" className="underline underline-offset-2 hover:text-accent">
               Terms and Policies
             </Link>
             .
           </p>
+
+          <JustPosted />
         </motion.div>
-      </div>
+      </main>
     </div>
   );
 }

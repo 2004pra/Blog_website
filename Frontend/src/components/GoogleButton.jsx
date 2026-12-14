@@ -79,5 +79,9 @@ export default function GoogleButton({ onCredential, onError }) {
   }
 
   // min-height reserves the button's space so the layout doesn't jump.
-  return <div ref={holder} className="flex min-h-[44px] justify-center" />;
+  // Google's button is an iframe with a light page inside. On our dark
+  // page the browser paints an opaque white box behind any iframe whose
+  // colour scheme differs from its parent's (it shows on hover), so the
+  // iframe is told it is light too, and stays see-through.
+  return <div ref={holder} className="flex min-h-[44px] justify-center [&_iframe]:[color-scheme:light]" />;
 }

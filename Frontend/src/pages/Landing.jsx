@@ -1,407 +1,245 @@
+import { useRef } from 'react';
 import { Link } from 'react-router-dom';
-import { ArrowRight, Clapperboard, FileText, Heart, Play, Users } from 'lucide-react';
+import { ArrowDown, ArrowUpRight } from 'lucide-react';
 import { usePosts, useVideos } from '../api/queries.js';
-import { avatarMap, creatorsFrom } from '../lib/feed.js';
-import { THUMB, compact, timeAgo, videoThumbnail } from '../lib/format.js';
-import Logo from '../components/ui/Logo.jsx';
-import Avatar from '../components/ui/Avatar.jsx';
+import { THUMB, compact, timeAgo, videoStream, videoThumbnail } from '../lib/format.js';
+import { Reveal } from '../components/ui/bits.jsx';
+import Nav from '../components/landing/Nav.jsx';
+import Ticker from '../components/landing/Ticker.jsx';
+import Footer from '../components/landing/Footer.jsx';
+import FigureStage from '../components/landing/FigureStage.jsx';
+import HeroBackdrop from '../components/landing/HeroBackdrop.jsx';
+import Manifesto from '../components/landing/Manifesto.jsx';
+import Fuse from '../components/landing/Fuse.jsx';
+import { Chapter } from '../components/landing/Chapter.jsx';
+import LastPanel from '../components/landing/LastPanel.jsx';
+import TryIt from '../components/landing/TryIt.jsx';
+import EmberCursor from '../components/landing/EmberCursor.jsx';
 
 /* ═══════════════════════════════════════════════════════════════
-   Product-led landing page.
+   Landing page. Built to DESIGN.md in the repo root.
 
-   The hero shows the actual Koma interface, built from live data, at
-   a reduced scale — so what you see before signing up is literally
-   what you get after. Everything else stays small and tight: titles
-   and one-line excerpts, never whole posts.
+   One story, told in an ember world. The hero lights the fire; the
+   manifesto's words catch one by one; then a fuse runs down the page
+   and a fireball burns along it, and each chapter (Create, Express,
+   Connect: the three words of the heading, each with a drawing of its
+   own, never one of the hero's) ignites
+   as the flame reaches it. It ends on the reader's own empty panel.
+
+   The only live content is proof, not decoration: the newest story,
+   the newest video and the titles on the ticker.
    ═══════════════════════════════════════════════════════════════ */
 
-const excerpt = (text = '', max = 80) => {
-  const flat = text.replace(/\s+/g, ' ').trim();
-  return flat.length <= max ? flat : `${flat.slice(0, flat.lastIndexOf(' ', max))}…`;
-};
+const BODY = 'mt-6 max-w-[46ch] text-[17px] leading-[1.6] text-soft';
 
-/* ── A scaled-down, non-interactive shot of the real app ───────── */
-function AppPreview({ posts, videos, creators, avatars }) {
+const PROMISES = ['Follow anyone in one tap', 'Newest first, always', 'Comments land instantly'];
+
+/* The newest video in an ember frame; hovering plays it, muted. */
+function VideoProof({ video }) {
+  const player = useRef(null);
   return (
-    <div className="overflow-hidden rounded-xl border border-line-strong bg-bg shadow-[0_40px_80px_-30px_rgba(0,0,0,0.9)]">
-      {/* window chrome */}
-      <div className="flex items-center gap-1.5 border-b border-line bg-panel px-3 py-2">
-        <span className="h-2.5 w-2.5 rounded-full bg-love/70" />
-        <span className="h-2.5 w-2.5 rounded-full bg-amber/70" />
-        <span className="h-2.5 w-2.5 rounded-full bg-online/70" />
-        <span className="ml-3 rounded bg-elevated px-2 py-0.5 text-[9.5px] text-subtle">koma.app</span>
-      </div>
-
-      <div className="flex h-[310px] text-[10px] sm:h-[360px]">
-        {/* rail */}
-        <div className="hidden w-[46px] shrink-0 flex-col items-center gap-2 bg-bg py-3 sm:flex">
-          <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-ember text-[11px] font-bold text-white">
-            K
-          </span>
-          <span className="h-px w-5 bg-line" />
-          <span className="h-8 w-8 rounded-full bg-elevated" />
-          <span className="mt-auto h-8 w-8 rounded-full bg-elevated" />
-        </div>
-
-        {/* sidebar */}
-        <div className="hidden w-[122px] shrink-0 flex-col bg-panel py-2.5 md:flex">
-          <p className="px-3 pb-2 text-[10px] font-bold">Koma</p>
-          <p className="px-3 pb-1 text-[8px] font-bold uppercase tracking-wider text-subtle">Feed</p>
-          {['Everything', 'Stories', 'Videos'].map((l, i) => (
-            <span
-              key={l}
-              className={`mx-1.5 flex items-center gap-1.5 rounded px-1.5 py-1 ${
-                i === 0 ? 'bg-hover text-text' : 'text-muted'
-              }`}
-            >
-              <span className="h-2 w-2 rounded-sm bg-subtle/60" />
-              {l}
-            </span>
-          ))}
-          <p className="px-3 pb-1 pt-3 text-[8px] font-bold uppercase tracking-wider text-subtle">People</p>
-          {creators.slice(0, 4).map((c) => (
-            <span key={c.id} className="mx-1.5 flex items-center gap-1.5 px-1.5 py-1 text-muted">
-              <Avatar name={c.username} src={avatars[c.id]} size={14} />
-              <span className="truncate">{c.username}</span>
-            </span>
-          ))}
-        </div>
-
-        {/* feed */}
-        <div className="min-w-0 flex-1 overflow-hidden bg-bg">
-          <div className="flex items-center gap-2 border-b border-line px-3 py-2">
-            <span className="text-[10px] font-bold">Home</span>
-            <span className="h-3 w-px bg-line-strong" />
-            <span className="text-[9px] text-muted">Stories and video blogs, newest first</span>
-          </div>
-          <div className="space-y-1.5 p-2.5">
-            {videos.slice(0, 1).map((v) => (
-              <div key={v.id} className="rounded-xl border border-line bg-surface p-2">
-                <div className="flex items-center gap-1.5">
-                  <Avatar name={v.username} src={v.profile_pic_url} size={16} />
-                  <span className="text-[9.5px] font-semibold">{v.username}</span>
-                  <span className="text-[9px] text-subtle">· {timeAgo(v.created_at)}</span>
-                </div>
-                <p className="mt-1 truncate text-[10px] font-bold">{v.title}</p>
-                <div className="mt-1.5 aspect-[16/7] overflow-hidden rounded bg-elevated">
-                  <img
-                    src={videoThumbnail(v.video_url, THUMB.small)}
-                    alt=""
-                    className="h-full w-full object-cover"
-                  />
-                </div>
-                <div className="mt-1.5 flex gap-3 text-[9px] text-subtle">
-                  <span className="flex items-center gap-1">
-                    <Heart size={8} /> Like
-                  </span>
-                  <span>Comment</span>
-                </div>
-              </div>
-            ))}
-            {posts.slice(0, 2).map((p) => (
-              <div key={p.id} className="rounded-xl border border-line bg-surface p-2">
-                <div className="flex items-center gap-1.5">
-                  <Avatar name={p.username} size={16} />
-                  <span className="text-[9.5px] font-semibold">{p.username}</span>
-                  <span className="text-[9px] text-subtle">· {timeAgo(p.created_at)}</span>
-                </div>
-                <p className="mt-1 truncate text-[10px] font-bold">{p.title}</p>
-                <p className="mt-0.5 line-clamp-2 text-[9px] leading-relaxed text-muted">
-                  {excerpt(p.content, 90)}
-                </p>
-              </div>
-            ))}
-          </div>
-        </div>
-
-        {/* people panel */}
-        <div className="hidden w-[96px] shrink-0 flex-col bg-panel py-2.5 lg:flex">
-          <p className="px-2.5 pb-1.5 text-[8px] font-bold uppercase tracking-wider text-subtle">People</p>
-          {creators.slice(0, 5).map((c) => (
-            <span key={c.id} className="flex items-center gap-1.5 px-2.5 py-1 text-muted">
-              <Avatar name={c.username} src={avatars[c.id]} size={14} />
-              <span className="truncate">{c.username}</span>
-            </span>
-          ))}
-        </div>
-      </div>
-    </div>
+    <Link
+      to={`/watch/${video.id}`}
+      className="group mt-9 block"
+      onMouseEnter={() => player.current?.play().catch(() => {})}
+      onMouseLeave={() => player.current?.pause()}
+    >
+      <span className="relative block aspect-video overflow-hidden rounded-[4px] bg-elevated ring-1 ring-accent/40 shadow-[0_0_50px_-12px_rgba(255,107,53,0.55)] transition-shadow duration-300 group-hover:shadow-[0_0_70px_-8px_rgba(255,107,53,0.75)]">
+        <img
+          src={videoThumbnail(video.video_url, THUMB.card)}
+          alt=""
+          loading="lazy"
+          className="absolute inset-0 h-full w-full object-cover"
+        />
+        <video
+          ref={player}
+          src={videoStream(video.video_url)}
+          muted
+          loop
+          playsInline
+          preload="none"
+          className="absolute inset-0 h-full w-full object-cover opacity-0 transition-opacity duration-300 group-hover:opacity-100"
+        />
+        <span className="absolute left-3 top-3 rounded-full bg-black/70 px-3 py-1 text-[10px] font-semibold uppercase tracking-[0.2em] text-accent transition-opacity duration-300 group-hover:opacity-0">
+          <span className="hidden [@media(hover:hover)]:inline">Hover to play</span>
+          <span className="[@media(hover:hover)]:hidden">Tap to watch</span>
+        </span>
+      </span>
+      <p className="mt-4 truncate text-[15px] font-medium text-soft transition-colors group-hover:text-accent">
+        {video.title}
+      </p>
+      <p className="mt-1 text-[13px] text-subtle">
+        {video.username} · {compact(video.views)} views · <span className="pen-underline text-accent">Watch videos →</span>
+      </p>
+    </Link>
   );
 }
 
-/* ── Page ─────────────────────────────────────────────────────── */
 export default function Landing() {
   const { data: posts = [] } = usePosts();
   const { data: videos = [] } = useVideos();
-  const creators = creatorsFrom(posts, videos);
-  const avatars = avatarMap(videos);
-  const totalViews = videos.reduce((n, v) => n + Number(v.views || 0), 0);
 
-  const stats = [
-    { icon: FileText, label: 'Stories', value: posts.length },
-    { icon: Clapperboard, label: 'Videos', value: videos.length },
-    { icon: Users, label: 'People', value: creators.length },
-    { icon: Play, label: 'Views', value: totalViews },
-  ];
+  const [topVideo] = videos;
+  const [topStory] = posts;
 
-  const features = [
-    ['Write what you want', 'Two lines or two thousand words. Edit any time.'],
-    ['Post video blogs', 'Drag a file in. It plays in a real player, not an embed.'],
-    ['Likes and comments', 'On videos, threaded, and they land instantly.'],
-    ['Follow people', 'Their posts, in the order they posted them. No algorithm.'],
-  ];
+  const tickerItems = [...videos, ...posts]
+    .map((item) => item.title)
+    .filter(Boolean)
+    .slice(0, 14);
 
   return (
-    <div className="min-h-dvh bg-bg">
-      <header className="sticky top-0 z-40 border-b border-line bg-bg">
-        <div className="mx-auto flex w-[min(1180px,100%)] items-center gap-6 px-5 py-3">
-          <Link to="/" aria-label="Koma home">
-            <Logo size={26} withWord />
-          </Link>
-          <nav className="ml-auto hidden items-center gap-6 text-[13.5px] font-semibold text-muted sm:flex">
-            <Link to="/explore" className="hover:text-text">Stories</Link>
-            <Link to="/videos" className="hover:text-text">Videos</Link>
-            <Link to="/communities" className="hover:text-text">Communities</Link>
-            <Link to="/about" className="hover:text-text">About</Link>
-          </nav>
-          <div className="ml-auto flex items-center gap-3 sm:ml-0">
-            <Link to="/login" className="text-[13.5px] font-semibold text-muted hover:text-text">
-              Log in
-            </Link>
-            <Link
-              to="/signup"
-              className="rounded-xl bg-ember px-4 py-2 text-[13.5px] font-bold text-white transition-colors hover:bg-ember-hi"
-            >
-              Sign up
-            </Link>
-          </div>
-        </div>
-      </header>
+    <div className="min-h-dvh bg-[#16110e]">
+      <EmberCursor />
+      <Nav />
 
-      {/* ── Hero: copy left, product right ── */}
-      <section className="relative overflow-hidden bg-ember text-[#1a1310]">
-        <div className="relative mx-auto grid w-[min(1180px,100%)] items-center gap-10 px-5 py-14 lg:grid-cols-[0.85fr_1.15fr] lg:py-20">
-          <div>
-            <span className="inline-flex items-center gap-2 rounded-full bg-[#1a1310] px-3 py-1 text-[12px] font-semibold text-[#ffe3d1]">
-              <span className="h-1.5 w-1.5 rounded-full bg-online" />
-              {posts.length + videos.length} posts so far
-            </span>
+      {/* ── The front page ──────────────────────────────────────
+          The words on the left, the drawings on the right standing on a
+          polished floor that throws back a faint copy of them, and a
+          thin strip along the foot of the screen. No panel, no border,
+          no box. */}
+      <section className="relative h-[100svh] min-h-[620px] overflow-hidden bg-[#16110e]">
+        {/* The warm light the figures stand in, from the upper middle */}
+        <div className="accent-glow left-[38%] top-[-14rem] h-[46rem] w-[min(70rem,140%)] blur-2xl" />
+        {/* The floor's own glow, low and wide beneath their feet */}
+        <div className="accent-glow bottom-[10%] left-[30%] hidden h-40 w-[64%] opacity-70 blur-3xl lg:block" />
 
-            <h1 className="mt-5 text-[clamp(2rem,3.6vw,3.1rem)] font-extrabold leading-[1.06] tracking-[-0.025em]">
-              Write it. Film it. Be read by people who chose to follow you.
+        {/* Two faint arcs behind the group, the way a stage has a cyclorama */}
+        <div aria-hidden="true" className="pointer-events-none absolute right-[-8rem] top-[14%] hidden h-[44rem] w-[44rem] rounded-full border border-accent/25 lg:block" />
+        <div aria-hidden="true" className="pointer-events-none absolute right-[18%] top-[30%] hidden h-[26rem] w-[26rem] rounded-full border border-accent/[0.16] lg:block" />
+
+        {/* Comic panels, a giant コマ and speed lines, behind everything */}
+        <HeroBackdrop />
+
+        {/* On a wide screen the group takes the right of the page; below
+            that it drops behind the words as a faint backdrop. */}
+        <FigureStage className="pointer-events-none absolute inset-0 z-0 opacity-25 lg:pointer-events-auto lg:left-[30%] lg:opacity-100" />
+
+        {/* The reflection fades into the dark rather than ending on a line */}
+        <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 bottom-0 z-[1] h-[22%] bg-gradient-to-b from-transparent to-[#16110e]" />
+
+        <div className="pointer-events-none relative z-10 mx-auto flex h-full w-[min(1320px,100%)] items-center px-6 sm:px-10">
+          <Reveal className="pointer-events-auto max-w-[520px] pb-10">
+            <p className="flex items-center gap-4 text-[11px] font-semibold uppercase tracking-[0.24em] text-accent">
+              <span className="h-px w-10 bg-accent" />
+              No algorithm. Just people.
+            </p>
+
+            <h1 className="mt-7 text-[clamp(3.25rem,6.6vw,6rem)] leading-[0.98] tracking-[-0.02em] text-[#f3e9df]">
+              Create.
+              <br />
+              Express.
+              <br />
+              <span className="text-accent">Connect.</span>
             </h1>
 
-            <p className="mt-4 max-w-[46ch] text-[16px] leading-relaxed text-[#1a1310]/85">
-              Koma is for written stories and video blogs, side by side. Your followers see your
-              posts in the order you made them. No algorithm deciding who gets to see you.
+            <p className="mt-7 max-w-[34ch] text-[17px] leading-[1.55] text-soft">
+              Write it. Film it. Post it. The people who follow you see it, in the order you
+              posted it.
             </p>
 
-            <div className="mt-7 flex flex-wrap items-center gap-3">
-              <Link
-                to="/signup"
-                className="inline-flex items-center gap-2 rounded-xl bg-[#1a1310] px-5 py-3 text-[14.5px] font-bold text-white transition-colors hover:bg-black"
-              >
-                Sign up with Google <ArrowRight size={16} />
-              </Link>
-              <Link
-                to="/explore"
-                className="rounded-xl border-2 border-[#1a1310] px-5 py-3 text-[14.5px] font-bold text-[#1a1310] transition-colors hover:bg-[#1a1310] hover:text-white"
-              >
-                Look around first
-              </Link>
-            </div>
+            <Link
+              to="/explore"
+              className="group mt-9 inline-flex h-12 items-center gap-2.5 rounded-full bg-accent px-7 text-[15px] font-medium text-on-accent shadow-[0_12px_40px_-12px_var(--c-glow)] transition-colors duration-200 hover:bg-accent-hi"
+            >
+              See what people posted
+              <ArrowUpRight
+                size={17}
+                className="transition-transform duration-200 group-hover:-translate-y-0.5 group-hover:translate-x-0.5"
+              />
+            </Link>
 
-            {creators.length > 0 && (
-              <div className="mt-7 flex items-center gap-2.5">
-                <div className="flex -space-x-2">
-                  {creators.slice(0, 5).map((c) => (
-                    <span key={c.id} className="rounded-full ring-2 ring-ember">
-                      <Avatar name={c.username} src={avatars[c.id]} size={26} />
-                    </span>
-                  ))}
-                </div>
-                <p className="text-[13px] text-[#1a1310]/80">
-                  {creators
-                    .slice(0, 2)
-                    .map((c) => c.username)
-                    .join(', ')}
-                  {creators.length > 2 && ` and ${creators.length - 2} more`} post here
-                </p>
-              </div>
-            )}
-          </div>
+            <nav className="mt-6 flex items-center gap-3 text-[12px] tracking-[0.06em] text-subtle">
+              <Link to="/explore" className="transition-colors hover:text-accent">Stories</Link>
+              <span aria-hidden="true">·</span>
+              <Link to="/videos" className="transition-colors hover:text-accent">Videos</Link>
+              <span aria-hidden="true">·</span>
+              <Link to="/communities" className="transition-colors hover:text-accent">Communities</Link>
+            </nav>
+          </Reveal>
+        </div>
 
-          <AppPreview posts={posts} videos={videos} creators={creators} avatars={avatars} />
+        {/* The strip along the foot of the screen */}
+        <div className="absolute inset-x-0 bottom-6 z-10 mx-auto flex w-[min(1320px,100%)] items-center gap-6 px-6 text-[10px] font-semibold uppercase tracking-[0.24em] text-subtle sm:px-10">
+          <span className="shrink-0">01 — Meet the cast</span>
+          <span className="h-px flex-1 bg-line" />
+          <a href="#manifesto" className="hidden shrink-0 items-center gap-2 sm:flex transition-colors hover:text-accent">
+            Scroll to explore <ArrowDown size={12} />
+          </a>
         </div>
       </section>
 
-      {/* ── Numbers ── */}
-      <section className="border-b border-line">
-        <div className="mx-auto grid w-[min(1180px,100%)] grid-cols-2 divide-x divide-line px-5 sm:grid-cols-4">
-          {stats.map(({ icon: Icon, label, value }) => (
-            <div key={label} className="flex items-center gap-3 px-4 py-6 first:pl-0">
-              <Icon size={17} className="shrink-0 text-ember" />
-              <div>
-                <p className="font-display text-[22px] font-bold leading-none tabular-nums">
-                  {compact(value)}
-                </p>
-                <p className="mt-1 text-[12px] text-subtle">{label}</p>
-              </div>
-            </div>
-          ))}
-        </div>
-      </section>
+      <Manifesto />
 
-      {/* ── Why Koma ── */}
-      <section className="bg-gold text-[#1a1310]">
-        <div className="mx-auto w-[min(1180px,100%)] px-5 py-14">
-          <h2 className="max-w-[24ch] text-[clamp(1.5rem,2.8vw,2.2rem)] font-extrabold leading-tight">
-            Why another social app?
-          </h2>
-          <p className="mt-3 max-w-[60ch] text-[15.5px] leading-relaxed text-[#1a1310]/85">
-            Most apps split writing and video into different places and then rank all of it for you.
-            Koma keeps the two together and keeps it simple.
+      <Ticker items={tickerItems} />
+
+      {/* ── The chapters, joined by the burning fuse ─────────────── */}
+      <Fuse className="mx-auto w-[min(1180px,100%)] pl-12 pr-5 sm:pl-20">
+        <Chapter
+          n="02"
+          label="Create"
+          file="pose-kneel"
+          alt="Figure study, dropping to one knee and drawing a sword"
+          side="right"
+          title="Write it down."
+        >
+          <p className={BODY}>Two lines or two thousand words. Edit it whenever you want.</p>
+          <TryIt />
+          {topStory && (
+            <Link to="/explore" className="group mt-10 block text-[13px] text-subtle">
+              <span className="text-[10px] font-semibold uppercase tracking-[0.24em] text-accent">
+                Just posted
+              </span>
+              <span className="ml-3 text-soft transition-colors group-hover:text-accent">{topStory.title}</span>
+              <span> by {topStory.username} · {timeAgo(topStory.created_at)} →</span>
+            </Link>
+          )}
+        </Chapter>
+
+        <Chapter
+          n="03"
+          label="Express"
+          file="pose-city"
+          alt="Two figures on a rooftop ledge, seen from below"
+          side="left"
+          title="Press record."
+        >
+          <p className={BODY}>
+            Upload straight from your phone. It plays in full quality, with likes and comments.
           </p>
-          <div className="mt-8 grid gap-4 md:grid-cols-3">
-            {[
-              ['Writing and video together', 'A blog post and a vlog sit on the same profile and in the same feed. No second app for the other format.'],
-              ['In order, not ranked', 'You see what the people you follow posted, newest first. Nothing is boosted or buried.'],
-              ['Communities that stay small', 'Join a community, answer a couple of questions, and post where the people who care about the topic are.'],
-            ].map(([title, body]) => (
-              <div key={title} className="rounded-2xl bg-[#1a1310] p-5 text-[#f5ede6]">
-                <p className="text-[16px] font-bold">{title}</p>
-                <p className="mt-2 text-[14px] leading-relaxed text-[#d8ccc1]">{body}</p>
-              </div>
+          {topVideo && <VideoProof video={topVideo} />}
+        </Chapter>
+
+        <Chapter
+          n="04"
+          label="Connect"
+          file="pose-crew"
+          alt="Three figures on a ledge, seen from below"
+          side="right"
+          title="Find your people."
+        >
+          <p className={BODY}>
+            Follow someone and you see everything they post. Nothing hidden, nothing pushed.
+          </p>
+          <ul className="mt-8 space-y-3 text-[15px] text-soft">
+            {PROMISES.map((line) => (
+              <li key={line} className="flex items-center gap-3">
+                <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-accent shadow-[0_0_8px_2px_rgba(255,107,53,0.6)]" />
+                {line}
+              </li>
             ))}
-          </div>
-        </div>
-      </section>
-
-      {/* ── Recent work, small and tight ── */}
-      {(videos.length > 0 || posts.length > 0) && (
-        <section className="border-b border-line">
-          <div className="mx-auto w-[min(1180px,100%)] px-5 py-14">
-            <div className="mb-6 flex items-baseline gap-3">
-              <h2 className="text-[20px] font-bold">On Koma right now</h2>
-              <Link to="/explore" className="ml-auto text-[13px] font-semibold text-ember hover:underline">
-                See everything <ArrowRight size={13} className="inline" />
-              </Link>
-            </div>
-
-            <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-              {videos.slice(0, 4).map((v) => (
-                <Link key={v.id} to={`/watch/${v.id}`} className="group block">
-                  <span className="relative block aspect-video overflow-hidden rounded-xl border border-line bg-elevated">
-                    <img
-                      src={videoThumbnail(v.video_url, THUMB.card)}
-                      alt=""
-                      loading="lazy"
-                      className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
-                    />
-                    <span className="absolute bottom-1.5 right-1.5 rounded bg-black/70 px-1.5 py-0.5 text-[10px] font-semibold text-white">
-                      {compact(v.views)} views
-                    </span>
-                  </span>
-                  <p className="mt-2 truncate text-[14px] font-semibold group-hover:text-ember">{v.title}</p>
-                  <p className="mt-0.5 text-[12px] text-subtle">{v.username}</p>
-                </Link>
-              ))}
-            </div>
-
-            {posts.length > 0 && (
-              <div className="mt-4 grid gap-4 md:grid-cols-3">
-                {posts.slice(0, 3).map((p) => (
-                  <Link
-                    key={p.id}
-                    to="/explore"
-                    className="group rounded-xl border border-line bg-surface p-4 transition-colors hover:border-line-strong"
-                  >
-                    <p className="truncate text-[14.5px] font-semibold group-hover:text-ember">{p.title}</p>
-                    <p className="mt-1.5 line-clamp-2 text-[12.5px] leading-relaxed text-muted">
-                      {excerpt(p.content, 110)}
-                    </p>
-                    <p className="mt-3 text-[11.5px] text-subtle">
-                      {p.username} · {timeAgo(p.created_at)}
-                    </p>
-                  </Link>
-                ))}
-              </div>
-            )}
-          </div>
-        </section>
-      )}
-
-      {/* ── Features ── */}
-      <section className="border-b border-line">
-        <div className="mx-auto w-[min(1180px,100%)] px-5 py-14">
-          <h2 className="mb-6 text-[20px] font-bold">What you can do</h2>
-          <div className="grid gap-x-10 gap-y-7 sm:grid-cols-2 lg:grid-cols-4">
-            {features.map(([title, body]) => (
-              <div key={title}>
-                <p className="text-[15px] font-bold">{title}</p>
-                <p className="mt-1.5 text-[13.5px] leading-relaxed text-muted">{body}</p>
-              </div>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* ── CTA ── */}
-      <section className="border-b border-line">
-        <div className="mx-auto flex w-[min(1180px,100%)] flex-wrap items-center gap-6 px-5 py-14">
-          <div>
-            <h2 className="text-[clamp(1.5rem,2.6vw,2rem)] font-bold leading-tight">
-              Write your first post today.
-            </h2>
-            <p className="mt-2 text-[14.5px] text-muted">
-              Google sign-in. No password, nothing to fill in.
-            </p>
-          </div>
+          </ul>
           <Link
-            to="/signup"
-            className="ml-auto inline-flex items-center gap-2 rounded-xl bg-ember px-6 py-3.5 text-[15px] font-bold text-white transition-colors hover:bg-ember-hi"
+            to="/communities"
+            className="pen-underline mt-8 inline-block text-[14px] font-medium text-accent"
           >
-            Get started <ArrowRight size={16} />
+            Browse communities →
           </Link>
-        </div>
-      </section>
+        </Chapter>
 
-      <footer className="border-t border-line">
-        <div className="mx-auto grid w-[min(1180px,100%)] gap-8 px-5 py-10 text-[13.5px] sm:grid-cols-[1.4fr_1fr_1fr_1fr]">
-          <div>
-            <Logo size={24} withWord />
-            <p className="mt-3 max-w-[30ch] leading-relaxed text-muted">
-              Stories and video blogs from people you follow, in the order they posted.
-            </p>
-          </div>
-          <div>
-            <p className="eyebrow mb-3">Explore</p>
-            <ul className="space-y-2 text-muted">
-              <li><Link to="/explore" className="hover:text-text">Stories</Link></li>
-              <li><Link to="/videos" className="hover:text-text">Videos</Link></li>
-              <li><Link to="/communities" className="hover:text-text">Communities</Link></li>
-            </ul>
-          </div>
-          <div>
-            <p className="eyebrow mb-3">Koma</p>
-            <ul className="space-y-2 text-muted">
-              <li><Link to="/about" className="hover:text-text">About</Link></li>
-              <li><Link to="/terms-policies" className="hover:text-text">Terms and policies</Link></li>
-              <li><a href="mailto:support@koma.app" className="hover:text-text">Support</a></li>
-            </ul>
-          </div>
-          <div>
-            <p className="eyebrow mb-3">Join</p>
-            <ul className="space-y-2 text-muted">
-              <li><Link to="/signup" className="hover:text-text">Sign up</Link></li>
-              <li><Link to="/login" className="hover:text-text">Log in</Link></li>
-            </ul>
-          </div>
-        </div>
-        <p className="mx-auto w-[min(1180px,100%)] px-5 pb-8 text-[12px] text-subtle">
-          © {new Date().getFullYear()} Koma
-        </p>
-      </footer>
+        <LastPanel />
+      </Fuse>
+
+      <Footer />
     </div>
   );
 }

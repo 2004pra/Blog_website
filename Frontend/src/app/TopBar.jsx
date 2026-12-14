@@ -3,6 +3,7 @@ import { Link, useLocation, useNavigate, useSearchParams } from 'react-router-do
 import { Moon, Search, Sun, Users } from 'lucide-react';
 import { useAuth } from '../auth/context.js';
 import useTheme from '../hooks/useTheme.js';
+import MusicButton from '../music/MusicButton.jsx';
 
 // Channel header, Discord-style: the channel you're in on the left, its
 // topic after a divider, and tool icons + a compact search on the right.
@@ -87,6 +88,8 @@ export default function TopBar({ panelCollapsed, onOpenPanel }) {
             <Search size={15} className="shrink-0" />
           </label>
         </form>
+
+        <MusicButton className="!h-8 !w-8 !rounded-md" />
 
         <button
           type="button"

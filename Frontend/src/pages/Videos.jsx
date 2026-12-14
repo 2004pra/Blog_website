@@ -148,7 +148,7 @@ export default function Videos() {
         <EmptyState
           icon={Clapperboard}
           title={query ? 'No matches' : 'No videos yet'}
-          body={query ? `Nothing matches “${query}”.` : 'Be the first to upload a video blog.'}
+          body={query ? `Nothing matches “${query}”.` : 'Upload the first one. Straight from your phone works.'}
           action={isAuthed && !query ? <Button to="/upload-video">Upload a video</Button> : null}
         />
       ) : (

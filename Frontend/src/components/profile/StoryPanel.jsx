@@ -1,0 +1,60 @@
+import { Heart, MessageCircle, Pin } from 'lucide-react';
+import { compact, timeAgo } from '../../lib/format.js';
+
+/* One story as a manga panel. The panel's frame comes from the profile
+   (.pf-frame-* on an ancestor); `big` panels give the words more room. */
+export default function StoryPanel({ post, n, big = false, pinned = false, onOpen, className = '' }) {
+  const image = post.images?.[0];
+  const url = typeof image === 'string' ? image : image?.url;
+  return (
+    <button
+      type="button"
+      onClick={() => onOpen(post)}
+      className={`pf-panel group flex h-full min-h-[150px] w-full flex-col overflow-hidden text-left ${className}`}
+    >
+      {url && (
+        <span className={`block w-full shrink-0 overflow-hidden bg-elevated ${big || pinned ? 'h-[45%] min-h-[120px]' : 'h-[42%]'}`}>
+          <img src={url} alt="" loading="lazy" className="h-full w-full object-cover" />
+        </span>
+      )}
+      <span className="flex min-h-0 flex-1 flex-col p-4">
+        <span className="flex items-center gap-2">
+          {pinned && (
+            <span className="pf-no flex items-center gap-1">
+              <Pin size={11} /> PINNED
+            </span>
+          )}
+          <span className="pf-no ml-auto">#{String(n).padStart(2, '0')}</span>
+        </span>
+        <span
+          className={`mt-1.5 font-display leading-[1.1] text-text [overflow-wrap:anywhere] ${
+            big || pinned ? 'text-[28px] sm:text-[34px]' : 'text-[21px]'
+          }`}
+        >
+          {post.title}
+        </span>
+        <span
+          className={`mt-2 min-h-0 overflow-hidden text-[14px] leading-relaxed text-muted [overflow-wrap:anywhere] ${
+            big || pinned ? 'line-clamp-5' : url ? 'line-clamp-1' : 'line-clamp-3'
+          }`}
+        >
+          {post.content}
+        </span>
+        <span className="mt-auto flex items-center gap-3 pt-3 text-[12px] text-subtle">
+          <span>{timeAgo(post.created_at)}</span>
+          {post.likes > 0 && (
+            <span className="flex items-center gap-1">
+              <Heart size={12} /> {compact(post.likes)}
+            </span>
+          )}
+          {post.comments > 0 && (
+            <span className="flex items-center gap-1">
+              <MessageCircle size={12} /> {compact(post.comments)}
+            </span>
+          )}
+          <span className="ml-auto text-[var(--pa)] opacity-0 transition-opacity group-hover:opacity-100">Read →</span>
+        </span>
+      </span>
+    </button>
+  );
+}

@@ -1,12 +1,17 @@
 @import "tailwindcss";
 
 /* ============================================================
-   KOMA — EMBER
+   KOMA — see DESIGN.md in the repo root.
 
-   Warm near-black. No blue or purple anywhere in the greys — every
-   neutral is mixed toward brown, so the screen reads like a lit room
-   rather than a monitor. Ember orange is the only loud colour; gold,
-   rose and green are rationed to meaning (highlight, hearts, presence).
+   Near-black page, lifted in small tonal steps. White and silver
+   are the only two text levels. Light green is the one accent and
+   is reserved for primary actions; violet marks a story the way
+   green marks a video. Depth is a hairline ring, never a shadow.
+   Corners are 10px. Nothing transitions slower than 0.4s.
+
+   Display type is a large editorial serif, because a place for
+   writing should look like it takes writing seriously. It ships in
+   one weight only — never ask for bold, the browser will fake it.
 
    Four primitives build everything:
      .panel   chrome — sidebars, headers, wells
@@ -19,41 +24,45 @@
 [data-theme='dark'] {
   color-scheme: dark;
 
-  --c-bg: #0d0a08;
-  --c-panel: #171210;
-  --c-surface: #1d1715;
-  --c-elevated: #26201a;
-  --c-hover: #322922;
-  --c-line: #2c2420;
-  --c-line-strong: #453a32;
+  --c-bg: #101216;
+  --c-panel: #161920;
+  --c-surface: #161920;
+  --c-elevated: #1c2029;
+  --c-hover: #242933;
+  --c-line: rgba(255, 255, 255, 0.12);
+  --c-line-strong: #323842;
 
-  --c-text: #f5ede6;
-  --c-soft: #d8ccc1;
-  --c-muted: #a8988c;
-  --c-subtle: #756a60;
+  /* Four levels, the way Letterboxd does it: body is NOT white.
+     White is spent on headings and emphasis only. */
+  --c-text: #ffffff;
+  --c-soft: #d4dce4;
+  --c-muted: #a8b3bf;
+  --c-subtle: #6b7681;
 
-  --c-ink: #080605;
-  --c-glow: rgba(255, 107, 53, 0.32);
+  --c-ink: #140b06;
+  --c-glow: rgba(255, 107, 53, 0.34);
+  --c-ring: transparent;
 }
 
 [data-theme='light'] {
   color-scheme: light;
 
-  --c-bg: #f8f4ef;
+  --c-bg: #f7f6f4;
   --c-panel: #ffffff;
-  --c-surface: #fffdfa;
-  --c-elevated: #f1ebe3;
-  --c-hover: #eae2d8;
-  --c-line: #e6ded3;
-  --c-line-strong: #cdc0b2;
+  --c-surface: #ffffff;
+  --c-elevated: #efedea;
+  --c-hover: #e5e2de;
+  --c-line: rgba(16, 18, 22, 0.14);
+  --c-line-strong: #c9c5bf;
 
-  --c-text: #1a1310;
-  --c-soft: #3d332c;
-  --c-muted: #6b5d53;
-  --c-subtle: #948577;
+  --c-text: #101216;
+  --c-soft: #2d333c;
+  --c-muted: #555d68;
+  --c-subtle: #8a8f98;
 
-  --c-ink: #1a1310;
-  --c-glow: rgba(217, 78, 23, 0.22);
+  --c-ink: #140b06;
+  --c-glow: rgba(214, 74, 23, 0.26);
+  --c-ring: transparent;
 }
 
 @theme inline {
@@ -72,30 +81,38 @@
 }
 
 @theme {
-  /* The one loud colour */
-  --color-ember: #ff6b35;
-  --color-ember-hi: #ff854f;
-  --color-ember-dim: #b8431c;
-  --color-peach: #ffc9a8;
+  /* The only warm colour on a cool ink page. A lamp in a dark room.
+     Spending it on a background throws the whole contrast away. */
+  --color-accent: #ff6b35;
+  --color-accent-hi: #ff8352;
+  --color-on-accent: #140b06;
 
-  /* Rationed to meaning */
-  --color-gold: #ffc247;
+  /* Rationed to meaning: iris marks a story the way ember marks an
+     action, and green marks something live. */
+  --color-violet: #8b7bd8;
   --color-love: #f2436b;
   --color-online: #4fc77e;
+  --color-gold: #d4dce4;
 
-  /* aliases kept so older markup stays on-system */
-  --color-amber: #ffc247;
+  /* Aliases kept so older markup stays on-system. */
+  --color-ember: #ff6b35;
+  --color-ember-hi: #ff8352;
+  --color-ember-dim: #c2501f;
+  --color-peach: #ffc9a8;
+  --color-amber: #8b7bd8;
   --color-brand: #ff6b35;
-  --color-brand-hover: #ff854f;
+  --color-brand-hover: #ff8352;
   --color-mint: #4fc77e;
-  --color-sun: #ffc247;
+  --color-sun: #d4dce4;
 
-  --font-sans: 'Plus Jakarta Sans', ui-sans-serif, system-ui, sans-serif;
-  --font-display: 'Bricolage Grotesque', 'Plus Jakarta Sans', system-ui, sans-serif;
-  --font-serif: 'Bricolage Grotesque', system-ui, sans-serif;
+  --font-sans: 'Inter', ui-sans-serif, system-ui, sans-serif;
+  --font-display: 'Instrument Serif', Georgia, 'Times New Roman', serif;
+  --font-serif: 'Instrument Serif', Georgia, serif;
 
   --ease-out-soft: cubic-bezier(0.22, 1, 0.36, 1);
   --ease-pop: cubic-bezier(0.34, 1.4, 0.64, 1);
+
+  --radius-md: 4px;
 
   --animate-shimmer: shimmer 1.7s ease-in-out infinite;
 
@@ -107,6 +124,23 @@
     from { opacity: 0; transform: translateY(10px); }
     to { opacity: 1; transform: none; }
   }
+  /* A slow rise and fall, for things that float free of the layout. */
+  @keyframes drift {
+    0%, 100% { transform: translateY(-14px); }
+    50%      { transform: translateY(14px); }
+  }
+  /* The ticker renders its items twice; -50% lands exactly on the copy. */
+  @keyframes marquee {
+    from { transform: translateX(0); }
+    to { transform: translateX(-50%); }
+  }
+}
+
+/* Lets --g transition smoothly (an unregistered custom property jumps) */
+@property --g {
+  syntax: '<number>';
+  inherits: true;
+  initial-value: 0;
 }
 
 @layer base {
@@ -123,16 +157,19 @@
     overflow-x: hidden;
   }
 
+  /* Instrument Serif ships at 400 only. Asking for 700 makes the
+     browser synthesise a smeared fake bold, so the scale carries the
+     emphasis instead of the weight. */
   h1, h2, h3, h4 {
     @apply font-display;
-    font-weight: 700;
-    letter-spacing: -0.022em;
+    font-weight: 400;
+    letter-spacing: -0.015em;
   }
 
-  ::selection { background: rgba(255, 107, 53, 0.32); }
+  ::selection { background: rgba(255, 107, 53, 0.3); color: #140b06; }
 
   :focus-visible {
-    outline: 2px solid var(--color-ember);
+    outline: 2px solid var(--color-accent);
     outline-offset: 2px;
   }
 
@@ -146,17 +183,19 @@
 }
 
 @layer components {
+  /* Depth is a hairline ring on a tonal surface. No drop shadows. */
   .panel {
     background: var(--c-panel);
     border: 1px solid var(--c-line);
-    border-radius: 14px;
+    border-radius: 4px;
   }
 
   .card {
     background: var(--c-surface);
     border: 1px solid var(--c-line);
-    border-radius: 14px;
-    transition: border-color 0.18s ease, background-color 0.18s ease;
+    border-radius: 4px;
+    
+    transition: border-color 0.15s ease, background-color 0.15s ease;
   }
   /* Hover rules only where there is a real pointer: on touch screens :hover
      sticks to whatever was last tapped, which reads as a flicker. */
@@ -167,22 +206,22 @@
   .chip {
     display: inline-flex;
     align-items: center;
-    gap: 0.35rem;
+    gap: 8px;
     border: 1px solid var(--c-line-strong);
     border-radius: 999px;
-    padding: 3px 10px;
-    font-size: 12px;
-    font-weight: 600;
+    padding: 4px 12px;
+    font-size: 14px;
+    font-weight: 500;
     color: var(--c-muted);
     transition: all 0.15s ease;
   }
   @media (hover: hover) {
-    .chip:hover { color: var(--c-text); border-color: var(--color-ember); }
+    .chip:hover { color: var(--c-text); border-color: var(--color-accent); }
   }
   .chip-on {
-    background: var(--color-ember);
-    border-color: var(--color-ember);
-    color: #fff;
+    background: var(--color-accent);
+    border-color: var(--color-accent);
+    color: var(--color-on-accent);
   }
 
   /* A pill-shaped meta/action control: icon + label on one line.
@@ -192,14 +231,14 @@
   .pill {
     display: inline-flex;
     align-items: center;
-    gap: 0.45rem;
-    height: 2.25rem;
-    padding: 0 0.85rem;
+    gap: 8px;
+    height: 40px;
+    padding: 0 16px;
     border: 1px solid var(--c-line-strong);
-    border-radius: 999px;
+    border-radius: 4px;
     font-size: 14px;
-    font-weight: 600;
-    line-height: 1;
+    font-weight: 500;
+    line-height: 1.57;
     white-space: nowrap;
     color: var(--c-muted);
     transition: color 0.15s ease, border-color 0.15s ease, background-color 0.15s ease;
@@ -209,31 +248,291 @@
     a.pill:hover,
     button.pill:hover {
       color: var(--c-text);
-      border-color: var(--color-ember);
+      border-color: var(--color-accent);
       background: var(--c-hover);
     }
   }
 
   .eyebrow {
-    font-size: 11px;
-    font-weight: 700;
-    letter-spacing: 0.12em;
+    font-size: 14px;
+    font-weight: 500;
+    letter-spacing: 0.08em;
     text-transform: uppercase;
     color: var(--c-subtle);
   }
 
   .nav-active {
-    background: var(--color-ember);
-    color: #fff;
+    background: var(--color-accent);
+    color: var(--color-on-accent);
   }
 
   .rise { animation: rise 0.4s var(--ease-out-soft) both; }
+
+  .drift-slow { animation: drift 11s ease-in-out infinite; }
+
+  /* Embers rising off the flat line-up (phones, no WebGL) */
+  .ember-spark {
+    position: absolute;
+    bottom: 4%;
+    border-radius: 9999px;
+    background: #ffa066;
+    box-shadow: 0 0 6px 1px rgba(255, 107, 53, 0.7);
+    opacity: 0;
+    animation: ember-rise 5s ease-out infinite;
+  }
+  @keyframes ember-rise {
+    0% { opacity: 0; transform: translate(0, 0) scale(1); }
+    15% { opacity: 1; }
+    100% { opacity: 0; transform: translate(14px, -46vh) scale(0.4); }
+  }
+
+  /* A drawing generating itself, the same way the hero's do: --g is
+     how far up the drawing the lines have built. The base copy shows
+     everything below the front; a second, white-hot copy shows only a
+     thin band at the front, so a burning edge climbs the lines. */
+  .sketch-gen { --g: 0; transition: --g 2.6s cubic-bezier(0.45, 0, 0.25, 1); }
+  .sketch-gen.is-lit { --g: 1.15; }
+  .gen-base {
+    -webkit-mask-image: linear-gradient(to top, #000 calc(var(--g) * 100% - 4%), transparent calc(var(--g) * 100%));
+    mask-image: linear-gradient(to top, #000 calc(var(--g) * 100% - 4%), transparent calc(var(--g) * 100%));
+  }
+  .sketch-gen.is-lit .gen-base {
+    filter: drop-shadow(0 0 8px rgba(255, 107, 53, 0.6));
+    animation: ember-flicker 3.4s ease-in-out 3.2s infinite;
+    will-change: opacity;
+  }
+  .gen-hot {
+    -webkit-mask-image: linear-gradient(to top, transparent calc(var(--g) * 100% - 8%), #000 calc(var(--g) * 100% - 1.5%), transparent calc(var(--g) * 100% + 1%));
+    mask-image: linear-gradient(to top, transparent calc(var(--g) * 100% - 8%), #000 calc(var(--g) * 100% - 1.5%), transparent calc(var(--g) * 100% + 1%));
+    filter: brightness(2.2) saturate(0.6) drop-shadow(0 0 6px rgba(255, 140, 80, 0.9));
+    visibility: hidden;
+  }
+  /* Only exists while the front is climbing */
+  .sketch-gen.is-lit .gen-hot { visibility: visible; animation: gen-hot-off 0s linear 2.8s forwards; }
+  @keyframes gen-hot-off { to { visibility: hidden; } }
+  .gen-reflect { opacity: 0; transition: opacity 1.2s ease 2.2s; }
+  .sketch-gen.is-lit .gen-reflect { opacity: 1; }
+  @keyframes ember-flicker {
+    0%, 100% { opacity: 1; }
+    42% { opacity: 0.86; }
+    48% { opacity: 1; }
+    70% { opacity: 0.93; }
+  }
+  /* The wet floor under a drawing or a word: a flipped copy that fades */
+  .sketch-reflection {
+    transform: scaleY(-1);
+    -webkit-mask-image: linear-gradient(to top, rgba(0, 0, 0, 0.28), transparent 38%);
+    mask-image: linear-gradient(to top, rgba(0, 0, 0, 0.28), transparent 38%);
+  }
+
+  /* The fireball that burns along the fuse */
+  .fireball {
+    position: absolute;
+    left: -7px;
+    top: -7px;
+    z-index: 5;
+    width: 14px;
+    height: 14px;
+    border-radius: 9999px;
+    background: #fff0e4;
+    box-shadow: 0 0 8px 3px #ff8a4c, 0 0 26px 10px rgba(255, 107, 53, 0.5), 0 0 64px 26px rgba(255, 107, 53, 0.2);
+    pointer-events: none;
+    transition: opacity 0.3s;
+    will-change: transform;
+  }
+  .fireball::after {
+    content: '';
+    position: absolute;
+    inset: -6px;
+    border-radius: inherit;
+    box-shadow: 0 0 18px 6px rgba(255, 140, 70, 0.55);
+    animation: fire-pulse 0.9s ease-in-out infinite alternate;
+  }
+  @keyframes fire-pulse {
+    from { transform: scale(0.85); opacity: 0.6; }
+    to { transform: scale(1.3); opacity: 1; }
+  }
+  .fire-trail {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: 3px;
+    height: 3px;
+    border-radius: 9999px;
+    background: #ffb27f;
+    box-shadow: 0 0 6px 1px rgba(255, 107, 53, 0.8);
+    animation: fire-trail 1s ease-out infinite;
+  }
+  @keyframes fire-trail {
+    0% { opacity: 1; transform: translate(0, 0); }
+    100% { opacity: 0; transform: translate(var(--dx), -40px) scale(0.3); }
+  }
+
+  /* Sparks thrown out when the last panel catches */
+  .burst-spark {
+    position: absolute;
+    width: 4px;
+    height: 4px;
+    border-radius: 9999px;
+    background: #ffb27f;
+    box-shadow: 0 0 8px 2px rgba(255, 107, 53, 0.8);
+    opacity: 0;
+    animation: burst 1.5s cubic-bezier(0.2, 0.7, 0.3, 1) forwards;
+  }
+  @keyframes burst {
+    0% { opacity: 1; transform: translate(0, 0) scale(1); }
+    100% { opacity: 0; transform: translate(var(--dx), var(--dy)) scale(0.3); }
+  }
+  .caret-blink { animation: caret 1s steps(1) infinite; }
+  @keyframes caret { 50% { opacity: 0; } }
+
+  /* The manifesto: each word lights as the reader's progress (--p)
+     passes its place (--i) among the --n words */
+  .burn-word {
+    --w: clamp(0, calc(var(--p, 0) * var(--n) * 1.1 - var(--i)), 1);
+    color: color-mix(in srgb, #f6e6d8 calc(var(--w) * 100%), #3d322b);
+    text-shadow: 0 0 calc(var(--w) * 18px) rgba(255, 107, 53, 0.3);
+    transition: color 0.2s linear;
+  }
+  .burn-word.is-hot { color: color-mix(in srgb, #ff6b35 calc(var(--w) * 100%), #3d322b); }
+
+  /* A link underline drawn like a pen stroke on hover */
+  .pen-underline {
+    background: linear-gradient(currentColor, currentColor) no-repeat 0 100% / 0 1px;
+    padding-bottom: 2px;
+    transition: background-size 0.45s cubic-bezier(0.5, 0, 0.2, 1);
+  }
+  .pen-underline:hover, .group:hover .pen-underline { background-size: 100% 1px; }
+
+  .wordmark {
+    font-size: clamp(7rem, 26vw, 22rem);
+    text-shadow: 0 0 50px rgba(255, 107, 53, 0.35);
+  }
+
+  /* The music button's bars: a slow idle sway that invites a press,
+     and a real dance while a song plays. */
+  .eq { display: flex; align-items: flex-end; gap: 2px; height: 16px; }
+  .eq > span {
+    width: 3px;
+    height: 100%;
+    border-radius: 1px;
+    background: var(--color-accent);
+    transform-origin: bottom;
+    transform: scaleY(0.3);
+    animation: eq-idle 2.4s ease-in-out infinite;
+  }
+  .eq > span:nth-child(2) { animation-delay: -0.6s; }
+  .eq > span:nth-child(3) { animation-delay: -1.2s; }
+  .eq > span:nth-child(4) { animation-delay: -1.8s; }
+  .eq.is-playing > span { animation: eq 0.85s ease-in-out infinite; }
+  .eq.is-playing > span:nth-child(2) { animation-duration: 0.65s; animation-delay: -0.2s; }
+  .eq.is-playing > span:nth-child(3) { animation-duration: 1.05s; animation-delay: -0.5s; }
+  .eq.is-playing > span:nth-child(4) { animation-duration: 0.75s; animation-delay: -0.35s; }
+  @keyframes eq-idle { 0%, 100% { transform: scaleY(0.22); } 50% { transform: scaleY(0.45); } }
+  @keyframes eq { 0%, 100% { transform: scaleY(0.2); } 50% { transform: scaleY(1); } }
+
+  /* Manga speed lines behind the hero; --speed is the cursor's pace */
+  .speed-lines {
+    opacity: calc(0.03 + var(--speed, 0) * 0.4);
+    transition: opacity 0.25s linear;
+    will-change: opacity;
+  }
+
+  /* Dissolves a free-floating image into the page instead of ending it
+     at a hard rectangle, so it reads as part of the background. */
+  .bleed-mask {
+    -webkit-mask-image: radial-gradient(ellipse 62% 58% at 50% 46%, #000 38%, transparent 100%);
+    mask-image: radial-gradient(ellipse 62% 58% at 50% 46%, #000 38%, transparent 100%);
+  }
+
+  /* ── The panel ───────────────────────────────────────────────
+     Koma is the word for one frame of a comic, so a frame is what
+     the interface is built from: a rectangle, a hairline border and
+     a 4px corner, because a panel is ruled, not rounded. Panels sit
+     in a grid with a 12px gutter and are never all the same size.
+
+     The number in the corner is what makes a grid of these read as
+     a page rather than as a dashboard. */
+  .koma-panel {
+    position: relative;
+    background: var(--c-panel);
+    border: 1px solid var(--c-line);
+    border-radius: 4px;
+    transition: border-color 0.2s ease;
+  }
+  @media (hover: hover) {
+    a.koma-panel:hover { border-color: var(--c-line-strong); }
+  }
+  .panel-num {
+    position: absolute;
+    top: 14px;
+    right: 16px;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.1em;
+    color: var(--c-subtle);
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* ── Ticker ──────────────────────────────────────────────────
+     A strip that slides forever. The track holds the items twice,
+     so when it reaches -50% the second copy sits exactly where the
+     first began and the restart is invisible. Masked at both ends
+     so items fade out instead of being cut. */
+  .marquee {
+    overflow: hidden;
+    -webkit-mask-image: linear-gradient(to right, transparent, #000 5rem, #000 calc(100% - 5rem), transparent);
+    mask-image: linear-gradient(to right, transparent, #000 5rem, #000 calc(100% - 5rem), transparent);
+  }
+  .marquee-track {
+    display: flex;
+    width: max-content;
+    animation: marquee 48s linear infinite;
+  }
+  @media (hover: hover) {
+    .marquee:hover .marquee-track { animation-play-state: paused; }
+  }
+
+  /* A soft light behind the content. Pure radial gradient — no canvas,
+     no shader, so phones pay nothing for it. */
+  .accent-glow {
+    position: absolute;
+    pointer-events: none;
+    background: radial-gradient(
+      closest-side,
+      rgba(255, 107, 53, 0.20),
+      rgba(255, 107, 53, 0.06) 55%,
+      transparent 100%
+    );
+  }
+  [data-theme='light'] .accent-glow {
+    background: radial-gradient(
+      closest-side,
+      rgba(214, 74, 23, 0.18),
+      rgba(214, 74, 23, 0.06) 55%,
+      transparent 100%
+    );
+  }
+
+  /* Hairline grid behind the hero: structure without another colour. */
+  .grid-lines {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background-image:
+      linear-gradient(var(--c-line) 1px, transparent 1px),
+      linear-gradient(90deg, var(--c-line) 1px, transparent 1px);
+    background-size: 72px 72px;
+    opacity: 0.6;
+    -webkit-mask-image: radial-gradient(ellipse 75% 55% at 50% 30%, #000, transparent 100%);
+    mask-image: radial-gradient(ellipse 75% 55% at 50% 30%, #000, transparent 100%);
+  }
 
   .skeleton {
     position: relative;
     overflow: hidden;
     background: var(--c-elevated);
-    border-radius: 10px;
+    border-radius: 4px;
     animation: pulse 1.6s ease-in-out infinite;
   }
   @keyframes pulse { 50% { opacity: 0.55; } }
@@ -242,13 +541,24 @@
   .no-scrollbar::-webkit-scrollbar { display: none; }
 
   /* Legacy names, repointed so older markup stays coherent */
-  .frame { background: var(--c-surface); border: 1px solid var(--c-line); border-radius: 14px; }
-  .ink-frame { border: 1px solid var(--c-line-strong); border-radius: 12px; overflow: hidden; }
-  .slab { font-family: var(--font-display); font-weight: 700; letter-spacing: -0.022em; }
-  .brush { font-family: var(--font-display); font-weight: 700; letter-spacing: -0.03em; }
-  .scribble { font-family: var(--font-display); font-weight: 700; color: var(--color-ember); }
+  .frame { background: var(--c-surface); border: 1px solid var(--c-line); border-radius: 4px; }
+  .ink-frame { border: 1px solid var(--c-line-strong); border-radius: 4px; overflow: hidden; }
+  .slab { font-family: var(--font-display); font-weight: 400; letter-spacing: -0.015em; }
+  .brush { font-family: var(--font-display); font-weight: 400; letter-spacing: -0.02em; }
+  .scribble { font-family: var(--font-display); font-weight: 400; color: var(--color-accent); }
   .halftone { background-image: none; }
   .speedlines { background-image: none; }
+  /* Older markup still says .ember-glow; it is the same light. */
+  .ember-glow {
+    position: absolute;
+    pointer-events: none;
+    background: radial-gradient(
+      closest-side,
+      rgba(255, 107, 53, 0.20),
+      rgba(255, 107, 53, 0.06) 55%,
+      transparent 100%
+    );
+  }
 
   .scrubber {
     -webkit-appearance: none;
@@ -258,8 +568,8 @@
     cursor: pointer;
     background: linear-gradient(
       to right,
-      var(--color-ember) 0%,
-      var(--color-ember) var(--progress, 0%),
+      var(--color-accent) 0%,
+      var(--color-accent) var(--progress, 0%),
       rgba(255, 255, 255, 0.22) var(--progress, 0%),
       rgba(255, 255, 255, 0.22) 100%
     );
@@ -290,23 +600,102 @@
     border-width: 0 0 1px;
     border-radius: 0;
     background: transparent;
+    box-shadow: none;
   }
-  .feed-item .ink-frame { border-radius: 10px; }
+  .feed-item .ink-frame { border-radius: 4px; }
 
   .pill {
-    height: 2rem;
-    padding: 0 0.75rem;
-    gap: 0.35rem;
+    height: 36px;
+    padding: 0 12px;
+    gap: 6px;
     border-color: transparent;
     background: var(--c-elevated);
-    font-size: 13px;
+    font-size: 14px;
     color: var(--c-soft);
   }
   .pill > svg { width: 16px; height: 16px; }
+
+  .marquee {
+    -webkit-mask-image: linear-gradient(to right, transparent, #000 2rem, #000 calc(100% - 2rem), transparent);
+    mask-image: linear-gradient(to right, transparent, #000 2rem, #000 calc(100% - 2rem), transparent);
+  }
+}
+
+/* ── Profile: the owner picks the accent (--pa) and the panel frame ── */
+.pf-panel {
+  position: relative;
+  background: var(--c-panel);
+  transition: border-color 0.2s, transform 0.2s, box-shadow 0.2s;
+}
+.pf-frame-clean .pf-panel {
+  border: 1px solid var(--c-line);
+  border-radius: 6px;
+}
+.pf-frame-clean .pf-panel:hover { border-color: var(--pa); }
+.pf-frame-ink .pf-panel {
+  border: 2px solid var(--c-soft);
+  border-radius: 2px;
+  box-shadow: 5px 5px 0 var(--pa);
+}
+.pf-frame-ink .pf-panel:hover {
+  transform: translate(-2px, -2px);
+  box-shadow: 7px 7px 0 var(--pa);
+}
+.pf-frame-double .pf-panel {
+  border: 4px double color-mix(in srgb, var(--pa) 75%, transparent);
+  border-radius: 3px;
+}
+.pf-frame-double .pf-panel:hover { border-color: var(--pa); }
+
+/* The little "#04" in a panel's corner, like a page's panel order */
+.pf-no {
+  font: 600 10px/1 var(--font-sans);
+  letter-spacing: 0.2em;
+  color: var(--pa);
+}
+
+/* Active today: a small coal that breathes */
+.pf-coal {
+  width: 8px;
+  height: 8px;
+  border-radius: 999px;
+  background: var(--pa);
+  box-shadow: 0 0 0 0 color-mix(in srgb, var(--pa) 60%, transparent);
+  animation: pf-coal 2.4s ease-in-out infinite;
+}
+@keyframes pf-coal {
+  50% { box-shadow: 0 0 0 5px color-mix(in srgb, var(--pa) 0%, transparent); }
+}
+
+/* Manga page: panels of different sizes, packed tight */
+.pf-page {
+  display: grid;
+  gap: 14px;
+  grid-template-columns: 1fr;
+}
+@media (min-width: 640px) {
+  .pf-page {
+    grid-template-columns: repeat(6, 1fr);
+    grid-auto-rows: 150px;
+    grid-auto-flow: dense;
+  }
+  .pf-page > :nth-child(5n + 1) { grid-column: span 4; grid-row: span 2; }
+  .pf-page > :nth-child(5n + 2) { grid-column: span 2; grid-row: span 2; }
+  .pf-page > :nth-child(5n + 3) { grid-column: span 2; }
+  .pf-page > :nth-child(5n + 4) { grid-column: span 2; }
+  .pf-page > :nth-child(5n + 5) { grid-column: span 2; }
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .pf-coal { animation: none; }
   .skeleton, .rise { animation: none !important; }
+  .ember-spark, .fire-trail, .burst-spark { display: none; }
+  .eq > span { animation: none !important; }
+  .sketch-gen { --g: 1.15; transition: none; }
+  .gen-hot { display: none; }
+  /* The ticker would otherwise run its single allowed iteration and stop
+     halfway, leaving the strip visibly off-centre. Hold it at the start. */
+  .marquee-track { animation: none !important; }
   *, *::before, *::after {
     transition-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;

@@ -163,7 +163,7 @@ export function CommunityList() {
         <EmptyState
           icon={Users}
           title="No communities yet"
-          body="Make the first one. It is a place inside Koma where posts get grouped together."
+          body="Start one. A community is a shelf where posts on one topic live together."
           action={
             isAuthed ? (
               <Button onClick={startCreating}>Create one</Button>

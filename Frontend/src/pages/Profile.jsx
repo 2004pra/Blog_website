@@ -1,7 +1,23 @@
-import { useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link, Navigate, useParams } from 'react-router-dom';
 import { AnimatePresence, motion } from 'motion/react';
-import { Camera, Check, Clapperboard, Feather, ImagePlus, Loader2, LogOut, Pencil, Share2, Trash2, UserX, X } from 'lucide-react';
+import {
+  Camera,
+  Check,
+  Clapperboard,
+  Feather,
+  ImagePlus,
+  LayoutGrid,
+  List,
+  Loader2,
+  LogOut,
+  Palette,
+  Pencil,
+  Share2,
+  Trash2,
+  UserX,
+  X,
+} from 'lucide-react';
 import { toast } from 'sonner';
 import { useQueryClient } from '@tanstack/react-query';
 import { useAuth } from '../auth/context.js';
@@ -13,25 +29,52 @@ import PostItem from '../components/feed/PostItem.jsx';
 import VideoCard from '../components/video/VideoCard.jsx';
 import FollowButton from '../components/FollowButton.jsx';
 import CommunityBadges from '../components/community/CommunityBadges.jsx';
+import StoryPanel from '../components/profile/StoryPanel.jsx';
+import ThemeSong from '../components/profile/ThemeSong.jsx';
+import CustomizeModal from '../components/profile/CustomizeModal.jsx';
 import Avatar from '../components/ui/Avatar.jsx';
 import Lightbox from '../components/ui/Lightbox.jsx';
 import Button from '../components/ui/Button.jsx';
 import Menu from '../components/ui/Menu.jsx';
 import Modal from '../components/ui/Modal.jsx';
 import { EmptyState, Page } from '../components/ui/bits.jsx';
-import { cn, compact, paletteFor, timestamp } from '../lib/format.js';
+import { cn, compact, timeAgo, timestamp } from '../lib/format.js';
 import { shareLink } from '../lib/share.js';
+import { useMusic } from '../music/context.js';
+import { accentHex, readStyle } from '../profile/style.js';
 
-// The hexagon the avatars and chips are cut to — the shape that makes the
-// profile read as a game dashboard rather than a settings page.
+/* ═══════════════════════════════════════════════════════════════
+   A profile is the owner's own manga volume: a cover, a title and a
+   tagline, then their stories laid out as a page of panels. The owner
+   dresses it (colour, panel frame, layout, a pinned story and a theme
+   song); everything else on the page follows from those choices.
+   ═══════════════════════════════════════════════════════════════ */
+
 const HEX = 'polygon(25% 2%, 75% 2%, 100% 50%, 75% 98%, 25% 98%, 0% 50%)';
+const DAY = 24 * 60 * 60 * 1000;
 
-function Banner({ name, src }) {
-  const [a] = paletteFor(name);
+function Cover({ name, src, panels }) {
   return (
-    <div className="relative h-40 overflow-hidden rounded-2xl border border-line sm:h-52">
-      <div className="absolute inset-0" style={{ background: a }} />
-      {src && <img src={src} alt="" className="absolute inset-0 h-full w-full object-cover" />}
+    <div className="pf-panel relative h-44 overflow-hidden !rounded-md sm:h-60">
+      {src ? (
+        <img src={src} alt="" className="absolute inset-0 h-full w-full object-cover" />
+      ) : (
+        <>
+          {/* No cover yet: a flat wash of the owner's colour with the name
+              set huge across it, like a volume's spine art. */}
+          <div className="absolute inset-0 bg-[var(--pa)]/12" />
+          <span
+            aria-hidden="true"
+            className="absolute -bottom-6 right-4 select-none whitespace-nowrap font-display text-[120px] leading-none text-[var(--pa)]/15 sm:text-[180px]"
+          >
+            {name}
+          </span>
+        </>
+      )}
+      <span className="absolute inset-y-0 left-0 w-1.5 bg-[var(--pa)]" />
+      <span className="absolute bottom-3 left-5 rounded-sm bg-[#0c0a09]/85 px-2.5 py-1 text-[10px] font-semibold uppercase tracking-[0.24em] text-[var(--pa)]">
+        Vol. 01 · {panels} {panels === 1 ? 'panel' : 'panels'}
+      </span>
     </div>
   );
 }
@@ -72,9 +115,12 @@ export default function Profile() {
   const { data: allPosts = [] } = usePosts();
   const { data: allVideos = [] } = useVideos();
   const deleteVideo = useDeleteVideo();
+  const music = useMusic();
 
   const [tab, setTab] = useState('stories');
+  const [layoutPick, setLayoutPick] = useState(null); // the viewer's own override
   const [peopleModal, setPeopleModal] = useState(null); // 'followers' | 'following' | null
+  const [reading, setReading] = useState(null); // story opened from a panel
   const [uploadProgress, setUploadProgress] = useState(null);
   const fileRef = useRef(null);
   const bannerRef = useRef(null);
@@ -82,6 +128,9 @@ export default function Profile() {
   const [editingName, setEditingName] = useState(false);
   const [zoom, setZoom] = useState(null);
   const [nameDraft, setNameDraft] = useState('');
+  // While the customize sheet is open, the page shows the draft.
+  const [draft, setDraft] = useState(null);
+  const [bioDraft, setBioDraft] = useState('');
   const updateProfile = useUpdateProfile();
   const setBannerMutation = useSetBanner();
   const queryClient = useQueryClient();
@@ -102,6 +151,17 @@ export default function Profile() {
     [allVideos, profileId]
   );
 
+  const savedStyle = readStyle(isOwn ? me.data?.user?.style : other.data?.profile_style);
+  const style = draft || savedStyle;
+
+  // Someone else's theme song starts when their profile opens, unless the
+  // reader shut the music off during this visit.
+  const theirSong = !isOwn ? savedStyle.song : null;
+  const playSong = music?.playSong;
+  useEffect(() => {
+    if (theirSong && playSong) playSong(theirSong, { quiet: true });
+  }, [theirSong, playSong]);
+
   if (userId && userId === user.id) return <Navigate to="/profile" replace />;
 
   const loading = isOwn ? me.isLoading : other.isLoading;
@@ -111,10 +171,27 @@ export default function Profile() {
     ? user.profile_pic_url || me.data?.user?.profile_pic_url || ''
     : other.data?.profile_pic || '';
   const banner = isOwn ? me.data?.user?.banner_url || null : other.data?.profile_banner || null;
+  const savedBio = (isOwn ? me.data?.user?.bio : other.data?.profile_bio) || '';
+  const bio = draft ? bioDraft : savedBio;
   // Community memberships, with the tags each one handed this person.
   const communities = (isOwn ? me.data?.communities : other.data?.communities) || [];
   const followers = follow.data?.followers || [];
   const following = follow.data?.following || [];
+
+  const pinned = style.pinned ? posts.find((p) => p.id === style.pinned) : null;
+  const rest = pinned ? posts.filter((p) => p.id !== pinned.id) : posts;
+  const layout = layoutPick || style.layout;
+
+  const latest = Math.max(0, ...posts.map((p) => timestamp(p.created_at)), ...videos.map((v) => timestamp(v.created_at)));
+  const activeToday = latest > 0 && Date.now() - latest < DAY;
+
+  const openCustomize = () => {
+    setDraft(savedStyle);
+    setBioDraft(savedBio);
+  };
+  const closeCustomize = () => setDraft(null);
+  const saveCustomize = () =>
+    updateProfile.mutate({ bio: bioDraft, style: draft }, { onSuccess: () => setDraft(null) });
 
   const saveName = (e) => {
     e.preventDefault();
@@ -178,292 +255,362 @@ export default function Profile() {
   }
 
   const totalViews = videos.reduce((n, v) => n + Number(v.views || 0), 0);
-
   const stats = [
-    { label: 'Stories', value: posts.length, onClick: () => setTab('stories') },
-    { label: 'Videos', value: videos.length, onClick: () => setTab('videos') },
-    { label: 'Views', value: totalViews, onClick: () => setTab('videos') },
-    { label: 'Followers', value: followers.length, onClick: () => setPeopleModal('followers') },
-    { label: 'Following', value: following.length, onClick: () => setPeopleModal('following') },
+    { label: posts.length === 1 ? 'story' : 'stories', value: posts.length, onClick: () => setTab('stories') },
+    { label: videos.length === 1 ? 'video' : 'videos', value: videos.length, onClick: () => setTab('videos') },
+    { label: 'views', value: totalViews, onClick: () => setTab('videos') },
+    { label: followers.length === 1 ? 'follower' : 'followers', value: followers.length, onClick: () => setPeopleModal('followers') },
+    { label: 'following', value: following.length, onClick: () => setPeopleModal('following') },
   ];
 
   const ringDeg = uploadProgress != null ? uploadProgress * 3.6 : 0;
 
   return (
-    <Page size="medium">
-      <PageHeader title={username || 'Profile'} subtitle={`${posts.length + videos.length} posts`} back={!isOwn} />
+    <Page className={`!max-w-[980px] pf-frame-${style.frame}`}>
+      <div style={{ '--pa': accentHex(style) }}>
+        <PageHeader title={username || 'Profile'} subtitle={`${posts.length + videos.length} posts`} back={!isOwn} />
 
-      <div className="relative">
-        <Banner name={username || 'koma'} src={banner} />
-        {isOwn && (
-          <>
-            <button
-              type="button"
-              onClick={() => bannerRef.current?.click()}
-              disabled={bannerBusy}
-              className="absolute right-3 top-3 flex items-center gap-1.5 rounded-xl border border-line-strong bg-bg px-3 py-1.5 text-[12.5px] font-semibold text-soft transition-colors hover:text-text disabled:opacity-50"
-            >
-              {bannerBusy ? <Loader2 size={14} className="animate-spin" /> : <ImagePlus size={14} />}
-              {banner ? 'Change cover' : 'Add cover'}
-            </button>
-            <input ref={bannerRef} type="file" accept="image/*" hidden onChange={onPickBanner} />
-          </>
-        )}
-      </div>
-
-      <div className="relative -mt-16 flex flex-col gap-4 px-2 sm:-mt-20 sm:flex-row sm:items-end sm:px-6">
-        <motion.div
-          initial={{ scale: 0.8, opacity: 0 }}
-          animate={{ scale: 1, opacity: 1 }}
-          transition={{ type: 'spring', stiffness: 260, damping: 20, delay: 0.1 }}
-          className="relative w-fit"
-        >
-          {/* Hex-cut avatar. The ring doubles as the upload progress arc. */}
-          <span
-            className="block p-[3px]"
-            style={{
-              clipPath: HEX,
-              background:
-                uploadProgress != null
-                  ? `conic-gradient(var(--color-online) ${ringDeg}deg, var(--c-line-strong) ${ringDeg}deg)`
-                  : 'var(--color-ember)',
-            }}
-          >
-            <span className="block bg-bg p-[3px]" style={{ clipPath: HEX }}>
-              {loading ? (
-                <span className="skeleton block h-[118px] w-[118px] sm:h-[138px] sm:w-[138px]" />
-              ) : (
-                <button
-                  type="button"
-                  onClick={() => avatar && setZoom(avatar)}
-                  disabled={!avatar}
-                  aria-label={avatar ? 'View profile photo full size' : undefined}
-                  className="block overflow-hidden disabled:cursor-default"
-                  style={{ clipPath: HEX }}
-                >
-                  <Avatar name={username} src={avatar} size={138} className="!rounded-none" />
-                </button>
-              )}
-            </span>
-          </span>
-          {!loading && (
-            <span
-              className="absolute -bottom-1 right-0 flex h-8 w-8 items-center justify-center bg-ember text-[12px] font-bold text-white"
-              style={{ clipPath: HEX }}
-              title={`${posts.length + videos.length} posts`}
-            >
-              {compact(posts.length + videos.length)}
-            </span>
-          )}
+        {/* ── Cover ───────────────────────────────────────────── */}
+        <div className="relative">
+          <Cover name={username || 'koma'} src={banner} panels={posts.length + videos.length} />
           {isOwn && (
             <>
               <button
                 type="button"
-                onClick={() => fileRef.current?.click()}
-                disabled={uploadProgress != null}
-                aria-label="Change profile photo"
-                className="absolute -bottom-1 left-0 flex h-9 w-9 items-center justify-center rounded-full border-4 border-bg bg-elevated text-soft shadow-lg transition-transform hover:scale-110"
+                onClick={() => bannerRef.current?.click()}
+                disabled={bannerBusy}
+                className="absolute right-3 top-3 flex items-center gap-1.5 rounded-md bg-[#0c0a09]/85 px-3 py-1.5 text-[12.5px] font-semibold text-soft transition-colors hover:text-text disabled:opacity-50"
               >
-                <Camera size={16} />
+                {bannerBusy ? <Loader2 size={14} className="animate-spin" /> : <ImagePlus size={14} />}
+                {banner ? 'Change cover' : 'Add cover'}
               </button>
-              <input ref={fileRef} type="file" accept="image/*" hidden onChange={onPickPhoto} />
+              <input ref={bannerRef} type="file" accept="image/*" hidden onChange={onPickBanner} />
             </>
           )}
-        </motion.div>
+        </div>
 
-        <div className="flex flex-1 flex-wrap items-end justify-between gap-3 sm:pb-3">
-          <div>
-            {loading ? (
-              <div className="skeleton h-8 w-40" />
-            ) : (
-              editingName ? (
-                <form
-                  onSubmit={saveName}
-                  className="flex items-center gap-2"
-                >
-                  <input
-                    value={nameDraft}
-                    onChange={(e) => setNameDraft(e.target.value)}
-                    autoFocus
-                    maxLength={20}
-                    aria-label="Username"
-                    className="h-10 w-[11ch] min-w-0 rounded-xl border border-line bg-elevated px-3 font-display text-[22px] font-bold focus:border-ember focus:outline-none"
-                  />
-                  <button
-                    type="submit"
-                    disabled={updateProfile.isPending}
-                    className="flex h-9 w-9 items-center justify-center rounded-xl bg-ember text-white disabled:opacity-50"
-                    aria-label="Save username"
-                  >
-                    <Check size={16} />
-                  </button>
+        {/* ── Title page: photo, name, tagline ───────────────── */}
+        <div className="relative -mt-14 flex flex-col gap-5 px-2 sm:-mt-16 sm:flex-row sm:px-6">
+          <motion.div
+            initial={{ scale: 0.8, opacity: 0 }}
+            animate={{ scale: 1, opacity: 1 }}
+            transition={{ type: 'spring', stiffness: 260, damping: 20, delay: 0.1 }}
+            className="relative w-fit shrink-0"
+          >
+            {/* Hex-cut photo. The ring doubles as the upload progress arc. */}
+            <span
+              className="block p-[3px]"
+              style={{
+                clipPath: HEX,
+                background:
+                  uploadProgress != null
+                    ? `conic-gradient(var(--color-online) ${ringDeg}deg, var(--c-line-strong) ${ringDeg}deg)`
+                    : 'var(--pa)',
+              }}
+            >
+              <span className="block bg-bg p-[3px]" style={{ clipPath: HEX }}>
+                {loading ? (
+                  <span className="skeleton block h-[118px] w-[118px] sm:h-[138px] sm:w-[138px]" />
+                ) : (
                   <button
                     type="button"
-                    onClick={() => setEditingName(false)}
-                    className="flex h-9 w-9 items-center justify-center rounded-xl text-muted hover:text-text"
-                    aria-label="Cancel"
+                    onClick={() => avatar && setZoom(avatar)}
+                    disabled={!avatar}
+                    aria-label={avatar ? 'View profile photo full size' : undefined}
+                    className="block overflow-hidden disabled:cursor-default"
+                    style={{ clipPath: HEX }}
                   >
-                    <X size={16} />
+                    <Avatar name={username} src={avatar} size={138} className="!rounded-none" />
                   </button>
-                </form>
-              ) : (
-                <h2 className="group flex items-center gap-2 font-display text-[32px] font-bold tracking-tight">
-                  {username}
-                  {isOwn && (
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setNameDraft(username);
-                        setEditingName(true);
-                      }}
-                      aria-label="Edit username"
-                      className="text-subtle opacity-0 transition-opacity hover:text-text group-hover:opacity-100"
-                    >
-                      <Pencil size={16} />
-                    </button>
-                  )}
-                </h2>
-              )
-            )}
-            <p className="text-[15px] text-subtle">@{username}</p>
-          </div>
-          <div className="flex items-center gap-2">
-            {isOwn ? (
+                )}
+              </span>
+            </span>
+            {isOwn && (
               <>
-                <Button to="/create-post" size="sm">
-                  <Feather size={15} /> Write
-                </Button>
-                <Menu
-                  items={[
-                    { label: 'Change photo', icon: Camera, onSelect: () => fileRef.current?.click() },
-                    { label: 'Share profile', icon: Share2, onSelect: () => shareLink(`/users/${user.id}`, username) },
-                    { label: 'Log out', icon: LogOut, danger: true, onSelect: logout },
-                  ]}
-                  triggerClassName="border border-line-strong"
-                />
-              </>
-            ) : (
-              <>
-                <FollowButton userId={userId} />
                 <button
                   type="button"
-                  onClick={() => shareLink(`/users/${userId}`, username)}
-                  aria-label="Share profile"
-                  className="flex h-10 w-10 items-center justify-center rounded-xl border border-line-strong text-muted hover:bg-hover hover:text-text"
+                  onClick={() => fileRef.current?.click()}
+                  disabled={uploadProgress != null}
+                  aria-label="Change profile photo"
+                  className="absolute -bottom-1 left-0 flex h-9 w-9 items-center justify-center rounded-full border-4 border-bg bg-elevated text-soft transition-transform hover:scale-110"
                 >
-                  <Share2 size={17} />
+                  <Camera size={16} />
                 </button>
+                <input ref={fileRef} type="file" accept="image/*" hidden onChange={onPickPhoto} />
               </>
             )}
+          </motion.div>
+
+          <div className="min-w-0 flex-1 sm:pt-[4.5rem]">
+            <div className="flex flex-wrap items-start justify-between gap-3">
+              <div className="min-w-0">
+                {loading ? (
+                  <div className="skeleton h-10 w-48" />
+                ) : editingName ? (
+                  <form onSubmit={saveName} className="flex items-center gap-2">
+                    <input
+                      value={nameDraft}
+                      onChange={(e) => setNameDraft(e.target.value)}
+                      autoFocus
+                      maxLength={20}
+                      aria-label="Username"
+                      className="h-11 w-[12ch] min-w-0 rounded-md border border-line bg-elevated px-3 font-display text-[26px] focus:border-[var(--pa)] focus:outline-none"
+                    />
+                    <button
+                      type="submit"
+                      disabled={updateProfile.isPending}
+                      className="flex h-9 w-9 items-center justify-center rounded-md bg-[var(--pa)] text-[#140b06] disabled:opacity-50"
+                      aria-label="Save username"
+                    >
+                      <Check size={16} />
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setEditingName(false)}
+                      className="flex h-9 w-9 items-center justify-center rounded-md text-muted hover:text-text"
+                      aria-label="Cancel"
+                    >
+                      <X size={16} />
+                    </button>
+                  </form>
+                ) : (
+                  <h2 className="group flex items-center gap-2 font-display text-[40px] leading-[1.05] tracking-[-0.01em] sm:text-[48px]">
+                    <span className="[overflow-wrap:anywhere]">{username}</span>
+                    {isOwn && (
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setNameDraft(username);
+                          setEditingName(true);
+                        }}
+                        aria-label="Edit username"
+                        className="text-subtle opacity-0 transition-opacity hover:text-text group-hover:opacity-100"
+                      >
+                        <Pencil size={16} />
+                      </button>
+                    )}
+                  </h2>
+                )}
+                <p className="mt-1 flex flex-wrap items-center gap-x-2 text-[14px] text-subtle">
+                  <span>@{username.toLowerCase()}</span>
+                  {latest > 0 && (
+                    <>
+                      <span aria-hidden="true">·</span>
+                      <span className="flex items-center gap-1.5">
+                        {activeToday && <span className="pf-coal" aria-hidden="true" />}
+                        {activeToday ? 'posted today' : `last panel ${timeAgo(new Date(latest))}`}
+                      </span>
+                    </>
+                  )}
+                </p>
+              </div>
+
+              <div className="flex items-center gap-2">
+                {isOwn ? (
+                  <>
+                    <button
+                      type="button"
+                      onClick={openCustomize}
+                      className="flex h-9 items-center gap-1.5 rounded-md bg-[var(--pa)] px-3.5 text-[13.5px] font-semibold text-[#140b06] transition-opacity hover:opacity-90"
+                    >
+                      <Palette size={15} /> Customize
+                    </button>
+                    <Button to="/create-post" size="sm" variant="ghost">
+                      <Feather size={15} /> Write
+                    </Button>
+                    <Menu
+                      items={[
+                        { label: 'Change photo', icon: Camera, onSelect: () => fileRef.current?.click() },
+                        { label: 'Share profile', icon: Share2, onSelect: () => shareLink(`/users/${user.id}`, username) },
+                        { label: 'Log out', icon: LogOut, danger: true, onSelect: logout },
+                      ]}
+                      triggerClassName="border border-line-strong"
+                    />
+                  </>
+                ) : (
+                  <>
+                    <FollowButton userId={userId} />
+                    <button
+                      type="button"
+                      onClick={() => shareLink(`/users/${userId}`, username)}
+                      aria-label="Share profile"
+                      className="flex h-10 w-10 items-center justify-center rounded-md border border-line-strong text-muted hover:bg-hover hover:text-text"
+                    >
+                      <Share2 size={17} />
+                    </button>
+                  </>
+                )}
+              </div>
+            </div>
+
+            {/* The tagline, set like a volume's subtitle */}
+            {bio ? (
+              <p className="mt-4 max-w-[52ch] font-display text-[21px] italic leading-snug text-soft [overflow-wrap:anywhere]">
+                “{bio}”
+              </p>
+            ) : (
+              isOwn && (
+                <button
+                  type="button"
+                  onClick={openCustomize}
+                  className="mt-4 font-display text-[19px] italic text-subtle transition-colors hover:text-[var(--pa)]"
+                >
+                  + Add a tagline
+                </button>
+              )
+            )}
+
+            {/* Numbers as one line of text, each one a way in */}
+            <p className="mt-4 flex flex-wrap items-center gap-x-1 gap-y-1 text-[14px]">
+              {stats.map((s, i) => (
+                <span key={s.label} className="flex items-center gap-x-1">
+                  {i > 0 && <span className="px-1 text-subtle" aria-hidden="true">·</span>}
+                  <button type="button" onClick={s.onClick} className="group/stat rounded-sm">
+                    <span className="font-semibold tabular-nums text-text group-hover/stat:text-[var(--pa)]">{compact(s.value)}</span>{' '}
+                    <span className="text-subtle">{s.label}</span>
+                  </button>
+                </span>
+              ))}
+            </p>
+
+            <div className="mt-4 flex flex-wrap items-center gap-2">
+              <ThemeSong song={style.song} />
+            </div>
           </div>
         </div>
-      </div>
 
-      <CommunityBadges communities={communities} />
+        <CommunityBadges communities={communities} />
 
-      {/* Stats */}
-      <div className="mt-6 grid grid-cols-2 divide-x divide-line rounded-2xl border border-line bg-panel sm:grid-cols-5">
-        {stats.map((s, i) => (
-          <motion.button
-            key={s.label}
-            type="button"
-            onClick={s.onClick}
-            initial={{ opacity: 0, y: 10 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 0.15 + i * 0.05 }}
-            className="px-2 py-4 text-center transition-colors first:rounded-l-2xl last:rounded-r-2xl hover:bg-hover"
-          >
-            <span className="block font-display text-[24px] font-bold tabular-nums">{compact(s.value)}</span>
-            <span className="mt-0.5 block text-[11px] font-semibold uppercase tracking-[0.1em] text-subtle">
-              {s.label}
-            </span>
-          </motion.button>
-        ))}
-      </div>
+        {/* ── Pinned ─────────────────────────────────────────── */}
+        {pinned && (
+          <div className="mt-9 sm:h-[300px]">
+            <StoryPanel post={pinned} n={posts.indexOf(pinned) + 1} pinned onOpen={setReading} />
+          </div>
+        )}
 
-      {/* Tabs */}
-      <div className="mt-7 flex gap-1 rounded-2xl border border-line bg-panel p-1">
-        {[
-          { id: 'stories', label: 'Stories', icon: Feather, count: posts.length },
-          { id: 'videos', label: 'Videos', icon: Clapperboard, count: videos.length },
-        ].map((t) => (
-          <button
-            key={t.id}
-            type="button"
-            onClick={() => setTab(t.id)}
-            className={cn(
-              'relative flex flex-1 items-center justify-center gap-2 rounded-xl py-2.5 text-[14px] font-semibold transition-colors',
-              tab === t.id ? 'text-white' : 'text-subtle hover:text-soft'
-            )}
-          >
-            {tab === t.id && (
-              <motion.span layoutId="profile-tab" className="nav-active absolute inset-0 rounded-xl" />
-            )}
-            <span className="relative flex items-center gap-2">
+        {/* ── Tabs ───────────────────────────────────────────── */}
+        <div className="mt-10 flex items-end gap-6 border-b border-line">
+          {[
+            { id: 'stories', label: 'Stories', icon: Feather, count: posts.length },
+            { id: 'videos', label: 'Videos', icon: Clapperboard, count: videos.length },
+          ].map((t) => (
+            <button
+              key={t.id}
+              type="button"
+              onClick={() => setTab(t.id)}
+              className={cn(
+                'relative flex items-center gap-2 pb-3 text-[15px] font-semibold transition-colors',
+                tab === t.id ? 'text-text' : 'text-subtle hover:text-soft'
+              )}
+            >
               <t.icon size={16} /> {t.label}
-              <span className="text-xs font-normal opacity-70">{t.count}</span>
-            </span>
-          </button>
-        ))}
-      </div>
-
-      <AnimatePresence mode="wait">
-        <motion.div
-          key={tab}
-          initial={{ opacity: 0, y: 10 }}
-          animate={{ opacity: 1, y: 0 }}
-          exit={{ opacity: 0, y: -10 }}
-          transition={{ duration: 0.25 }}
-          className="mt-2"
-        >
-          {tab === 'stories' ? (
-            posts.length === 0 ? (
-              <EmptyState
-                icon={Feather}
-                title={isOwn ? 'Write your first story' : 'No stories yet'}
-                body={isOwn ? 'Share a thought, a lesson, a late-night idea.' : `${username} hasn’t written anything yet.`}
-                action={isOwn ? <Button to="/create-post">Write a story</Button> : null}
-                className="mt-6"
-              />
-            ) : (
-              posts.map((post, i) => <PostItem key={post.id} post={post} avatar={avatar} index={i} />)
-            )
-          ) : videos.length === 0 ? (
-            <EmptyState
-              icon={Clapperboard}
-              title={isOwn ? 'Upload your first video' : 'No videos yet'}
-              body={isOwn ? 'Video blogs get people talking.' : `${username} hasn’t uploaded a video yet.`}
-              action={isOwn ? <Button to="/upload-video">Upload a video</Button> : null}
-              className="mt-6"
-            />
-          ) : (
-            <div className="mt-6 grid gap-x-5 gap-y-8 sm:grid-cols-2">
-              {videos.map((video, i) => (
-                <div key={video.id} className="relative">
-                  <VideoCard video={video} index={i} />
-                  {isOwn && (
-                    <div className="absolute right-2 top-2 z-10">
-                      <Menu
-                        triggerClassName="bg-black/70 text-white hover:bg-black/85 hover:text-white"
-                        items={[
-                          {
-                            label: 'Delete video',
-                            icon: Trash2,
-                            danger: true,
-                            onSelect: () => {
-                              if (window.confirm('Delete this video for good?')) deleteVideo.mutate(video.id);
-                            },
-                          },
-                        ]}
-                      />
-                    </div>
+              <span className="text-xs font-normal opacity-60">{t.count}</span>
+              {tab === t.id && (
+                <motion.span layoutId="profile-tab" className="absolute inset-x-0 -bottom-px h-0.5 bg-[var(--pa)]" />
+              )}
+            </button>
+          ))}
+          {tab === 'stories' && rest.length > 0 && (
+            <div className="mb-2 ml-auto flex gap-1">
+              {[
+                { id: 'panels', icon: LayoutGrid, label: 'Show as a manga page' },
+                { id: 'list', icon: List, label: 'Show as a list' },
+              ].map((l) => (
+                <button
+                  key={l.id}
+                  type="button"
+                  onClick={() => setLayoutPick(l.id)}
+                  aria-label={l.label}
+                  aria-pressed={layout === l.id}
+                  title={l.label}
+                  className={cn(
+                    'flex h-8 w-8 items-center justify-center rounded-md transition-colors',
+                    layout === l.id ? 'bg-[var(--pa)]/15 text-[var(--pa)]' : 'text-subtle hover:text-soft'
                   )}
-                </div>
+                >
+                  <l.icon size={16} />
+                </button>
               ))}
             </div>
           )}
-        </motion.div>
-      </AnimatePresence>
+        </div>
+
+        <AnimatePresence mode="wait">
+          <motion.div
+            key={`${tab}-${layout}`}
+            initial={{ opacity: 0, y: 10 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -10 }}
+            transition={{ duration: 0.25 }}
+            className="mt-6"
+          >
+            {tab === 'stories' ? (
+              posts.length === 0 ? (
+                <EmptyState
+                  icon={Feather}
+                  title={isOwn ? 'Your first panel goes here' : 'No stories yet'}
+                  body={isOwn ? 'A thought, a lesson, something that happened today.' : `${username} hasn’t written anything yet.`}
+                  action={isOwn ? <Button to="/create-post">Write a story</Button> : null}
+                />
+              ) : rest.length === 0 ? null : layout === 'panels' ? (
+                <div className="pf-page">
+                  {rest.map((post, i) => (
+                    <StoryPanel
+                      key={post.id}
+                      post={post}
+                      n={posts.indexOf(post) + 1}
+                      big={i % 5 === 0}
+                      onOpen={setReading}
+                    />
+                  ))}
+                </div>
+              ) : (
+                rest.map((post, i) => <PostItem key={post.id} post={post} avatar={avatar} index={i} />)
+              )
+            ) : videos.length === 0 ? (
+              <EmptyState
+                icon={Clapperboard}
+                title={isOwn ? 'Upload your first video' : 'No videos yet'}
+                body={isOwn ? 'Upload one straight from your phone.' : `${username} hasn’t uploaded a video yet.`}
+                action={isOwn ? <Button to="/upload-video">Upload a video</Button> : null}
+              />
+            ) : (
+              <div className="grid gap-5 sm:grid-cols-2">
+                {videos.map((video, i) => (
+                  <div key={video.id} className="pf-panel relative p-2">
+                    <VideoCard video={video} index={i} />
+                    {isOwn && (
+                      <div className="absolute right-4 top-4 z-10">
+                        <Menu
+                          triggerClassName="bg-black/70 text-white hover:bg-black/85 hover:text-white"
+                          items={[
+                            {
+                              label: 'Delete video',
+                              icon: Trash2,
+                              danger: true,
+                              onSelect: () => {
+                                if (window.confirm('Delete this video for good?')) deleteVideo.mutate(video.id);
+                              },
+                            },
+                          ]}
+                        />
+                      </div>
+                    )}
+                  </div>
+                ))}
+              </div>
+            )}
+          </motion.div>
+        </AnimatePresence>
+      </div>
+
+      <Modal open={reading != null} onClose={() => setReading(null)} title={username} className="sm:!max-w-2xl">
+        {reading && (
+          <div className="p-2 sm:p-4">
+            <PostItem post={reading} avatar={avatar} />
+          </div>
+        )}
+      </Modal>
 
       <Modal
         open={peopleModal != null}
@@ -475,6 +622,20 @@ export default function Profile() {
           onPick={() => setPeopleModal(null)}
         />
       </Modal>
+
+      {isOwn && draft && (
+        <CustomizeModal
+          open
+          onClose={closeCustomize}
+          draft={draft}
+          onChange={setDraft}
+          bio={bioDraft}
+          onBio={setBioDraft}
+          posts={posts}
+          onSave={saveCustomize}
+          saving={updateProfile.isPending}
+        />
+      )}
 
       <Lightbox src={zoom} alt={username} onClose={() => setZoom(null)} />
     </Page>
