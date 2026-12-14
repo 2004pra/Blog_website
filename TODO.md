@@ -6,11 +6,11 @@
 - [ ] Later, with a card: B2 → Cloudflare R2 (change src/lib/media.js, copy the bucket)
 
 ## Features for anime / manga people
-1. [ ] Spoiler-safe episode / chapter threads — tag a post "Ep 12" / "Ch 140"; blurred until you mark it watched
-2. [ ] "Currently watching / reading" shelf on profiles with progress (Jikan / MyAnimeList API)
+1. [x] Spoiler-safe episode / chapter threads — tag a post "Ep 12" / "Ch 140"; blurred until you mark it watched (series pages at /series/:type/:malId)
+2. [ ] "Currently watching / reading" shelf on profiles — progress API already exists (GET /users/:id/progress); needs the profile UI
 3. [ ] Manga page maker — drop 3–6 images, get a page layout with panel borders and speech bubbles
 4. [ ] Relay manga — one person starts panel 1, others add the next panels, shown as one page
-5. [ ] Season tab — anime airing this season (Jikan), each with its posts and reels
+5. [ ] Season tab — anime airing this season (AniList), each with its posts and reels
 
 ## Effects (proposed, not built)
 - [ ] Ink stamp on like
