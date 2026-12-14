@@ -11,6 +11,7 @@ import useSlowLoading from '../hooks/useSlowLoading.js';
 import { THUMB, compact, timeAgo, timestamp, videoStream, videoThumbnail } from '../lib/format.js';
 import { shareLink } from '../lib/share.js';
 import { useMusic } from '../music/context.js';
+import { useProfileLink } from '../profile/cardContext.js';
 
 /* ═══════════════════════════════════════════════════════════════
    Videos as reels: one to a screen, scroll (or ↑ ↓, J K) to the next,
@@ -22,12 +23,12 @@ import { useMusic } from '../music/context.js';
 
 function Reel({ video, active, sound, onSound, index, total }) {
   const ref = useRef(null);
-  const { user, isAuthed } = useAuth();
+  const { isAuthed } = useAuth();
   const recordView = useRecordView();
   const counted = useRef(false);
   const [paused, setPaused] = useState(false);
   const name = video.username || 'unknown';
-  const profile = user ? (video.user_id === user.id ? '/profile' : `/users/${video.user_id}`) : '/login';
+  const card = useProfileLink(video.user_id);
 
   // Play only while on screen; rewind when it leaves.
   useEffect(() => {
@@ -99,7 +100,7 @@ function Reel({ video, active, sound, onSound, index, total }) {
 
         {/* Who and what, bottom; a flat dark band, no gradient */}
         <div className="absolute inset-x-0 bottom-0 bg-black/55 p-4 text-white">
-          <Link to={profile} className="flex items-center gap-2.5">
+          <Link to={card.to} onClick={card.onClick} className="flex items-center gap-2.5">
             <span className="cut block">
               <Avatar name={name} src={video.profile_pic_url} size={36} className="!rounded-none" />
             </span>

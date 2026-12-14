@@ -3,11 +3,14 @@ import { useFollowView, useVideos } from '../api/queries.js';
 import { useAuth } from '../auth/context.js';
 import { avatarMap } from '../lib/feed.js';
 import Avatar from '../components/ui/Avatar.jsx';
+import { useProfileLink } from '../profile/cardContext.js';
 
 function Row({ person, avatars }) {
+  const card = useProfileLink(person.user_id);
   return (
     <Link
-      to={`/users/${person.user_id}`}
+      to={card.to}
+      onClick={card.onClick}
       className="group flex items-center gap-3 rounded-md px-2 py-2 transition-colors hover:bg-hover"
     >
       <span className="cut block shrink-0">

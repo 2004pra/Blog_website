@@ -8,6 +8,7 @@ import MobileDrawer from './MobileDrawer.jsx';
 import SearchPanel from './SearchPanel.jsx';
 import { CreateContext } from './createContext.js';
 import { useAuth } from '../auth/context.js';
+import ProfileCardProvider from '../components/profile/ProfileCard.jsx';
 
 // The frame:
 //   [ spine | page | your people ]   wide screens (the right column from 1280px)
@@ -44,6 +45,7 @@ export default function AppShell() {
 
   return (
     <CreateContext.Provider value={createValue}>
+      <ProfileCardProvider>
       <div className="relative min-h-dvh bg-bg">
         <div className="relative z-10 flex min-h-dvh">
           <Spine />
@@ -58,6 +60,7 @@ export default function AppShell() {
         <CreateModal open={createOpen} onClose={() => setCreateOpen(false)} />
         <SearchPanel open={searchOpen} onClose={closeSearch} />
       </div>
+      </ProfileCardProvider>
     </CreateContext.Provider>
   );
 }

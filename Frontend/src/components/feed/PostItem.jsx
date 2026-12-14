@@ -12,6 +12,7 @@ import PostActions from './PostActions.jsx';
 import { CommunityTag, MobileByline } from './Byline.jsx';
 import { fullDate, timeAgo } from '../../lib/format.js';
 import { shareLink } from '../../lib/share.js';
+import { useProfileLink } from '../../profile/cardContext.js';
 import { touchScreen } from '../../lib/pointer.js';
 
 const PREVIEW = 320;
@@ -33,6 +34,7 @@ export default function PostItem({ post, avatar = '', index = 0 }) {
   const shown = isLong && !expanded ? `${content.slice(0, PREVIEW).trimEnd()}…` : content;
   const minutes = Math.max(1, Math.round(content.split(/\s+/).length / 200));
   const profileLink = isMine ? '/profile' : user ? `/users/${post.user_id}` : '/login';
+  const card = useProfileLink(post.user_id);
 
   const menu = [
     { label: 'Share', icon: Share2, onSelect: () => shareLink(`/search?q=${encodeURIComponent(post.title)}`, post.title) },
@@ -69,11 +71,11 @@ export default function PostItem({ post, avatar = '', index = 0 }) {
       />
 
       <header className="hidden items-start gap-3.5 md:flex">
-        <Link to={profileLink} className="shrink-0 rounded-full border-2 border-[var(--c-paper)]">
+        <Link to={card.to} onClick={card.onClick} className="shrink-0 rounded-full border-2 border-[var(--c-paper)]">
           <Avatar name={name} src={pic} size={48} />
         </Link>
         <div className="min-w-0 flex-1">
-          <Link to={profileLink} className="text-[17px] font-bold uppercase tracking-wide hover:underline">
+          <Link to={card.to} onClick={card.onClick} className="text-[17px] font-bold uppercase tracking-wide hover:underline">
             {name}
           </Link>
           <p className="text-[14px] text-muted">

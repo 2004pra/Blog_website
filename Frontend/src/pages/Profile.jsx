@@ -5,6 +5,7 @@ import {
   Camera,
   Check,
   Clapperboard,
+  Eye,
   Feather,
   ImagePlus,
   LayoutGrid,
@@ -26,7 +27,6 @@ import { api } from '../api/endpoints.js';
 import { uploadToCloudinary } from '../api/client.js';
 import PageHeader from '../app/PageHeader.jsx';
 import PostItem from '../components/feed/PostItem.jsx';
-import VideoCard from '../components/video/VideoCard.jsx';
 import FollowButton from '../components/FollowButton.jsx';
 import CommunityBadges from '../components/community/CommunityBadges.jsx';
 import StoryPanel from '../components/profile/StoryPanel.jsx';
@@ -38,7 +38,7 @@ import Button from '../components/ui/Button.jsx';
 import Menu from '../components/ui/Menu.jsx';
 import Modal from '../components/ui/Modal.jsx';
 import { EmptyState, Page } from '../components/ui/bits.jsx';
-import { cn, compact, timeAgo, timestamp } from '../lib/format.js';
+import { THUMB, cn, compact, timeAgo, timestamp, videoThumbnail } from '../lib/format.js';
 import { shareLink } from '../lib/share.js';
 import { useMusic } from '../music/context.js';
 import { accentHex, readStyle } from '../profile/style.js';
@@ -50,7 +50,6 @@ import { accentHex, readStyle } from '../profile/style.js';
    song); everything else on the page follows from those choices.
    ═══════════════════════════════════════════════════════════════ */
 
-const HEX = 'polygon(25% 2%, 75% 2%, 100% 50%, 75% 98%, 25% 98%, 0% 50%)';
 const DAY = 24 * 60 * 60 * 1000;
 
 function Cover({ name, src, panels }) {
@@ -297,48 +296,45 @@ export default function Profile() {
             transition={{ type: 'spring', stiffness: 260, damping: 20, delay: 0.1 }}
             className="relative w-fit shrink-0"
           >
-            {/* Hex-cut photo. The ring doubles as the upload progress arc. */}
+            {/* Koma's cut-corner photo. The frame fills with green as a
+                new photo uploads. Your own: hover shows "Change". */}
             <span
-              className="block p-[3px]"
+              className="cut group/photo relative block p-[3px]"
               style={{
-                clipPath: HEX,
                 background:
                   uploadProgress != null
                     ? `conic-gradient(var(--color-online) ${ringDeg}deg, var(--c-line-strong) ${ringDeg}deg)`
                     : 'var(--pa)',
               }}
             >
-              <span className="block bg-bg p-[3px]" style={{ clipPath: HEX }}>
+              <span className="cut block bg-bg p-[3px]">
                 {loading ? (
-                  <span className="skeleton block h-[118px] w-[118px] sm:h-[138px] sm:w-[138px]" />
+                  <span className="skeleton block h-[118px] w-[118px] sm:h-[132px] sm:w-[132px]" />
                 ) : (
                   <button
                     type="button"
                     onClick={() => avatar && setZoom(avatar)}
                     disabled={!avatar}
                     aria-label={avatar ? 'View profile photo full size' : undefined}
-                    className="block overflow-hidden disabled:cursor-default"
-                    style={{ clipPath: HEX }}
+                    className="cut block overflow-hidden disabled:cursor-default"
                   >
-                    <Avatar name={username} src={avatar} size={138} className="!rounded-none" />
+                    <Avatar name={username} src={avatar} size={132} className="!rounded-none" />
                   </button>
                 )}
               </span>
-            </span>
-            {isOwn && (
-              <>
+              {isOwn && !loading && (
                 <button
                   type="button"
                   onClick={() => fileRef.current?.click()}
                   disabled={uploadProgress != null}
                   aria-label="Change profile photo"
-                  className="absolute -bottom-1 left-0 flex h-9 w-9 items-center justify-center rounded-full border-4 border-bg bg-elevated text-soft transition-transform hover:scale-110"
+                  className="absolute inset-x-[6px] bottom-[6px] flex h-9 items-center justify-center gap-1.5 bg-black/70 text-[12.5px] font-semibold text-white opacity-0 transition-opacity focus-visible:opacity-100 group-hover/photo:opacity-100"
                 >
-                  <Camera size={16} />
+                  <Camera size={14} /> Change
                 </button>
-                <input ref={fileRef} type="file" accept="image/*" hidden onChange={onPickPhoto} />
-              </>
-            )}
+              )}
+            </span>
+            {isOwn && <input ref={fileRef} type="file" accept="image/*" hidden onChange={onPickPhoto} />}
           </motion.div>
 
           <div className="min-w-0 flex-1 sm:pt-[4.5rem]">
@@ -575,14 +571,37 @@ export default function Profile() {
                 action={isOwn ? <Button to="/upload-video">Upload a video</Button> : null}
               />
             ) : (
-              <div className="grid gap-5 sm:grid-cols-2">
+              /* Reels grid: upright tiles three across, and every seventh
+                 one a big splash panel, the way a manga page opens big. */
+              <div className="grid grid-flow-dense grid-cols-3 gap-1.5 sm:gap-2.5">
                 {videos.map((video, i) => (
-                  <div key={video.id} className="pf-panel relative p-2">
-                    <VideoCard video={video} index={i} />
+                  <div
+                    key={video.id}
+                    className={`group relative overflow-hidden bg-elevated ${i % 7 === 0 ? 'col-span-2 row-span-2' : ''} ${
+                      i % 7 === 0 ? 'cut' : ''
+                    }`}
+                  >
+                    <Link to={`/videos?v=${video.id}`} className="block aspect-[9/16]">
+                      <img
+                        src={videoThumbnail(video.video_url, i % 7 === 0 ? THUMB.card : THUMB.small)}
+                        alt={video.title}
+                        loading="lazy"
+                        className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
+                      />
+                      <span className="absolute left-2 top-2 rounded-sm bg-black/60 px-1.5 py-0.5 text-[9px] font-semibold tracking-[0.2em] text-[var(--pa)]">
+                        #{String(i + 1).padStart(2, '0')}
+                      </span>
+                      <span className="absolute inset-x-0 bottom-0 bg-black/60 px-2.5 py-2 text-white">
+                        {i % 7 === 0 && <span className="mb-1 line-clamp-2 block text-[15px] font-semibold leading-snug">{video.title}</span>}
+                        <span className="flex items-center gap-1 text-[12px] font-semibold">
+                          <Eye size={13} /> {compact(video.views)}
+                        </span>
+                      </span>
+                    </Link>
                     {isOwn && (
-                      <div className="absolute right-4 top-4 z-10">
+                      <div className="absolute right-1.5 top-1.5 z-10 opacity-0 transition-opacity group-hover:opacity-100">
                         <Menu
-                          triggerClassName="bg-black/70 text-white hover:bg-black/85 hover:text-white"
+                          triggerClassName="bg-black/70 text-white hover:bg-black/85 hover:text-white !h-8 !w-8"
                           items={[
                             {
                               label: 'Delete video',
