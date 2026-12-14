@@ -1,12 +1,9 @@
 # Koma — to do
 
 ## Now
-- [ ] Media move: Cloudinary → Cloudflare R2 (images, videos, PDFs, profile photos)
-  - [ ] R2 bucket + public URL + CORS (dashboard)
-  - [ ] Worker: presigned upload URLs, accept R2 URLs in posts/videos/profile
-  - [ ] Frontend: upload to R2, shrink images in the browser, poster frame for videos
-  - [ ] Copy old files from Cloudinary to R2 and rewrite the URLs in Mongo
-  - [ ] Turn off Cloudinary once nothing points at it
+- [x] Media move: Cloudinary → Backblaze B2 (all 21 old files copied, URLs rewritten)
+- [ ] After a few days of it working: remove the Cloudinary keys and /get-signature
+- [ ] Later, with a card: B2 → Cloudflare R2 (change src/lib/media.js, copy the bucket)
 
 ## Features for anime / manga people
 1. [ ] Spoiler-safe episode / chapter threads — tag a post "Ep 12" / "Ch 140"; blurred until you mark it watched

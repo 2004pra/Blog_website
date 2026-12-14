@@ -20,7 +20,8 @@ const MB = 1024 * 1024;
 // What may be uploaded, how big, and as what.
 const KINDS = {
   image: { max: 10 * MB, types: /^image\/(jpeg|png|webp|gif|avif)$/ },
-  video: { max: 45 * MB, types: /^video\/(mp4|webm|quicktime|x-m4v|3gpp)$/ },
+  // Room above the site's 40 MB cap for older, bigger files; Workers takes 100 MB at most.
+  video: { max: 95 * MB, types: /^video\/(mp4|webm|quicktime|x-m4v|3gpp)$/ },
   raw: { max: 15 * MB, types: /^application\/pdf$/ },
   poster: { max: 2 * MB, types: /^image\/(jpeg|webp)$/ },
 };

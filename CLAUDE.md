@@ -16,7 +16,7 @@ Live: https://koma-7.vercel.app (Vercel, auto-deploys on push to `main`) · API:
 React 19 + Vite, Tailwind CSS v4 (tokens in `src/index.css`), Motion (`motion/react`), Lenis smooth scroll, TanStack Query, Sonner toasts, lucide-react icons. JavaScript, no TypeScript.
 
 ## Frontend map (`Frontend/src`)
-- `api/client.js` — `request()` wrapper (base URL, JWT, errors, fires 401 event), `uploadToCloudinary()`
+- `api/client.js` — `request()` wrapper (base URL, JWT, errors, fires 401 event), `uploadMedia()` (shrinks photos, adds a poster frame to videos)
 - `api/endpoints.js` — every backend route in one object `api.*`
 - `api/queries.js` — all data hooks (`usePosts`, `useVideos`, `useToggleLike`, `useMyProfile`…). Components never call `fetch` directly.
 - `auth/` — `AuthProvider` (localStorage keys `authToken`, `user`, `profilePicUrl`; session JWT from the Worker lasts 7 days) and `useAuth()`
@@ -24,14 +24,14 @@ React 19 + Vite, Tailwind CSS v4 (tokens in `src/index.css`), Motion (`motion/re
 - `pages/` — Landing (logged-out `/`), Home (`/`, `/explore`), Videos, Watch (`/watch/:id`), Profile (`/profile`, `/users/:id`), PostEditor (create + edit), UploadVideo, AuthPage, Search, About, Terms, NotFound
 - `components/ui/` — Button, Avatar, Menu, Modal, Logo, `bits.jsx` (Page, Reveal, Tag, EmptyState, WakeNote)
 - `components/feed/`, `components/video/` — feed items, VideoPlayer, LikeButton, Comments, VideoCard
-- `lib/format.js` — `parseDate` (backend dates are UTC with no timezone), `timeAgo`, Cloudinary `videoThumbnail`/`videoStream`; `lib/feed.js` — merged feed, creators, trending
+- `lib/format.js` — `parseDate` (backend dates are UTC with no timezone), `timeAgo`, `videoThumbnail` (our videos: `<url>.jpg`; old Cloudinary ones: URL transform)/`videoStream`; `lib/feed.js` — merged feed, creators, trending
 
 ## Backend quirks to remember
 - Posts have no likes/comments and no profile pics; video list carries `profile_pic_url` (reused for avatars).
 - Video `likes` field is stale — real counts come from `/likes/like_count/:id`.
 - Comments, views, profiles, follows all require a token.
 - `/users/:id/profile` returns posts/videos without ids — match against the global lists instead.
-- Videos play from the uploaded file as is (`videoStream` returns the URL unchanged). Derived Cloudinary versions were dropped: they answered 423, handed back half-finished files (a 1:44 video showing 0:01) and were bigger than small originals. New uploads are compressed on the way in (folder `koma/`).
+- Media lives in a private Backblaze B2 bucket (`koma-media-px7`, eu-central-003, 10 GB free). The browser uploads to the Worker (`PUT /media/upload`), which streams into B2; files are served from `GET /media/<key>` (`Backend-node/src/lib/media.js`). The DB stores `https://<worker>/media/<key>`, never a storage URL, so switching store (e.g. to R2) is that one file plus a copy. No compression on the way in: photos are shrunk in the browser, videos are capped at 40 MB on the site. Old files were copied across with `Backend-node/scripts/migrate-media.mjs`; the originals still sit on Cloudinary as a backup.
 - Sidebar "People" lists only who you follow and your followers (`app/Connections.jsx`). Top-level nav links use `replace` so Back doesn't walk through every tab. Pages are prefetched on idle and feed lists are cached in localStorage (`main.jsx`). No Lenis, no gradients: flat colour only.
 - Worker CPU: every DB request costs 15–150 ms CPU (free limit 10 ms) because of the per-request Mongo connection. Keep requests per screen low — lists carry like/comment counts and `liked` so items don't fetch their own.
 
