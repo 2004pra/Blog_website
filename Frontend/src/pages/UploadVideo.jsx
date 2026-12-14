@@ -6,6 +6,8 @@ import { toast } from 'sonner';
 import { uploadMedia } from '../api/client.js';
 import { useCommunities, useCreateVideo } from '../api/queries.js';
 import PageHeader from '../app/PageHeader.jsx';
+import SeriesPicker from '../components/spoiler/SeriesPicker.jsx';
+import { toTag } from '../lib/anime.js';
 import Button from '../components/ui/Button.jsx';
 import { Page } from '../components/ui/bits.jsx';
 import { cn } from '../lib/format.js';
@@ -44,6 +46,7 @@ export default function UploadVideo() {
   const [dragging, setDragging] = useState(false);
   const [title, setTitle] = useState('');
   const [description, setDescription] = useState('');
+  const [spoiler, setSpoiler] = useState(location.state?.spoiler || null);
   const [progress, setProgress] = useState(null); // null = idle, 0–100 uploading
   const [done, setDone] = useState(false);
 
@@ -77,6 +80,7 @@ export default function UploadVideo() {
         description: description.trim(),
         url,
         communityId,
+        spoiler: spoiler ? toTag(spoiler, spoiler.n) : null,
       });
       setDone(true);
       toast.success('Your video is live');
@@ -207,6 +211,8 @@ export default function UploadVideo() {
               className="w-full resize-none rounded-md border border-line bg-surface px-4 py-3 text-[15px] leading-relaxed placeholder:text-subtle transition-colors focus:border-ember/60 focus:outline-none"
             />
           </label>
+
+          <SeriesPicker value={spoiler} onChange={setSpoiler} />
 
           {mine.length > 0 && (
             <label className="block">

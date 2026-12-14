@@ -14,7 +14,9 @@ import { CommunityTag } from '../components/feed/Byline.jsx';
 import Avatar from '../components/ui/Avatar.jsx';
 import Button from '../components/ui/Button.jsx';
 import { EmptyState, Page } from '../components/ui/bits.jsx';
-import { cn, compact, fullDate, timeAgo, timestamp } from '../lib/format.js';
+import { THUMB, cn, compact, fullDate, timeAgo, timestamp, videoThumbnail } from '../lib/format.js';
+import SpoilerGate, { SpoilerChip } from '../components/spoiler/SpoilerGate.jsx';
+import { useSpoiler } from '../components/spoiler/useSpoiler.js';
 import { shareLink } from '../lib/share.js';
 
 export default function Watch() {
@@ -25,6 +27,7 @@ export default function Watch() {
   const [descOpen, setDescOpen] = useState(false);
 
   const video = videos.find((v) => v.id === videoId);
+  const { locked } = useSpoiler(video);
   const upNext = videos
     .filter((v) => v.id !== videoId)
     .sort((a, b) => {
@@ -74,10 +77,11 @@ export default function Watch() {
 
   return (
     <Page wide>
-      <PageHeader title={video.title} back />
+      <PageHeader title={locked ? 'Spoiler' : video.title} back />
 
       <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_360px]">
         <div className="min-w-0">
+          <SpoilerGate item={video} media poster={videoThumbnail(video.video_url, THUMB.full)} className="rounded-xl border border-line">
           <div className="relative">
             <VideoPlayer
               key={video.id}
@@ -88,6 +92,8 @@ export default function Watch() {
               onFirstPlay={() => isAuthed && recordView.mutate(video.id)}
             />
           </div>
+          </SpoilerGate>
+          <SpoilerChip spoiler={video.spoiler} className="mt-5" />
 
           <motion.h1
             key={video.id}
@@ -95,7 +101,7 @@ export default function Watch() {
             animate={{ opacity: 1, y: 0 }}
             className="mt-6 font-display text-2xl font-semibold leading-tight tracking-tight sm:text-[28px]"
           >
-            {video.title}
+            {locked ? 'Hidden until you’ve seen it' : video.title}
           </motion.h1>
           <CommunityTag communityId={video.community_id} className="mt-2" />
 
@@ -122,7 +128,8 @@ export default function Watch() {
             </div>
           </div>
 
-          {/* Description */}
+          {/* Description and talk stay hidden behind a spoiler tag too */}
+          <SpoilerGate item={video}>
           <button
             type="button"
             onClick={() => setDescOpen((v) => !v)}
@@ -149,6 +156,7 @@ export default function Watch() {
           <div className="mt-10">
             <Comments videoId={video.id} />
           </div>
+          </SpoilerGate>
         </div>
 
         <aside className="min-w-0">

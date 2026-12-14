@@ -1,3 +1,4 @@
+import { cleanSpoiler } from '../lib/spoiler.js';
 import { countsFor, likedSet, oid, profilePicMap, pyDate, usernameMap } from '../lib/db.js';
 import { optionalAuth, requireAuth } from '../lib/auth.js';
 import { bad, forbidden, notFound, readJson } from '../lib/respond.js';
@@ -227,6 +228,7 @@ export async function getCommunity(request, env, { slug }, getDb) {
         content: post.content,
         images: Array.isArray(post.images) ? post.images : [],
         files: Array.isArray(post.files) ? post.files : [],
+        spoiler: cleanSpoiler(post.spoiler),
         user_id: post.user_id,
         username: names[post.user_id] || 'Unknown',
         profile_pic_url: pics[post.user_id] ?? null,
@@ -242,6 +244,7 @@ export async function getCommunity(request, env, { slug }, getDb) {
       title: video.title,
       description: video.description,
       video_url: video.video_url,
+      spoiler: cleanSpoiler(video.spoiler),
       user_id: video.user_id,
       username: names[video.user_id] || 'Unknown',
       profile_pic_url: pics[video.user_id] ?? null,

@@ -13,6 +13,8 @@ import { THUMB, compact, timeAgo, timestamp, videoStream, videoThumbnail } from 
 import { shareLink } from '../lib/share.js';
 import { useMusic } from '../music/context.js';
 import { useProfileLink } from '../profile/cardContext.js';
+import SpoilerGate, { SafeTitle, SpoilerChip, SpoilerCover } from '../components/spoiler/SpoilerGate.jsx';
+import { useSpoiler } from '../components/spoiler/useSpoiler.js';
 
 /* ═══════════════════════════════════════════════════════════════
    Videos as reels: one to a screen, scroll (or ↑ ↓, J K) to the next,
@@ -61,11 +63,13 @@ function UpNext({ videos, current, onPick }) {
                 className="group flex w-full gap-3 rounded-md p-1.5 text-left transition-colors hover:bg-hover/60"
               >
                 <span className="cut relative block aspect-[9/16] w-[64px] shrink-0 overflow-hidden bg-elevated">
-                  <img src={videoThumbnail(v.video_url, THUMB.small)} alt="" loading="lazy" className="h-full w-full object-cover" />
+                  <SpoilerCover item={v}>
+                    <img src={videoThumbnail(v.video_url, THUMB.small)} alt="" loading="lazy" className="h-full w-full object-cover" />
+                  </SpoilerCover>
                 </span>
                 <span className="min-w-0 pt-0.5">
                   <span className="block text-[11px] font-semibold tracking-[0.2em] text-accent">#{pad(current + 2 + i)}</span>
-                  <span className="mt-1 line-clamp-2 block text-[15px] font-medium leading-snug text-text group-hover:text-accent">{v.title}</span>
+                  <span className="mt-1 line-clamp-2 block text-[15px] font-medium leading-snug text-text group-hover:text-accent"><SafeTitle item={v} /></span>
                   <span className="mt-1 block truncate text-[13px] text-subtle">{v.username}</span>
                 </span>
               </button>
@@ -90,6 +94,7 @@ function UpNext({ videos, current, onPick }) {
 function ReelTalk({ video, index, total, onPrev, onNext }) {
   const name = video.username || 'unknown';
   const card = useProfileLink(video.user_id);
+  const { locked } = useSpoiler(video);
   return (
     <aside className="hidden w-[380px] shrink-0 flex-col py-6 xl:flex 2xl:w-[430px]">
       <div className="flex items-center gap-2">
@@ -115,6 +120,11 @@ function ReelTalk({ video, index, total, onPrev, onNext }) {
         </span>
       </Link>
 
+      <SpoilerChip spoiler={video.spoiler} className="mt-4" />
+      {locked ? (
+        <p className="mt-4 text-[15px] text-muted">Title, details and talk are hidden until you’ve seen this one.</p>
+      ) : (
+      <>
       <Link to={`/watch/${video.id}`} className="mt-4 block font-display text-[26px] font-semibold leading-tight hover:text-accent">
         {video.title}
       </Link>
@@ -126,6 +136,8 @@ function ReelTalk({ video, index, total, onPrev, onNext }) {
       <div className="mt-5 min-h-0 flex-1 overflow-y-auto border-t border-line pr-1 pt-5 [scrollbar-width:thin]" data-lenis-prevent>
         <Comments key={video.id} videoId={video.id} />
       </div>
+      </>
+      )}
     </aside>
   );
 }
@@ -138,12 +150,13 @@ function Reel({ video, active, sound, onSound, index, total }) {
   const [paused, setPaused] = useState(false);
   const name = video.username || 'unknown';
   const card = useProfileLink(video.user_id);
+  const { locked } = useSpoiler(video);
 
-  // Play only while on screen; rewind when it leaves.
+  // Play only while on screen (and not behind a spoiler); rewind when it leaves.
   useEffect(() => {
     const el = ref.current;
     if (!el) return;
-    if (active) {
+    if (active && !locked) {
       el.play().catch(() => {});
       if (!counted.current && isAuthed) {
         counted.current = true;
@@ -154,7 +167,7 @@ function Reel({ video, active, sound, onSound, index, total }) {
       el.currentTime = 0;
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [active]);
+  }, [active, locked]);
 
   const togglePlay = () => {
     const el = ref.current;
@@ -185,6 +198,10 @@ function Reel({ video, active, sound, onSound, index, total }) {
           onClick={togglePlay}
           className="h-full w-full cursor-pointer object-contain"
         />
+
+        {locked && (
+          <SpoilerGate item={video} media poster={videoThumbnail(video.video_url, THUMB.full)} className="!absolute inset-0 z-10 !aspect-auto" />
+        )}
 
         {paused && (
           <span className="pointer-events-none absolute inset-0 flex items-center justify-center">
@@ -218,9 +235,9 @@ function Reel({ video, active, sound, onSound, index, total }) {
             <span className="text-[12px] text-white/60">· {timeAgo(video.created_at)}</span>
           </Link>
           <Link to={`/watch/${video.id}`} className="mt-2 block font-display text-[19px] leading-tight hover:underline">
-            {video.title}
+            {locked ? 'Spoiler' : video.title}
           </Link>
-          {video.description && <p className="mt-1 line-clamp-2 text-[13.5px] text-white/75">{video.description}</p>}
+          {video.description && !locked && <p className="mt-1 line-clamp-2 text-[13.5px] text-white/75">{video.description}</p>}
         </div>
 
         {/* Actions sit inside the frame on phones */}

@@ -1,3 +1,4 @@
+import { cleanSpoiler } from '../lib/spoiler.js';
 import { countsFor, likedSet, oid, profilePicMap, pyDate, usernameMap } from '../lib/db.js';
 import { optionalAuth, requireAuth } from '../lib/auth.js';
 import { bad, forbidden, notFound, readJson } from '../lib/respond.js';
@@ -55,6 +56,7 @@ export async function listPosts(request, env, _params, getDb) {
       content: post.content,
       images: Array.isArray(post.images) ? post.images : [],
       files: Array.isArray(post.files) ? post.files : [],
+      spoiler: cleanSpoiler(post.spoiler),
       user_id: post.user_id,
       username: names[post.user_id] || 'Unknown',
       // Carried on every post now, so avatars resolve everywhere and not
@@ -72,7 +74,7 @@ export async function listPosts(request, env, _params, getDb) {
 // POST /posts/create_post
 export async function createPost(request, env, _params, getDb) {
   const userId = await requireAuth(request, env);
-  const { title, content, images, files, community_id: communityId } = await readJson(request);
+  const { title, content, images, files, spoiler, community_id: communityId } = await readJson(request);
   if (!title || !content) throw bad('Missing fields');
 
   const db = await getDb();
@@ -85,6 +87,7 @@ export async function createPost(request, env, _params, getDb) {
     content,
     images: cleanImages(images),
     files: cleanFiles(files),
+    spoiler: cleanSpoiler(spoiler),
     user_id: userId,
     community_id: communityId ? String(communityId) : null,
     created_at: new Date(),
@@ -105,7 +108,7 @@ export async function createPost(request, env, _params, getDb) {
 // PUT /posts/update/:postId
 export async function updatePost(request, env, { postId }, getDb) {
   const userId = await requireAuth(request, env);
-  const { title, content, images, files } = await readJson(request);
+  const { title, content, images, files, spoiler } = await readJson(request);
   if (!title || !content) throw bad('Missing fields');
 
   const db = await getDb();
@@ -117,6 +120,7 @@ export async function updatePost(request, env, { postId }, getDb) {
   // Absent `images` means "leave them alone"; an empty array means "remove".
   if (images !== undefined) patch.images = cleanImages(images);
   if (files !== undefined) patch.files = cleanFiles(files);
+  if (spoiler !== undefined) patch.spoiler = cleanSpoiler(spoiler);
 
   await db.collection('posts').updateOne({ _id: post._id }, { $set: patch });
   return { message: 'Post updated successfully' };

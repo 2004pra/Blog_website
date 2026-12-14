@@ -1,9 +1,11 @@
-import { Heart, MessageCircle, Pin } from 'lucide-react';
+import { EyeOff, Heart, MessageCircle, Pin } from 'lucide-react';
+import { useSpoiler } from '../spoiler/useSpoiler.js';
+import { unitShort } from '../../lib/anime.js';
 import { compact, timeAgo } from '../../lib/format.js';
 
 /* One story as a manga panel. The panel's frame comes from the profile
    (.pf-frame-* on an ancestor); `big` panels give the words more room. */
-export default function StoryPanel({ post, n, big = false, pinned = false, onOpen, className = '' }) {
+function StoryPanelBody({ post, n, big = false, pinned = false, onOpen, className = '' }) {
   const image = post.images?.[0];
   const url = typeof image === 'string' ? image : image?.url;
   return (
@@ -54,6 +56,27 @@ export default function StoryPanel({ post, n, big = false, pinned = false, onOpe
           )}
           <span className="ml-auto text-[var(--pa)] opacity-0 transition-opacity group-hover:opacity-100">Read →</span>
         </span>
+      </span>
+    </button>
+  );
+}
+
+// A story tagged as a spoiler you haven't reached shows as a covered panel.
+export default function StoryPanel(props) {
+  const { locked, spoiler: s } = useSpoiler(props.post);
+  if (!locked) return <StoryPanelBody {...props} />;
+  return (
+    <button
+      type="button"
+      onClick={() => props.onOpen(props.post)}
+      className={`pf-panel flex h-full min-h-[150px] w-full flex-col items-center justify-center gap-2 p-4 text-center ${props.className || ''}`}
+    >
+      {s.image && <img src={s.image} alt="" className="cut h-16 w-12 object-cover opacity-60 blur-[1px]" />}
+      <span className="flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-[0.24em] text-[var(--pa)]">
+        <EyeOff size={13} /> Spoiler
+      </span>
+      <span className="text-[14px] text-muted">
+        {s.title} · {unitShort(s.type)} {s.n}
       </span>
     </button>
   );

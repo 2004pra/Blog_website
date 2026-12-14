@@ -6,6 +6,7 @@ import Avatar from '../ui/Avatar.jsx';
 import { CommunityTag } from '../feed/Byline.jsx';
 import { THUMB, compact, timeAgo, videoThumbnail } from '../../lib/format.js';
 import { touchScreen } from '../../lib/pointer.js';
+import { SafeTitle, SpoilerCover } from '../spoiler/SpoilerGate.jsx';
 
 // Grid card: tilts toward the pointer.
 // Deliberately no hover video preview — that streamed the real file on every
@@ -34,15 +35,17 @@ export default function VideoCard({ video, index = 0, compactLayout = false }) {
     return (
       <Link replace to={`/watch/${video.id}`} className="group flex gap-3 rounded-md p-1.5 transition-colors hover:bg-hover/60">
         <span className="relative aspect-video w-40 shrink-0 overflow-hidden rounded-xl bg-elevated">
-          <img
-            src={videoThumbnail(video.video_url, THUMB.small)}
-            alt=""
-            loading="lazy"
-            className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
-          />
+          <SpoilerCover item={video}>
+            <img
+              src={videoThumbnail(video.video_url, THUMB.small)}
+              alt=""
+              loading="lazy"
+              className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
+            />
+          </SpoilerCover>
         </span>
         <span className="min-w-0 py-0.5">
-          <span className="line-clamp-2 font-display text-[14.5px] font-medium leading-snug">{video.title}</span>
+          <span className="line-clamp-2 font-display text-[14.5px] font-medium leading-snug"><SafeTitle item={video} /></span>
           <span className="mt-1 block text-xs text-subtle">{video.username}</span>
           <span className="block text-xs text-subtle">
             {compact(video.views)} views · {timeAgo(video.created_at)}
@@ -68,12 +71,14 @@ export default function VideoCard({ video, index = 0, compactLayout = false }) {
           style={{ rotateX, rotateY, transformStyle: 'preserve-3d' }}
           className="relative aspect-video overflow-hidden rounded-xl border border-line bg-elevated transition-colors duration-200 group-hover:border-line-strong"
         >
-          <img
-            src={videoThumbnail(video.video_url, THUMB.card)}
-            alt=""
-            loading="lazy"
-            className="h-full w-full object-cover transition-transform duration-700 ease-[var(--ease-spring)] group-hover:scale-[1.06]"
-          />
+          <SpoilerCover item={video}>
+            <img
+              src={videoThumbnail(video.video_url, THUMB.card)}
+              alt=""
+              loading="lazy"
+              className="h-full w-full object-cover transition-transform duration-700 ease-[var(--ease-spring)] group-hover:scale-[1.06]"
+            />
+          </SpoilerCover>
           <span className="absolute inset-0 m-auto flex h-14 w-14 scale-75 items-center justify-center rounded-full bg-white/90 text-black opacity-0 shadow-xl transition-all duration-300 group-hover:scale-100 group-hover:opacity-100">
             <Play size={22} fill="currentColor" className="ml-0.5" />
           </span>
@@ -92,7 +97,7 @@ export default function VideoCard({ video, index = 0, compactLayout = false }) {
           </Link>
           <div className="min-w-0">
             <h3 className="line-clamp-2 font-display text-[16px] font-semibold leading-snug transition-colors group-hover:text-ember">
-              {video.title}
+              <SafeTitle item={video} />
             </h3>
             <p className="mt-0.5 text-[13px] text-muted">
               {video.username} · {timeAgo(video.created_at)}

@@ -13,6 +13,7 @@ const CommunityList = lazy(() =>
 );
 const Watch = lazy(() => import('../pages/Watch.jsx'));
 const Search = lazy(() => import('../pages/Search.jsx'));
+const Series = lazy(() => import('../pages/Series.jsx'));
 const Notifications = lazy(() => import('../pages/Notifications.jsx'));
 const Profile = lazy(() => import('../pages/Profile.jsx'));
 const PostEditor = lazy(() => import('../pages/PostEditor.jsx'));
@@ -91,6 +92,7 @@ export default function App() {
             <Route path="/communities/:slug" element={<Community />} />
             <Route path="/watch/:videoId" element={<Watch />} />
             <Route path="/search" element={<Search />} />
+            <Route path="/series/:type/:malId" element={<Series />} />
             <Route path="/about" element={<About />} />
             <Route path="/terms-policies" element={<Terms />} />
             <Route path="/profile" element={<RequireAuth><Profile /></RequireAuth>} />

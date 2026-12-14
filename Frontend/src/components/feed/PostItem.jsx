@@ -9,6 +9,7 @@ import { useDeletePost } from '../../api/queries.js';
 import ImageGrid from './ImageGrid.jsx';
 import FileList from './FileList.jsx';
 import PostActions from './PostActions.jsx';
+import SpoilerGate, { SpoilerChip } from '../spoiler/SpoilerGate.jsx';
 import { CommunityTag, MobileByline } from './Byline.jsx';
 import { fullDate, timeAgo } from '../../lib/format.js';
 import { shareLink } from '../../lib/share.js';
@@ -87,6 +88,8 @@ export default function PostItem({ post, avatar = '', index = 0 }) {
       </header>
 
       <div className="mt-2 md:mt-3 md:pl-[62px]">
+        <SpoilerChip spoiler={post.spoiler} className="mb-2" />
+        <SpoilerGate item={post}>
         <h2 className="font-display text-[18px] font-bold leading-snug md:text-[24px] md:leading-tight [overflow-wrap:anywhere]">{post.title}</h2>
         <p className="mt-1 whitespace-pre-line text-[15px] leading-[1.6] text-soft md:mt-1.5 md:text-[16.5px] md:leading-[1.65] [overflow-wrap:anywhere]">
           {shown}
@@ -103,6 +106,7 @@ export default function PostItem({ post, avatar = '', index = 0 }) {
 
         <ImageGrid images={post.images} alt={post.title} />
         <FileList files={post.files} />
+        </SpoilerGate>
 
         <div className="mt-4 hidden flex-wrap items-center gap-2.5 md:flex">
           <span className="pill pointer-events-none">

@@ -7,6 +7,8 @@ import { useAuth } from '../auth/context.js';
 import { useCommunities, useCreatePost, usePosts, useUpdatePost } from '../api/queries.js';
 import { uploadMedia } from '../api/client.js';
 import PageHeader from '../app/PageHeader.jsx';
+import SeriesPicker from '../components/spoiler/SeriesPicker.jsx';
+import { toTag } from '../lib/anime.js';
 import Avatar from '../components/ui/Avatar.jsx';
 import Button from '../components/ui/Button.jsx';
 import { EmptyState, Page } from '../components/ui/bits.jsx';
@@ -25,6 +27,7 @@ function Editor({
   initialImages = [],
   initialFiles = [],
   initialCommunity = null,
+  initialSpoiler = null,
   editingId,
 }) {
   const { user } = useAuth();
@@ -38,6 +41,7 @@ function Editor({
   const [uploading, setUploading] = useState(0);
   const [attaching, setAttaching] = useState(false);
   const [communityId, setCommunityId] = useState(initialCommunity);
+  const [spoiler, setSpoiler] = useState(initialSpoiler);
   const { data: communities = [] } = useCommunities();
   // You can only post into a community you belong to.
   const mine = communities.filter((c) => c.is_member);
@@ -132,12 +136,13 @@ function Editor({
     title !== initialTitle ||
     content !== initialContent ||
     images.join() !== initialImages.join() ||
-    fileKeys(files) !== fileKeys(initialFiles);
+    fileKeys(files) !== fileKeys(initialFiles) ||
+    JSON.stringify(spoiler) !== JSON.stringify(initialSpoiler);
 
   const publish = (e) => {
     e.preventDefault();
     if (!valid) return;
-    const payload = { title: title.trim(), content: content.trim(), images, files, communityId };
+    const payload = { title: title.trim(), content: content.trim(), images, files, communityId, spoiler: spoiler ? toTag(spoiler, spoiler.n) : null };
     const options = {
       onSuccess: () => {
         toast.success(editingId ? 'Story updated' : 'Your story is live');
@@ -307,6 +312,10 @@ function Editor({
         </div>
       </motion.div>
 
+      <div className="mt-4">
+        <SeriesPicker value={spoiler} onChange={setSpoiler} />
+      </div>
+
       <div className="mt-4 flex items-center justify-between px-2 text-xs text-subtle">
         <span>
           {words} {words === 1 ? 'word' : 'words'} · {Math.max(1, Math.round(words / 200))} min read
@@ -334,6 +343,7 @@ export default function PostEditor() {
           initialTitle={draft.title || ''}
           initialContent={draft.content || ''}
           initialCommunity={draft.communityId || null}
+          initialSpoiler={draft.spoiler || null}
         />
       </Page>
     );
@@ -371,6 +381,7 @@ export default function PostEditor() {
         initialContent={post.content}
         initialImages={post.images || []}
         initialFiles={post.files || []}
+        initialSpoiler={post.spoiler || null}
         editingId={post.id}
       />
     </Page>

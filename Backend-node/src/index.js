@@ -47,6 +47,7 @@ import {
 import { followView, toggleFollow } from './routes/follow.js';
 import { importMedia, serveMedia, uploadMedia } from './lib/media.js';
 import { searchGifs } from './routes/gifs.js';
+import { myProgress, removeProgress, saveProgress, userProgress } from './routes/progress.js';
 import {
   deleteNotification,
   listNotifications,
@@ -119,6 +120,12 @@ const ROUTES = [
   ['PUT', '/media/upload', uploadMedia],
   ['POST', '/media/import', importMedia],
   ['GET', '/gifs', searchGifs],
+
+  // How far you are in a series: spoiler gates and the profile shelf.
+  ['GET', '/progress', myProgress],
+  ['PUT', '/progress', saveProgress],
+  ['DELETE', '/progress/:type/:malId', removeProgress],
+  ['GET', '/users/:userId/progress', userProgress],
 ];
 
 // Match "/posts/update/:postId" against "/posts/update/abc123".

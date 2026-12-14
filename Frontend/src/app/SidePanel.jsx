@@ -4,6 +4,7 @@ import { Eye, Play, TrendingUp } from 'lucide-react';
 import { usePosts, useVideos } from '../api/queries.js';
 import { THUMB, compact, videoThumbnail } from '../lib/format.js';
 import Avatar from '../components/ui/Avatar.jsx';
+import { SafeTitle, SpoilerCover } from '../components/spoiler/SpoilerGate.jsx';
 
 const STOP = new Set(
   'the and for with this that from your have just what when about into been were they them their there here then than more some only very over after before also because which while would could should being other these those video story vlog first today'.split(
@@ -54,18 +55,20 @@ export default function SidePanel() {
             </h3>
             <Link to={`/videos?v=${top.id}`} className="group flex gap-3.5">
               <span className="cut relative block aspect-[9/16] w-[92px] shrink-0 overflow-hidden bg-elevated">
-                <img
-                  src={videoThumbnail(top.video_url, THUMB.small)}
-                  alt=""
-                  loading="lazy"
-                  className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
-                />
+                <SpoilerCover item={top}>
+                  <img
+                    src={videoThumbnail(top.video_url, THUMB.small)}
+                    alt=""
+                    loading="lazy"
+                    className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
+                  />
+                </SpoilerCover>
                 <span className="absolute inset-0 flex items-center justify-center bg-ink/50 opacity-0 transition-opacity group-hover:opacity-100">
                   <Play size={22} fill="#fff" color="#fff" />
                 </span>
               </span>
               <span className="min-w-0 pt-1">
-                <span className="block font-display text-[17px] leading-tight text-text group-hover:text-accent">{top.title}</span>
+                <span className="block font-display text-[17px] leading-tight text-text group-hover:text-accent"><SafeTitle item={top} /></span>
                 <span className="mt-2 flex items-center gap-1.5 text-[13.5px] text-muted">
                   <Eye size={14} /> {compact(top.views)} views
                 </span>

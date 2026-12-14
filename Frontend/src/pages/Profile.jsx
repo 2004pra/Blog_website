@@ -43,6 +43,7 @@ import { THUMB, cn, compact, timeAgo, timestamp, videoThumbnail } from '../lib/f
 import { shareLink } from '../lib/share.js';
 import { useMusic } from '../music/context.js';
 import { accentHex, readStyle } from '../profile/style.js';
+import { SafeTitle, SpoilerCover } from '../components/spoiler/SpoilerGate.jsx';
 
 /* ═══════════════════════════════════════════════════════════════
    A profile is the owner's own manga volume: a cover, a title and a
@@ -544,17 +545,19 @@ export default function Profile() {
                     }`}
                   >
                     <Link to={`/videos?v=${video.id}`} className="block aspect-[9/16]">
-                      <img
-                        src={videoThumbnail(video.video_url, i % 7 === 0 ? THUMB.card : THUMB.small)}
-                        alt={video.title}
-                        loading="lazy"
-                        className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
-                      />
+                      <SpoilerCover item={video}>
+                        <img
+                          src={videoThumbnail(video.video_url, i % 7 === 0 ? THUMB.card : THUMB.small)}
+                          alt=""
+                          loading="lazy"
+                          className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
+                        />
+                      </SpoilerCover>
                       <span className="absolute left-2 top-2 rounded-sm bg-black/60 px-1.5 py-0.5 text-[9px] font-semibold tracking-[0.2em] text-[var(--pa)]">
                         #{String(i + 1).padStart(2, '0')}
                       </span>
                       <span className="absolute inset-x-0 bottom-0 bg-black/60 px-2.5 py-2 text-white">
-                        {i % 7 === 0 && <span className="mb-1 line-clamp-2 block text-[15px] font-semibold leading-snug">{video.title}</span>}
+                        {i % 7 === 0 && <span className="mb-1 line-clamp-2 block text-[15px] font-semibold leading-snug"><SafeTitle item={video} /></span>}
                         <span className="flex items-center gap-1 text-[12px] font-semibold">
                           <Eye size={13} /> {compact(video.views)}
                         </span>

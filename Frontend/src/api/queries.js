@@ -183,8 +183,8 @@ export function useRecordView() {
 export function useCreatePost() {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: ({ title, content, images, communityId, files }) =>
-      api.createPost(title, content, images, communityId, files),
+    mutationFn: ({ title, content, images, communityId, files, spoiler }) =>
+      api.createPost(title, content, images, communityId, files, spoiler),
     onSuccess: (_data, { communityId }) => {
       queryClient.invalidateQueries({ queryKey: ['posts'] });
       queryClient.invalidateQueries({ queryKey: ['me'] });
@@ -197,8 +197,8 @@ export function useCreatePost() {
 export function useUpdatePost() {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: ({ id, title, content, images, files }) =>
-      api.updatePost(id, title, content, images, files),
+    mutationFn: ({ id, title, content, images, files, spoiler }) =>
+      api.updatePost(id, title, content, images, files, spoiler),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['posts'] });
       queryClient.invalidateQueries({ queryKey: ['me'] });
@@ -225,8 +225,8 @@ export function useDeletePost() {
 export function useCreateVideo() {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: ({ title, description, url, communityId }) =>
-      api.createVideo(title, description, url, communityId),
+    mutationFn: ({ title, description, url, communityId, spoiler }) =>
+      api.createVideo(title, description, url, communityId, spoiler),
     onSuccess: (_data, { communityId }) => {
       queryClient.invalidateQueries({ queryKey: ['videos'] });
       queryClient.invalidateQueries({ queryKey: ['me'] });
@@ -650,5 +650,68 @@ export function useSetBanner() {
       toast.success('Banner updated');
     },
     onError: (error) => toast.error(error.message),
+  });
+}
+
+// ── Series progress ──────────────────────────────────────────────────
+// One read per session; every spoiler gate on screen checks against it.
+export function useMyProgress() {
+  const { isAuthed } = useAuth();
+  return useQuery({
+    queryKey: ['progress', 'me'],
+    queryFn: api.myProgress,
+    enabled: isAuthed,
+    staleTime: 10 * 60 * 1000,
+    select: (data) => data?.progress || [],
+  });
+}
+
+export function useUserProgress(userId) {
+  const { isAuthed } = useAuth();
+  return useQuery({
+    queryKey: ['progress', userId],
+    queryFn: () => api.userProgress(userId),
+    enabled: isAuthed && Boolean(userId),
+    staleTime: 60 * 1000,
+    select: (data) => data?.progress || [],
+  });
+}
+
+const sameSeries = (a, b) => a.type === b.type && Number(a.mal_id) === Number(b.mal_id);
+
+// Saves at once on screen (gates open straight away), then on the server.
+export function useSaveProgress() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (row) => api.saveProgress(row),
+    onMutate: async (row) => {
+      await queryClient.cancelQueries({ queryKey: ['progress', 'me'] });
+      const before = queryClient.getQueryData(['progress', 'me']);
+      queryClient.setQueryData(['progress', 'me'], (old) => {
+        const list = old?.progress || [];
+        const current = list.find((p) => sameSeries(p, row));
+        const next = { status: 'current', n: 0, ...current, ...row, updated_at: new Date().toISOString() };
+        return { progress: [next, ...list.filter((p) => !sameSeries(p, row))] };
+      });
+      return { before };
+    },
+    onError: (error, _row, context) => {
+      queryClient.setQueryData(['progress', 'me'], context?.before);
+      toast.error(error.message);
+    },
+    onSettled: () => queryClient.invalidateQueries({ queryKey: ['progress'] }),
+  });
+}
+
+export function useRemoveProgress() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: ({ type, mal_id }) => api.removeProgress(type, mal_id),
+    onMutate: ({ type, mal_id }) => {
+      queryClient.setQueryData(['progress', 'me'], (old) => ({
+        progress: (old?.progress || []).filter((p) => !sameSeries(p, { type, mal_id })),
+      }));
+    },
+    onSettled: () => queryClient.invalidateQueries({ queryKey: ['progress'] }),
   });
 }

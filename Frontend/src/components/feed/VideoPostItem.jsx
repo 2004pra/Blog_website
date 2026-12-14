@@ -7,7 +7,8 @@ import VideoPlayer from '../video/VideoPlayer.jsx';
 import LikeButton from '../video/LikeButton.jsx';
 import { useAuth } from '../../auth/context.js';
 import { useDeleteVideo, useRecordView } from '../../api/queries.js';
-import { compact, fullDate, timeAgo } from '../../lib/format.js';
+import { THUMB, compact, fullDate, timeAgo, videoThumbnail } from '../../lib/format.js';
+import SpoilerGate, { SpoilerChip } from '../spoiler/SpoilerGate.jsx';
 import { shareLink } from '../../lib/share.js';
 import { CommunityTag, MobileByline } from './Byline.jsx';
 import { touchScreen } from '../../lib/pointer.js';
@@ -74,6 +75,8 @@ export default function VideoPostItem({ video, index = 0 }) {
         <Menu triggerClassName="-mr-1" items={menu} />
       </header>
 
+      <SpoilerChip spoiler={video.spoiler} className="mt-2 md:mt-3" />
+      <SpoilerGate item={video} media poster={videoThumbnail(video.video_url, THUMB.card)} className="ink-frame mt-2.5 md:mt-4">
       <Link
         to={`/watch/${video.id}`}
         className="mt-2 block text-[17px] font-semibold leading-snug text-text md:mt-3 md:text-[16.5px] md:font-normal md:text-soft md:hover:text-text [overflow-wrap:anywhere]"
@@ -86,6 +89,7 @@ export default function VideoPostItem({ video, index = 0 }) {
         className="ink-frame mt-2.5 md:mt-4"
         onFirstPlay={() => isAuthed && recordView.mutate(video.id)}
       />
+      </SpoilerGate>
 
       <div className="mt-2.5 flex flex-wrap items-center gap-2 md:mt-4 md:gap-2.5">
         <LikeButton videoId={video.id} className="pill md:!h-9" />

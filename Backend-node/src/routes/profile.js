@@ -1,3 +1,4 @@
+import { cleanSpoiler } from '../lib/spoiler.js';
 import { communityBadges, countsFor, likedSet, oid, pyDate } from '../lib/db.js';
 import { optionalAuth, requireAuth } from '../lib/auth.js';
 import { bad, notFound, readJson } from '../lib/respond.js';
@@ -43,6 +44,7 @@ export async function myProfile(request, env, _params, getDb) {
         content: post.content,
         images: Array.isArray(post.images) ? post.images : [],
         files: Array.isArray(post.files) ? post.files : [],
+        spoiler: cleanSpoiler(post.spoiler),
         user_id: post.user_id,
         username: user.username,
         profile_pic_url: profile?.profile_pic_url ?? null,
@@ -57,6 +59,7 @@ export async function myProfile(request, env, _params, getDb) {
       title: video.title,
       description: video.description,
       video_url: video.video_url,
+      spoiler: cleanSpoiler(video.spoiler),
       user_id: video.user_id,
       username: user.username,
       created_at: pyDate(video.created_at),
@@ -122,6 +125,7 @@ export async function userProfile(request, env, { userId: targetId }, getDb) {
         content: post.content,
         images: Array.isArray(post.images) ? post.images : [],
         files: Array.isArray(post.files) ? post.files : [],
+        spoiler: cleanSpoiler(post.spoiler),
         user_id: targetId,
         username: target.username || 'Unknown',
         profile_pic_url: pic,
@@ -136,6 +140,7 @@ export async function userProfile(request, env, { userId: targetId }, getDb) {
       title: video.title,
       description: video.description,
       video_url: video.video_url,
+      spoiler: cleanSpoiler(video.spoiler),
       user_id: targetId,
       username: target.username || 'Unknown',
       profile_pic_url: pic,

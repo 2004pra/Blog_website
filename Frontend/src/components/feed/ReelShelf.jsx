@@ -1,6 +1,7 @@
 import { Link } from 'react-router-dom';
 import { ArrowRight, Eye, Play } from 'lucide-react';
 import { THUMB, compact, videoThumbnail } from '../../lib/format.js';
+import { SafeTitle, SpoilerCover } from '../spoiler/SpoilerGate.jsx';
 
 /* Videos in the feed: a strip of upright reels you swipe sideways.
    Each one opens the reels view at that video. */
@@ -22,12 +23,14 @@ export default function ReelShelf({ videos }) {
             to={`/videos?v=${v.id}`}
             className="cut group relative aspect-[9/16] w-[150px] shrink-0 snap-start overflow-hidden bg-elevated sm:w-[172px]"
           >
-            <img
-              src={videoThumbnail(v.video_url, THUMB.small)}
-              alt=""
-              loading="lazy"
-              className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
-            />
+            <SpoilerCover item={v}>
+              <img
+                src={videoThumbnail(v.video_url, THUMB.small)}
+                alt=""
+                loading="lazy"
+                className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
+              />
+            </SpoilerCover>
             <span className="absolute left-2 top-2 rounded-sm bg-black/60 px-1.5 py-0.5 text-[9px] font-semibold tracking-[0.2em] text-accent">
               #{String(i + 1).padStart(2, '0')}
             </span>
@@ -37,7 +40,7 @@ export default function ReelShelf({ videos }) {
               </span>
             </span>
             <span className="absolute inset-x-0 bottom-0 bg-black/60 px-2.5 py-2 text-white">
-              <span className="line-clamp-2 text-[13px] font-semibold leading-snug">{v.title}</span>
+              <span className="line-clamp-2 text-[13px] font-semibold leading-snug"><SafeTitle item={v} /></span>
               <span className="mt-1 flex items-center gap-1 text-[11px] text-white/70">
                 <Eye size={11} /> {compact(v.views)} · {v.username}
               </span>

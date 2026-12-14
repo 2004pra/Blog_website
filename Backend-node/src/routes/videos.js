@@ -1,3 +1,4 @@
+import { cleanSpoiler } from '../lib/spoiler.js';
 import { countsFor, likedSet, oid, profilePicMap, pyDate, usernameMap } from '../lib/db.js';
 import { optionalAuth, requireAuth } from '../lib/auth.js';
 import { bad, forbidden, notFound, readJson } from '../lib/respond.js';
@@ -27,6 +28,7 @@ export async function listVideos(request, env, _params, getDb) {
     title: video.title,
     description: video.description,
     video_url: video.video_url,
+    spoiler: cleanSpoiler(video.spoiler),
     user_id: video.user_id,
     username: names[video.user_id] || 'Unknown',
     profile_pic_url: pics[video.user_id] ?? null,
@@ -47,6 +49,7 @@ export async function createVideo(request, env, _params, getDb) {
     description,
     video_url: videoUrl,
     community_id: communityId,
+    spoiler,
   } = await readJson(request);
   if (!videoUrl) throw bad('No video uploaded from user');
   if (!title || !description) throw bad('Missing feilds');
@@ -60,6 +63,7 @@ export async function createVideo(request, env, _params, getDb) {
     title,
     description,
     video_url: videoUrl,
+    spoiler: cleanSpoiler(spoiler),
     user_id: userId,
     community_id: communityId ? String(communityId) : null,
     created_at: new Date(),

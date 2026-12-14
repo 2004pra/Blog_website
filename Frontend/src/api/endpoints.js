@@ -9,15 +9,15 @@ export const api = {
 
   // Posts
   posts: () => request('/posts/', { authOptional: true }),
-  createPost: (title, content, images = [], communityId = null, files = []) =>
+  createPost: (title, content, images = [], communityId = null, files = [], spoiler = null) =>
     request('/posts/create_post', {
       method: 'POST',
-      body: { title, content, images, files, community_id: communityId },
+      body: { title, content, images, files, spoiler, community_id: communityId },
       auth: true,
     }),
   // Leaving `images` or `files` out keeps whatever the post already has; an
   // empty array clears them.
-  updatePost: (id, title, content, images, files) =>
+  updatePost: (id, title, content, images, files, spoiler) =>
     request(`/posts/update/${id}`, {
       method: 'PUT',
       body: {
@@ -25,6 +25,7 @@ export const api = {
         content,
         ...(images === undefined ? {} : { images }),
         ...(files === undefined ? {} : { files }),
+        ...(spoiler === undefined ? {} : { spoiler }),
       },
       auth: true,
     }),
@@ -32,10 +33,10 @@ export const api = {
 
   // Videos
   videos: () => request('/api/videos/', { authOptional: true }),
-  createVideo: (title, description, video_url, communityId = null) =>
+  createVideo: (title, description, video_url, communityId = null, spoiler = null) =>
     request('/api/videos/Upload_video', {
       method: 'POST',
-      body: { title, description, video_url, community_id: communityId },
+      body: { title, description, video_url, spoiler, community_id: communityId },
       auth: true,
     }),
   deleteVideo: (id) => request(`/api/videos/delete/${id}`, { method: 'DELETE', auth: true }),
@@ -109,5 +110,10 @@ export const api = {
 
   // GIF picker (Klipy, through the API) and keeping a picked GIF
   searchGifs: (q, page = 1) => request(`/gifs?q=${encodeURIComponent(q)}&page=${page}`, { auth: true }),
+  // How far you are in a series (spoiler gates, profile shelf)
+  myProgress: () => request('/progress', { auth: true }),
+  userProgress: (id) => request(`/users/${id}/progress`, { auth: true }),
+  saveProgress: (row) => request('/progress', { method: 'PUT', body: row, auth: true }),
+  removeProgress: (type, malId) => request(`/progress/${type}/${malId}`, { method: 'DELETE', auth: true }),
   importMedia: (url) => request('/media/import', { method: 'POST', body: { url }, auth: true }),
 };
