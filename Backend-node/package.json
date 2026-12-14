@@ -9,6 +9,7 @@
     "check": "wrangler deploy --dry-run"
   },
   "dependencies": {
+    "aws4fetch": "^1.0.20",
     "jose": "^6.2.19",
     "mongodb": "^7.9.1"
   },

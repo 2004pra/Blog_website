@@ -13,3 +13,8 @@ enabled = true
 # are set with `wrangler secret put NAME` and never live in this file.
 [vars]
 ALLOWED_ORIGINS = "http://localhost:5173,https://koma-7.vercel.app"
+# Media storage: a private Backblaze B2 bucket, reached through src/lib/media.js.
+# The key pair is secret: `wrangler secret put B2_KEY_ID` / `B2_APP_KEY`.
+B2_BUCKET = "koma-media-px7"
+B2_ENDPOINT = "s3.eu-central-003.backblazeb2.com"
+B2_REGION = "eu-central-003"

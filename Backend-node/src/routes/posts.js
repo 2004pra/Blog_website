@@ -6,9 +6,10 @@ import { assertCanPost, notifyCommunityPost } from './communities.js';
 const MAX_IMAGES = 6;
 const MAX_FILES = 3;
 
-const CLOUDINARY = /^https:\/\/res\.cloudinary\.com\//;
+// Our own /media/ files, or older ones still on Cloudinary.
+const CLOUDINARY = /^(https:\/\/(res\.cloudinary\.com\/|[a-z0-9.-]+\.workers\.dev\/media\/)|http:\/\/(localhost|127\.0\.0\.1):\d+\/media\/)/;
 
-// Only accept Cloudinary URLs we could have produced, and cap the count.
+// Only accept media URLs we could have produced, and cap the count.
 function cleanImages(input) {
   if (!Array.isArray(input)) return [];
   return input.filter((u) => typeof u === 'string' && CLOUDINARY.test(u)).slice(0, MAX_IMAGES);

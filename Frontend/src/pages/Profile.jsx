@@ -24,7 +24,7 @@ import { useQueryClient } from '@tanstack/react-query';
 import { useAuth } from '../auth/context.js';
 import { useDeleteVideo, useFollowView, useMyProfile, usePosts, useSetBanner, useUpdateProfile, useUserProfile, useVideos } from '../api/queries.js';
 import { api } from '../api/endpoints.js';
-import { uploadToCloudinary } from '../api/client.js';
+import { uploadMedia } from '../api/client.js';
 import PageHeader from '../app/PageHeader.jsx';
 import PostItem from '../components/feed/PostItem.jsx';
 import FollowButton from '../components/FollowButton.jsx';
@@ -215,7 +215,7 @@ export default function Profile() {
     if (file.size > 8 * 1024 * 1024) return toast.error('Images must be under 8 MB');
     try {
       setBannerBusy(true);
-      const url = await uploadToCloudinary(file, 'image');
+      const url = await uploadMedia(file, 'image');
       setBannerMutation.mutate(url);
     } catch (err) {
       toast.error(err.message);
@@ -232,7 +232,7 @@ export default function Profile() {
     if (file.size > 8 * 1024 * 1024) return toast.error('Images must be under 8 MB');
     try {
       setUploadProgress(0);
-      const url = await uploadToCloudinary(file, 'image', setUploadProgress);
+      const url = await uploadMedia(file, 'image', setUploadProgress);
       await api.setProfilePic(url);
       updateProfilePic(url);
       ['videos', 'posts', 'communities', 'me', 'user'].forEach((key) => queryClient.invalidateQueries({ queryKey: [key] }));

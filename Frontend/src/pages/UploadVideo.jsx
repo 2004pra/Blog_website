@@ -3,18 +3,16 @@ import { useLocation, useNavigate } from 'react-router-dom';
 import { AnimatePresence, motion } from 'motion/react';
 import { CheckCircle2, CloudUpload, Film, X } from 'lucide-react';
 import { toast } from 'sonner';
-import { uploadToCloudinary } from '../api/client.js';
+import { uploadMedia } from '../api/client.js';
 import { useCommunities, useCreateVideo } from '../api/queries.js';
 import PageHeader from '../app/PageHeader.jsx';
 import Button from '../components/ui/Button.jsx';
 import { Page } from '../components/ui/bits.jsx';
 import { cn } from '../lib/format.js';
 
-// Cloudinary's free tier allows 100 MB, but every upload also costs bandwidth
-// on each view, so keep files small enough that watching them stays cheap.
+// Videos are stored as uploaded (no compression on the way in), and the free
+// storage is 10 GB, so keep each one small. The API refuses anything over 45 MB.
 const MAX_MB = 40;
-// Uploads are compressed to ~5 MB a minute; three minutes keeps each video
-// around 15 MB, so the free plan can hold thousands of them.
 const MAX_MINUTES = 3;
 
 // Read a local file's length without uploading it.
@@ -28,7 +26,7 @@ function videoLength(file) {
     };
     probe.preload = 'metadata';
     probe.onloadedmetadata = () => done(probe.duration);
-    probe.onerror = () => done(NaN); // unreadable here: let Cloudinary decide
+    probe.onerror = () => done(NaN); // unreadable here: let the upload decide
     probe.src = url;
   });
 }
@@ -73,7 +71,7 @@ export default function UploadVideo() {
     if (!valid || uploading) return;
     try {
       setProgress(0);
-      const url = await uploadToCloudinary(file, 'video', setProgress);
+      const url = await uploadMedia(file, 'video', setProgress);
       await createVideo.mutateAsync({
         title: title.trim(),
         description: description.trim(),

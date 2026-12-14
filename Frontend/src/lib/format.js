@@ -84,9 +84,11 @@ export const THUMB = {
   full: 960, // players and hero banners (same file as card)
 };
 
-// Cloudinary tricks: a poster frame and a size/quality-tuned stream from the same URL.
+// Poster for a video. Our own uploads (/media/) keep theirs beside the
+// video as "<video>.jpg"; older Cloudinary ones make it from the URL.
 export function videoThumbnail(url = '', width = THUMB.card) {
   if (!url) return '';
+  if (url.includes('/media/v/')) return `${url}.jpg`;
   if (url.includes('/upload/')) {
     const withTransform = url.replace(
       '/upload/',

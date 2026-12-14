@@ -5,7 +5,7 @@ import { FileQuestion, FileText, ImagePlus, Loader2, Paperclip, X } from 'lucide
 import { toast } from 'sonner';
 import { useAuth } from '../auth/context.js';
 import { useCommunities, useCreatePost, usePosts, useUpdatePost } from '../api/queries.js';
-import { uploadToCloudinary } from '../api/client.js';
+import { uploadMedia } from '../api/client.js';
 import PageHeader from '../app/PageHeader.jsx';
 import Avatar from '../components/ui/Avatar.jsx';
 import Button from '../components/ui/Button.jsx';
@@ -44,7 +44,7 @@ function Editor({
   const fileRef = useRef(null);
   const pdfRef = useRef(null);
 
-  // Upload straight to Cloudinary, then keep only the returned URLs.
+  // Upload each file, then keep only the returned URLs.
   const addImages = async (event) => {
     const files = [...(event.target.files || [])];
     event.target.value = '';
@@ -69,7 +69,7 @@ function Editor({
       const urls = [];
       for (const file of picked) {
         // Sequential: the signature endpoint is one request per upload.
-        urls.push(await uploadToCloudinary(file, 'image'));
+        urls.push(await uploadMedia(file, 'image'));
         setUploading((n) => n - 1);
       }
       setImages((prev) => [...prev, ...urls]);
@@ -83,7 +83,7 @@ function Editor({
 
   const removeImage = (url) => setImages((prev) => prev.filter((u) => u !== url));
 
-  // PDFs go to Cloudinary's raw store, which serves them back as-is — no
+  // PDFs are stored and served back as-is — no
   // transform, no derived copies, nothing fetched until a reader clicks.
   const addFiles = async (event) => {
     const picked = [...(event.target.files || [])];
@@ -110,7 +110,7 @@ function Editor({
       const added = [];
       for (const file of allowed) {
         // Sequential, like photos: one signature request per upload.
-        const url = await uploadToCloudinary(file, 'raw');
+        const url = await uploadMedia(file, 'raw');
         added.push({ url, name: file.name, size: file.size });
       }
       setFiles((prev) => [...prev, ...added]);

@@ -11,7 +11,7 @@ const SECTIONS = [
       'Frontend: React, Vite, Tailwind CSS, Motion and Lenis',
       'Backend: a Node API on Cloudflare Workers',
       'Database: MongoDB collections for users, posts, videos, likes and profiles',
-      'Media: Cloudinary signed uploads for images and videos',
+      'Media: Backblaze B2 storage, served through the API',
       'Auth: Google Sign-In',
     ],
   },

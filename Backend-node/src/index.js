@@ -45,6 +45,7 @@ import {
   userProfile,
 } from './routes/profile.js';
 import { followView, toggleFollow } from './routes/follow.js';
+import { serveMedia, uploadMedia } from './lib/media.js';
 import {
   deleteNotification,
   listNotifications,
@@ -114,6 +115,7 @@ const ROUTES = [
   ['DELETE', '/notifications/:notificationId', deleteNotification],
 
   ['GET', '/get-signature', uploadSignature],
+  ['PUT', '/media/upload', uploadMedia],
 ];
 
 // Match "/posts/update/:postId" against "/posts/update/abc123".
@@ -154,6 +156,16 @@ export default {
     // Treat "/posts/" and "/posts" as the same route.
     const url = new URL(request.url);
     const path = url.pathname.length > 1 ? url.pathname.replace(/\/+$/, '') : '/';
+
+    // Photos and videos: /media/<key>, any depth, straight from storage.
+    if ((request.method === 'GET' || request.method === 'HEAD') && path.startsWith('/media/')) {
+      try {
+        return await serveMedia(request, env, decodeURIComponent(path.slice(7)), origin);
+      } catch (err) {
+        console.error('media failed:', err?.stack || err);
+        return new Response('Media unavailable', { status: 502, headers: corsHeaders(origin) });
+      }
+    }
 
     let pathExists = false;
     for (const [method, pattern, handler] of ROUTE_TABLE) {
