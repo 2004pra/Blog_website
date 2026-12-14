@@ -621,6 +621,9 @@
   }
 }
 
+/* Koma's own photo shape: a panel with its lower-right corner cut off */
+.cut { clip-path: polygon(0 0, 100% 0, 100% 74%, 74% 100%, 0 100%); }
+
 /* ── Profile: the owner picks the accent (--pa) and the panel frame ── */
 .pf-panel {
   position: relative;

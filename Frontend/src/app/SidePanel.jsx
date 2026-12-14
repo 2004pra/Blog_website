@@ -1,7 +1,6 @@
 import Connections from './Connections.jsx';
 import { Link } from 'react-router-dom';
-import { AnimatePresence, motion } from 'motion/react';
-import { ChevronRight, Eye, Play, TrendingUp } from 'lucide-react';
+import { Eye, Play, TrendingUp } from 'lucide-react';
 import { usePosts, useVideos } from '../api/queries.js';
 import { THUMB, compact, videoThumbnail } from '../lib/format.js';
 import Avatar from '../components/ui/Avatar.jsx';
@@ -30,7 +29,7 @@ function tagsFrom(posts, videos) {
 // Right column: who is posting, what is most watched, what words keep
 // coming up. Koma has no presence service, so nobody is marked "online" —
 // the groups are by recent activity, which is something we actually know.
-export default function SidePanel({ collapsed, onToggle }) {
+export default function SidePanel() {
   const { data: posts = [] } = usePosts();
   const { data: videos = [] } = useVideos();
 
@@ -38,36 +37,19 @@ export default function SidePanel({ collapsed, onToggle }) {
   const top = [...videos].sort((a, b) => Number(b.views || 0) - Number(a.views || 0))[0];
 
   return (
-    <AnimatePresence initial={false}>
-      {!collapsed && (
-        <motion.aside
-          key="panel"
-          initial={{ width: 0, opacity: 0 }}
-          animate={{ width: 240, opacity: 1 }}
-          exit={{ width: 0, opacity: 0 }}
-          transition={{ type: 'spring', stiffness: 300, damping: 34 }}
-          className="sticky top-[52px] z-20 hidden h-[calc(100dvh-52px)] shrink-0 overflow-hidden bg-panel xl:block"
-        >
-          <div className="flex h-full w-[240px] flex-col">
-            <div className="flex h-[44px] shrink-0 items-center gap-2 px-3">
-              <h2 className="text-[13px] font-bold uppercase tracking-[0.04em] text-subtle">People</h2>
-              <button
-                type="button"
-                onClick={onToggle}
-                aria-label="Hide people"
-                className="ml-auto flex h-7 w-7 items-center justify-center rounded-md text-subtle transition-colors hover:bg-hover hover:text-text"
-              >
-                <ChevronRight size={17} />
-              </button>
+    <aside className="sticky top-0 z-20 hidden h-dvh w-[268px] shrink-0 border-l border-line bg-bg xl:block">
+          <div className="flex h-full flex-col">
+            <div className="flex h-[60px] shrink-0 items-end px-5 pb-2">
+              <h2 className="text-[10px] font-semibold uppercase tracking-[0.24em] text-subtle">Your people</h2>
             </div>
 
-            <div className="min-h-0 flex-1 overflow-y-auto px-1.5 pb-5" data-lenis-prevent>
+            <div className="min-h-0 flex-1 overflow-y-auto px-3 pb-5" data-lenis-prevent>
               <Connections />
 
               {/* Most watched — a YouTube-ish feature card */}
               {top && (
-                <div className="mt-2 px-2">
-                  <h3 className="mb-1.5 text-[12px] font-bold uppercase tracking-[0.04em] text-subtle">
+                <div className="mt-6 px-2">
+                  <h3 className="mb-2 text-[10px] font-semibold uppercase tracking-[0.24em] text-subtle">
                     Most watched
                   </h3>
                   <Link to={`/watch/${top.id}`} className="group block">
@@ -94,8 +76,8 @@ export default function SidePanel({ collapsed, onToggle }) {
 
               {/* Trending words — Reddit's sidebar tag cloud */}
               {tags.length > 0 && (
-                <div className="mt-5 px-2">
-                  <h3 className="mb-2 flex items-center gap-1.5 text-[12px] font-bold uppercase tracking-[0.04em] text-subtle">
+                <div className="mt-6 px-2">
+                  <h3 className="mb-2 flex items-center gap-1.5 text-[10px] font-semibold uppercase tracking-[0.24em] text-subtle">
                     <TrendingUp size={13} /> Trending
                   </h3>
                   <div className="flex flex-wrap gap-1.5">
@@ -113,8 +95,6 @@ export default function SidePanel({ collapsed, onToggle }) {
               )}
             </div>
           </div>
-        </motion.aside>
-      )}
-    </AnimatePresence>
+    </aside>
   );
 }

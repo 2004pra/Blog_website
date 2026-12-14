@@ -8,7 +8,7 @@ import { useCreate } from './createContext.js';
 // out. Anything passed as children (the feed tabs) sticks along with it.
 export default function MobileTopBar({ children }) {
   const { isAuthed } = useAuth();
-  const { openMenu } = useCreate();
+  const { openMenu, openSearch } = useCreate();
 
   return (
     <div className="sticky top-0 z-20 -mx-4 border-b border-line bg-bg sm:-mx-6 md:hidden">
@@ -24,13 +24,14 @@ export default function MobileTopBar({ children }) {
         <Link to="/" aria-label="Koma home" className="mr-auto">
           <Logo size={26} withWord />
         </Link>
-        <Link
-          to="/search"
+        <button
+          type="button"
+          onClick={openSearch}
           aria-label="Search"
           className="flex h-10 w-10 items-center justify-center rounded-full text-soft active:bg-hover"
         >
           <Search size={21} />
-        </Link>
+        </button>
         {!isAuthed && (
           <Link to="/login" className="ml-1 mr-1 rounded-full bg-ember px-3.5 py-1.5 text-[13px] font-semibold text-white">
             Log in
