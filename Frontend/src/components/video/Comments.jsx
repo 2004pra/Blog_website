@@ -87,10 +87,8 @@ export default function Comments({ videoId }) {
                     animate={{ opacity: 1, y: 0 }}
                     className="flex gap-3"
                   >
-                    <Link to={c.user_id === user.id ? '/profile' : `/users/${c.user_id}`}>
-                      <Link to={`/users/${c.user_id}`} className="shrink-0">
-                        <Avatar name={c.username} src={c.profile_pic_url} size={36} />
-                      </Link>
+                    <Link to={c.user_id === user.id ? '/profile' : `/users/${c.user_id}`} className="shrink-0">
+                      <Avatar name={c.username} src={c.profile_pic_url} size={36} />
                     </Link>
                     <div className="min-w-0">
                       <p className="text-[13px]">

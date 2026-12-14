@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { Outlet, useNavigate } from 'react-router-dom';
+import { Outlet, useLocation, useNavigate } from 'react-router-dom';
 import Spine from './Spine.jsx';
 import SidePanel from './SidePanel.jsx';
 import TabBar from './TabBar.jsx';
@@ -17,6 +17,7 @@ import ProfileCardProvider from '../components/profile/ProfileCard.jsx';
 export default function AppShell() {
   const { isAuthed } = useAuth();
   const navigate = useNavigate();
+  const { pathname } = useLocation();
   const [createOpen, setCreateOpen] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
@@ -52,7 +53,8 @@ export default function AppShell() {
           <main className="min-w-0 flex-1 pb-[calc(84px+env(safe-area-inset-bottom))] md:pb-10">
             <Outlet />
           </main>
-          <SidePanel />
+          {/* Reels use the full width for their own side columns */}
+          {pathname !== '/videos' && <SidePanel />}
         </div>
 
         <TabBar />
