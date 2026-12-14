@@ -5,7 +5,7 @@ import { cn } from '../../lib/format.js';
 
 const VARIANTS = {
   primary:
-    'bg-ember text-white shadow-[0_6px_20px_-8px_var(--c-glow)] hover:bg-ember-hi hover:shadow-[0_8px_26px_-8px_var(--c-glow)]',
+    'bg-ember text-white shadow-[0_6px_20px_-0.5rem_var(--c-glow)] hover:bg-ember-hi hover:shadow-[0_8px_26px_-0.5rem_var(--c-glow)]',
   secondary: 'bg-elevated text-text border border-line-strong hover:bg-hover',
   outline: 'border border-line-strong text-soft hover:border-ember/60 hover:text-text',
   ghost: 'text-soft hover:bg-hover hover:text-text',
@@ -16,11 +16,11 @@ const VARIANTS = {
 VARIANTS.gradient = VARIANTS.primary;
 
 const SIZES = {
-  sm: 'h-9 px-3.5 text-[13px] gap-1.5 rounded-[11px]',
-  md: 'h-11 px-5 text-sm gap-2 rounded-[13px]',
-  lg: 'h-12 px-6 text-[15px] gap-2 rounded-[14px]',
-  icon: 'h-10 w-10 rounded-[12px]',
-  'icon-sm': 'h-9 w-9 rounded-[10px]',
+  sm: 'h-9 px-3.5 text-[0.8125rem] gap-1.5 rounded-[0.6875rem]',
+  md: 'h-11 px-5 text-sm gap-2 rounded-[0.8125rem]',
+  lg: 'h-12 px-6 text-[0.9375rem] gap-2 rounded-[0.875rem]',
+  icon: 'h-10 w-10 rounded-[0.75rem]',
+  'icon-sm': 'h-9 w-9 rounded-[0.625rem]',
 };
 
 // <Button variant="primary" size="md" to="/signup" loading>…</Button>

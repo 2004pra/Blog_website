@@ -33,7 +33,7 @@ export default function MobileTopBar({ children }) {
           <Search size={21} />
         </button>
         {!isAuthed && (
-          <Link to="/login" className="ml-1 mr-1 rounded-full bg-ember px-3.5 py-1.5 text-[13px] font-semibold text-white">
+          <Link to="/login" className="ml-1 mr-1 rounded-full bg-ember px-3.5 py-1.5 text-[0.8125rem] font-semibold text-white">
             Log in
           </Link>
         )}

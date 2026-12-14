@@ -69,7 +69,7 @@ export default function Terms() {
 
       <Reveal>
         <h2 className="text-[clamp(1.6rem,4vw,2.25rem)] leading-tight">The ground rules</h2>
-        <p className="mt-3 text-[15px] leading-relaxed text-muted">
+        <p className="mt-3 text-[0.9375rem] leading-relaxed text-muted">
           These keep Koma usable for everyone. Using Koma means you agree to them.
         </p>
       </Reveal>
@@ -85,7 +85,7 @@ export default function Terms() {
                 <h3 className="text-lg font-semibold">{title}</h3>
                 <ul className="mt-2 space-y-1.5">
                   {items.map((item) => (
-                    <li key={item} className="text-[15px] leading-relaxed text-soft">{item}</li>
+                    <li key={item} className="text-[0.9375rem] leading-relaxed text-soft">{item}</li>
                   ))}
                 </ul>
               </div>

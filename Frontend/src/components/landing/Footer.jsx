@@ -33,7 +33,7 @@ const COLUMNS = [
 export default function Footer() {
   return (
     <footer className="overflow-hidden border-t border-accent/15">
-      <div className="mx-auto grid w-[min(1180px,100%)] gap-10 px-5 py-14 text-[14px] sm:grid-cols-2 lg:grid-cols-[1.6fr_1fr_1fr_1fr]">
+      <div className="mx-auto grid w-[min(73.75rem,100%)] gap-10 px-5 py-14 text-[0.875rem] sm:grid-cols-2 lg:grid-cols-[1.6fr_1fr_1fr_1fr]">
         <div>
           <Logo size={24} withWord />
           <p className="mt-4 max-w-[32ch] leading-relaxed text-muted">
@@ -71,7 +71,7 @@ export default function Footer() {
       </div>
 
       <div className="relative border-t border-line">
-        <div className="mx-auto flex w-[min(1180px,100%)] flex-wrap items-center gap-x-4 gap-y-2 px-5 py-6 text-[12px] text-subtle">
+        <div className="mx-auto flex w-[min(73.75rem,100%)] flex-wrap items-center gap-x-4 gap-y-2 px-5 py-6 text-[0.75rem] text-subtle">
           <p>© {new Date().getFullYear()} Koma</p>
           <p>Pose references include work by @nong_commi222 and Douyin 60163520692</p>
           <p className="ml-auto">Made for people who write, draw and film.</p>

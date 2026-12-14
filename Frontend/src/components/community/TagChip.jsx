@@ -21,7 +21,7 @@ export default function TagChip({ label, className = '', muted = false }) {
   return (
     <span
       className={cn(
-        'inline-flex items-center rounded-full border px-2.5 py-[3px] text-[11.5px] font-semibold',
+        'inline-flex items-center rounded-full border px-2.5 py-[0.1875rem] text-[0.7188rem] font-semibold',
         muted ? 'border-line-strong bg-elevated text-muted' : shadeFor(label),
         className
       )}

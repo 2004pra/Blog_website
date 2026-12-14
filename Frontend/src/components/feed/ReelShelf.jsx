@@ -10,9 +10,9 @@ export default function ReelShelf({ videos }) {
   return (
     <section className="my-8">
       <div className="mb-3 flex items-center gap-4">
-        <span className="text-[11px] font-semibold uppercase tracking-[0.24em] text-accent">Reels</span>
+        <span className="text-[0.6875rem] font-semibold uppercase tracking-[0.24em] text-accent">Reels</span>
         <span className="h-px flex-1 bg-line" />
-        <Link to="/videos" className="flex items-center gap-1 text-[13px] font-semibold text-muted transition-colors hover:text-accent">
+        <Link to="/videos" className="flex items-center gap-1 text-[0.8125rem] font-semibold text-muted transition-colors hover:text-accent">
           Watch all <ArrowRight size={14} />
         </Link>
       </div>
@@ -21,7 +21,7 @@ export default function ReelShelf({ videos }) {
           <Link
             key={v.id}
             to={`/videos?v=${v.id}`}
-            className="group relative aspect-[9/16] rounded-xl w-[150px] shrink-0 snap-start overflow-hidden bg-elevated sm:w-[172px]"
+            className="group relative aspect-[9/16] rounded-xl w-[9.375rem] shrink-0 snap-start overflow-hidden bg-elevated sm:w-[10.75rem]"
           >
             <SpoilerCover item={v}>
               <img
@@ -31,7 +31,7 @@ export default function ReelShelf({ videos }) {
                 className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
               />
             </SpoilerCover>
-            <span className="absolute left-2 top-2 rounded-sm bg-black/60 px-1.5 py-0.5 text-[9px] font-semibold tracking-[0.2em] text-accent">
+            <span className="absolute left-2 top-2 rounded-sm bg-black/60 px-1.5 py-0.5 text-[0.5625rem] font-semibold tracking-[0.2em] text-accent">
               #{String(i + 1).padStart(2, '0')}
             </span>
             <span className="absolute inset-0 flex items-center justify-center opacity-0 transition-opacity group-hover:opacity-100">
@@ -40,8 +40,8 @@ export default function ReelShelf({ videos }) {
               </span>
             </span>
             <span className="absolute inset-x-0 bottom-0 bg-black/60 px-2.5 py-2 text-white">
-              <span className="line-clamp-2 text-[13px] font-semibold leading-snug"><SafeTitle item={v} /></span>
-              <span className="mt-1 flex items-center gap-1 text-[11px] text-white/70">
+              <span className="line-clamp-2 text-[0.8125rem] font-semibold leading-snug"><SafeTitle item={v} /></span>
+              <span className="mt-1 flex items-center gap-1 text-[0.6875rem] text-white/70">
                 <Eye size={11} /> {compact(v.views)} · {v.username}
               </span>
             </span>

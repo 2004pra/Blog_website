@@ -195,7 +195,7 @@ export default function UploadVideo() {
               onChange={(e) => setTitle(e.target.value)}
               maxLength={100}
               placeholder="What’s this video about?"
-              className="h-12 w-full rounded-md border border-line bg-surface px-4 text-[15px] placeholder:text-subtle transition-colors focus:border-ember/60 focus:outline-none"
+              className="h-12 w-full rounded-md border border-line bg-surface px-4 text-[0.9375rem] placeholder:text-subtle transition-colors focus:border-ember/60 focus:outline-none"
             />
           </label>
           <label className="block">
@@ -208,7 +208,7 @@ export default function UploadVideo() {
               maxLength={1000}
               rows={4}
               placeholder="Add some context for viewers"
-              className="w-full resize-none rounded-md border border-line bg-surface px-4 py-3 text-[15px] leading-relaxed placeholder:text-subtle transition-colors focus:border-ember/60 focus:outline-none"
+              className="w-full resize-none rounded-md border border-line bg-surface px-4 py-3 text-[0.9375rem] leading-relaxed placeholder:text-subtle transition-colors focus:border-ember/60 focus:outline-none"
             />
           </label>
 
@@ -220,7 +220,7 @@ export default function UploadVideo() {
               <select
                 value={communityId || ''}
                 onChange={(e) => setCommunityId(e.target.value || null)}
-                className="h-12 w-full rounded-md border border-line bg-surface px-4 text-[15px] transition-colors focus:border-ember/60 focus:outline-none"
+                className="h-12 w-full rounded-md border border-line bg-surface px-4 text-[0.9375rem] transition-colors focus:border-ember/60 focus:outline-none"
               >
                 <option value="">Videos — everyone on Koma</option>
                 {mine.map((c) => (

@@ -31,7 +31,7 @@ export default function MobileDrawer({ open, onClose }) {
       onClick={onClose}
       className={({ isActive }) =>
         cn(
-          'flex items-center gap-3 rounded-lg px-3 py-2.5 text-[15px]',
+          'flex items-center gap-3 rounded-lg px-3 py-2.5 text-[0.9375rem]',
           isActive ? 'bg-hover font-semibold text-text' : 'text-soft active:bg-hover'
         )
       }
@@ -42,7 +42,7 @@ export default function MobileDrawer({ open, onClose }) {
   );
 
   const heading = (text) => (
-    <p className="px-3 pb-1 pt-5 text-[12px] font-semibold uppercase tracking-wide text-subtle">{text}</p>
+    <p className="px-3 pb-1 pt-5 text-[0.75rem] font-semibold uppercase tracking-wide text-subtle">{text}</p>
   );
 
   return (
@@ -60,7 +60,7 @@ export default function MobileDrawer({ open, onClose }) {
           />
           <motion.nav
             aria-label="Menu"
-            className="absolute inset-y-0 left-0 flex w-[80%] max-w-[300px] flex-col bg-panel"
+            className="absolute inset-y-0 left-0 flex w-[80%] max-w-[18.75rem] flex-col bg-panel"
             initial={{ x: '-100%' }}
             animate={{ x: 0 }}
             exit={{ x: '-100%' }}
@@ -88,7 +88,7 @@ export default function MobileDrawer({ open, onClose }) {
                 <>
                   {heading('Your communities')}
                   {mine.length === 0 && (
-                    <p className="px-3 py-1.5 text-[13.5px] text-muted">You haven’t joined any yet.</p>
+                    <p className="px-3 py-1.5 text-[0.8438rem] text-muted">You haven’t joined any yet.</p>
                   )}
                   {mine.map((c) => (
                     <NavLink replace
@@ -97,7 +97,7 @@ export default function MobileDrawer({ open, onClose }) {
                       onClick={onClose}
                       className={({ isActive }) =>
                         cn(
-                          'flex items-center gap-3 rounded-lg px-3 py-2 text-[15px]',
+                          'flex items-center gap-3 rounded-lg px-3 py-2 text-[0.9375rem]',
                           isActive ? 'bg-hover font-semibold text-text' : 'text-soft active:bg-hover'
                         )
                       }
@@ -109,7 +109,7 @@ export default function MobileDrawer({ open, onClose }) {
                   <Link
                     to="/communities"
                     onClick={onClose}
-                    className="flex items-center gap-3 rounded-lg px-3 py-2.5 text-[15px] text-muted active:bg-hover"
+                    className="flex items-center gap-3 rounded-lg px-3 py-2.5 text-[0.9375rem] text-muted active:bg-hover"
                   >
                     <Plus size={20} className="shrink-0" />
                     Find or start one
@@ -122,7 +122,7 @@ export default function MobileDrawer({ open, onClose }) {
               <Link
                 to="/terms-policies"
                 onClick={onClose}
-                className="block px-3 py-2 text-[13.5px] text-muted"
+                className="block px-3 py-2 text-[0.8438rem] text-muted"
               >
                 Terms & policies
               </Link>
@@ -132,7 +132,7 @@ export default function MobileDrawer({ open, onClose }) {
               <button
                 type="button"
                 onClick={toggle}
-                className="flex flex-1 items-center gap-3 rounded-lg px-3 py-2.5 text-[15px] text-soft active:bg-hover"
+                className="flex flex-1 items-center gap-3 rounded-lg px-3 py-2.5 text-[0.9375rem] text-soft active:bg-hover"
               >
                 {theme === 'dark' ? <Sun size={20} /> : <Moon size={20} />}
                 {theme === 'dark' ? 'Light mode' : 'Dark mode'}

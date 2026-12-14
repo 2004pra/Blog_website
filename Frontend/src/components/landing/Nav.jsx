@@ -51,12 +51,12 @@ export default function Nav() {
           : 'border-b border-transparent bg-transparent'
       )}
     >
-      <div className="mx-auto flex h-16 w-[min(1180px,100%)] items-center gap-8 px-5">
+      <div className="mx-auto flex h-16 w-[min(73.75rem,100%)] items-center gap-8 px-5">
         <Link to="/" aria-label="Koma home" onClick={() => setOpen(false)}>
           <Logo size={26} withWord />
         </Link>
 
-        <nav className="hidden items-center gap-7 text-[14px] font-semibold md:flex">
+        <nav className="hidden items-center gap-7 text-[0.875rem] font-semibold md:flex">
           {LINKS.map(([label, to]) => (
             <Link
               key={to}
@@ -72,13 +72,13 @@ export default function Nav() {
           <MusicButton />
           <Link
             to="/login"
-            className="hidden px-3 py-2 text-[14px] font-medium text-muted transition-colors hover:text-text sm:block"
+            className="hidden px-3 py-2 text-[0.875rem] font-medium text-muted transition-colors hover:text-text sm:block"
           >
             Log in
           </Link>
           <Link
             to="/signup"
-            className="inline-flex h-10 items-center rounded-[4px] bg-accent px-4 text-[14px] font-semibold text-on-accent transition-colors duration-150 hover:bg-accent-hi"
+            className="inline-flex h-10 items-center rounded-[0.25rem] bg-accent px-4 text-[0.875rem] font-semibold text-on-accent transition-colors duration-150 hover:bg-accent-hi"
           >
             Sign up
           </Link>
@@ -87,7 +87,7 @@ export default function Nav() {
             onClick={() => setOpen((v) => !v)}
             aria-label={open ? 'Close menu' : 'Open menu'}
             aria-expanded={open}
-            className="-mr-2 ml-1 grid h-10 w-10 place-items-center rounded-[4px] text-soft transition-colors hover:bg-hover md:hidden"
+            className="-mr-2 ml-1 grid h-10 w-10 place-items-center rounded-[0.25rem] text-soft transition-colors hover:bg-hover md:hidden"
           >
             {open ? <X size={19} /> : <Menu size={19} />}
           </button>
@@ -102,7 +102,7 @@ export default function Nav() {
               key={to}
               to={to}
               onClick={() => setOpen(false)}
-              className="block border-b border-line py-3.5 text-[15px] font-semibold text-soft"
+              className="block border-b border-line py-3.5 text-[0.9375rem] font-semibold text-soft"
             >
               {label}
             </Link>
@@ -110,7 +110,7 @@ export default function Nav() {
           <Link
             to="/login"
             onClick={() => setOpen(false)}
-            className="block py-3.5 text-[15px] font-semibold text-soft"
+            className="block py-3.5 text-[0.9375rem] font-semibold text-soft"
           >
             Log in
           </Link>

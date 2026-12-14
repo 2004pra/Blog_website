@@ -58,7 +58,7 @@ export default function Composer() {
               setOpen(true);
               setTimeout(() => titleRef.current?.focus(), 50);
             }}
-            className="h-11 flex-1 truncate rounded-xl bg-elevated px-4 text-left text-[15px] text-subtle transition-colors hover:bg-hover hover:text-muted"
+            className="h-11 flex-1 truncate rounded-xl bg-elevated px-4 text-left text-[0.9375rem] text-subtle transition-colors hover:bg-hover hover:text-muted"
           >
             What’s on your mind, {user.username}?
           </button>
@@ -96,13 +96,13 @@ export default function Composer() {
               onChange={(e) => setContent(e.target.value)}
               placeholder="Write something worth reading…"
               rows={4}
-              className="mt-2 w-full resize-none bg-transparent px-[54px] text-[15.5px] leading-relaxed text-soft placeholder:text-subtle focus:outline-none"
+              className="mt-2 w-full resize-none bg-transparent px-[3.375rem] text-[0.9688rem] leading-relaxed text-soft placeholder:text-subtle focus:outline-none"
               onInput={(e) => {
                 e.currentTarget.style.height = 'auto';
                 e.currentTarget.style.height = `${e.currentTarget.scrollHeight}px`;
               }}
             />
-            <div className="mt-2 flex items-center gap-2 border-t border-line pt-3 pl-[54px]">
+            <div className="mt-2 flex items-center gap-2 border-t border-line pt-3 pl-[3.375rem]">
               <Link
                 to="/upload-video"
                 className="flex h-9 w-9 items-center justify-center rounded-full text-ember hover:bg-ember/10"

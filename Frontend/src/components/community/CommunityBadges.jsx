@@ -22,7 +22,7 @@ export default function CommunityBadges({ communities = [] }) {
             <div className="min-w-0 flex-1">
               <Link
                 to={`/communities/${community.slug}`}
-                className="flex items-center gap-1.5 truncate text-[14.5px] font-bold hover:text-ember"
+                className="flex items-center gap-1.5 truncate text-[0.9062rem] font-bold hover:text-ember"
               >
                 {community.name}
                 {community.role === 'owner' && <Crown size={13} className="shrink-0 text-amber" />}

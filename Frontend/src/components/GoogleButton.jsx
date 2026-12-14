@@ -83,5 +83,5 @@ export default function GoogleButton({ onCredential, onError }) {
   // page the browser paints an opaque white box behind any iframe whose
   // colour scheme differs from its parent's (it shows on hover), so the
   // iframe is told it is light too, and stays see-through.
-  return <div ref={holder} className="flex min-h-[44px] justify-center [&_iframe]:[color-scheme:light]" />;
+  return <div ref={holder} className="flex min-h-[2.75rem] justify-center [&_iframe]:[color-scheme:light]" />;
 }

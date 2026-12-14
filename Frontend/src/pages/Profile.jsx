@@ -69,14 +69,14 @@ function Cover({ name, src, panels }) {
           <div className="absolute inset-0 bg-[var(--pa)]/12" />
           <span
             aria-hidden="true"
-            className="absolute -bottom-6 right-4 select-none whitespace-nowrap font-display text-[120px] leading-none text-[var(--pa)]/15 sm:text-[180px]"
+            className="absolute -bottom-6 right-4 select-none whitespace-nowrap font-display text-[7.5rem] leading-none text-[var(--pa)]/15 sm:text-[11.25rem]"
           >
             {name}
           </span>
         </>
       )}
       <span className="absolute inset-y-0 left-0 w-1.5 bg-[var(--pa)]" />
-      <span className="absolute left-5 top-3 rounded-sm bg-[#0c0a09]/85 px-2.5 py-1 text-[10px] font-semibold uppercase tracking-[0.24em] text-[var(--pa)]">
+      <span className="absolute left-5 top-3 rounded-sm bg-[#0c0a09]/85 px-2.5 py-1 text-[0.625rem] font-semibold uppercase tracking-[0.24em] text-[var(--pa)]">
         Vol. 01 · {panels} {panels === 1 ? 'panel' : 'panels'}
       </span>
     </div>
@@ -238,7 +238,7 @@ export default function Profile() {
 
 
   return (
-    <Page className={`!max-w-[980px] pf-frame-${style.frame}`}>
+    <Page className={`!max-w-[61.25rem] pf-frame-${style.frame}`}>
       <div style={{ '--pa': accentHex(style) }}>
         <PageHeader title={username || 'Profile'} subtitle={`${posts.length + videos.length} posts`} back={!isOwn} />
 
@@ -250,7 +250,7 @@ export default function Profile() {
               <button
                 type="button"
                 onClick={() => setPicker('banner')}
-                className="absolute right-3 top-3 flex items-center gap-1.5 rounded-md bg-[#0c0a09]/85 px-3 py-1.5 text-[12.5px] font-semibold text-soft transition-colors hover:text-text disabled:opacity-50"
+                className="absolute right-3 top-3 flex items-center gap-1.5 rounded-md bg-[#0c0a09]/85 px-3 py-1.5 text-[0.7812rem] font-semibold text-soft transition-colors hover:text-text disabled:opacity-50"
               >
                 <ImagePlus size={14} />
                 {banner ? 'Change cover' : 'Add cover'}
@@ -269,12 +269,12 @@ export default function Profile() {
           >
             {/* Round photo in the owner's colour. Your own: hover shows "Change". */}
             <span
-              className="rounded-full group/photo relative block p-[3px]"
+              className="rounded-full group/photo relative block p-[0.1875rem]"
               style={{ background: 'var(--pa)' }}
             >
-              <span className="rounded-full block bg-bg p-[3px]">
+              <span className="rounded-full block bg-bg p-[0.1875rem]">
                 {loading ? (
-                  <span className="skeleton block h-[118px] w-[118px] rounded-full sm:h-[132px] sm:w-[132px]" />
+                  <span className="skeleton block h-[7.375rem] w-[7.375rem] rounded-full sm:h-[8.25rem] sm:w-[8.25rem]" />
                 ) : (
                   <button
                     type="button"
@@ -292,7 +292,7 @@ export default function Profile() {
                   type="button"
                   onClick={() => setPicker('avatar')}
                   aria-label="Change profile photo"
-                  className="absolute inset-[6px] flex flex-col items-center justify-center gap-1 rounded-full bg-black/60 text-[12.5px] font-semibold text-white opacity-0 transition-opacity focus-visible:opacity-100 group-hover/photo:opacity-100"
+                  className="absolute inset-[0.375rem] flex flex-col items-center justify-center gap-1 rounded-full bg-black/60 text-[0.7812rem] font-semibold text-white opacity-0 transition-opacity focus-visible:opacity-100 group-hover/photo:opacity-100"
                 >
                   <Camera size={20} /> Change
                 </button>
@@ -313,7 +313,7 @@ export default function Profile() {
                       autoFocus
                       maxLength={20}
                       aria-label="Username"
-                      className="h-11 w-[12ch] min-w-0 rounded-md border border-line bg-elevated px-3 font-display text-[26px] focus:border-[var(--pa)] focus:outline-none"
+                      className="h-11 w-[12ch] min-w-0 rounded-md border border-line bg-elevated px-3 font-display text-[1.625rem] focus:border-[var(--pa)] focus:outline-none"
                     />
                     <button
                       type="submit"
@@ -333,7 +333,7 @@ export default function Profile() {
                     </button>
                   </form>
                 ) : (
-                  <h2 className="group flex items-center gap-2 font-display text-[34px] leading-[1.05] tracking-[-0.03em] sm:text-[42px]">
+                  <h2 className="group flex items-center gap-2 font-display text-[2.125rem] leading-[1.05] tracking-[-0.03em] sm:text-[2.625rem]">
                     <span className="[overflow-wrap:anywhere]">{username}</span>
                     {isOwn && (
                       <button
@@ -350,7 +350,7 @@ export default function Profile() {
                     )}
                   </h2>
                 )}
-                <p className="mt-1 flex flex-wrap items-center gap-x-2 text-[14px] text-subtle">
+                <p className="mt-1 flex flex-wrap items-center gap-x-2 text-[0.875rem] text-subtle">
                   <span>@{username.toLowerCase()}</span>
                   {latest > 0 && (
                     <>
@@ -370,7 +370,7 @@ export default function Profile() {
                     <button
                       type="button"
                       onClick={openCustomize}
-                      className="flex h-9 items-center gap-1.5 rounded-md bg-[var(--pa)] px-3.5 text-[13.5px] font-semibold text-[#140b06] transition-opacity hover:opacity-90"
+                      className="flex h-9 items-center gap-1.5 rounded-md bg-[var(--pa)] px-3.5 text-[0.8438rem] font-semibold text-[#140b06] transition-opacity hover:opacity-90"
                     >
                       <Palette size={15} /> Customize
                     </button>
@@ -404,7 +404,7 @@ export default function Profile() {
 
             {/* The tagline, set like a volume's subtitle */}
             {bio ? (
-              <p className="mt-4 max-w-[52ch] font-display text-[18px] font-medium leading-snug text-soft [overflow-wrap:anywhere]">
+              <p className="mt-4 max-w-[52ch] font-display text-[1.125rem] font-medium leading-snug text-soft [overflow-wrap:anywhere]">
                 “{bio}”
               </p>
             ) : (
@@ -412,7 +412,7 @@ export default function Profile() {
                 <button
                   type="button"
                   onClick={openCustomize}
-                  className="mt-4 font-display text-[16px] text-subtle transition-colors hover:text-[var(--pa)]"
+                  className="mt-4 font-display text-[1rem] text-subtle transition-colors hover:text-[var(--pa)]"
                 >
                   + Add a tagline
                 </button>
@@ -420,7 +420,7 @@ export default function Profile() {
             )}
 
             {/* Numbers as one line of text, each one a way in */}
-            <p className="mt-4 flex flex-wrap items-center gap-x-1 gap-y-1 text-[14px]">
+            <p className="mt-4 flex flex-wrap items-center gap-x-1 gap-y-1 text-[0.875rem]">
               {stats.map((s, i) => (
                 <span key={s.label} className="flex items-center gap-x-1">
                   {i > 0 && <span className="px-1 text-subtle" aria-hidden="true">·</span>}
@@ -442,7 +442,7 @@ export default function Profile() {
 
         {/* ── Pinned ─────────────────────────────────────────── */}
         {pinned && (
-          <div className="mt-9 sm:h-[300px]">
+          <div className="mt-9 sm:h-[18.75rem]">
             <StoryPanel post={pinned} n={posts.indexOf(pinned) + 1} pinned onOpen={setReading} />
           </div>
         )}
@@ -458,7 +458,7 @@ export default function Profile() {
               type="button"
               onClick={() => setTab(t.id)}
               className={cn(
-                'relative flex items-center gap-2 pb-3 text-[15px] font-semibold transition-colors',
+                'relative flex items-center gap-2 pb-3 text-[0.9375rem] font-semibold transition-colors',
                 tab === t.id ? 'text-text' : 'text-subtle hover:text-soft'
               )}
             >
@@ -551,12 +551,12 @@ export default function Profile() {
                           className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
                         />
                       </SpoilerCover>
-                      <span className="absolute left-2 top-2 rounded-sm bg-black/60 px-1.5 py-0.5 text-[9px] font-semibold tracking-[0.2em] text-[var(--pa)]">
+                      <span className="absolute left-2 top-2 rounded-sm bg-black/60 px-1.5 py-0.5 text-[0.5625rem] font-semibold tracking-[0.2em] text-[var(--pa)]">
                         #{String(i + 1).padStart(2, '0')}
                       </span>
                       <span className="absolute inset-x-0 bottom-0 bg-black/60 px-2.5 py-2 text-white">
-                        {i % 7 === 0 && <span className="mb-1 line-clamp-2 block text-[15px] font-semibold leading-snug"><SafeTitle item={video} /></span>}
-                        <span className="flex items-center gap-1 text-[12px] font-semibold">
+                        {i % 7 === 0 && <span className="mb-1 line-clamp-2 block text-[0.9375rem] font-semibold leading-snug"><SafeTitle item={video} /></span>}
+                        <span className="flex items-center gap-1 text-[0.75rem] font-semibold">
                           <Eye size={13} /> {compact(video.views)}
                         </span>
                       </span>

@@ -20,8 +20,8 @@ export default function FileList({ files }) {
               <FileText size={17} />
             </span>
             <span className="min-w-0 flex-1">
-              <span className="block truncate text-[14.5px] font-semibold">{file.name}</span>
-              <span className="block text-[12px] text-subtle">
+              <span className="block truncate text-[0.9062rem] font-semibold">{file.name}</span>
+              <span className="block text-[0.75rem] text-subtle">
                 PDF{file.size ? ` · ${fileSize(file.size)}` : ''}
               </span>
             </span>

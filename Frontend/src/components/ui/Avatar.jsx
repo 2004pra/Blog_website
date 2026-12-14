@@ -18,9 +18,10 @@ export default function Avatar({ name = '', src = '', size = 40, ring = false, c
         !ring && className
       )}
       style={{
-        width: size,
-        height: size,
-        fontSize: Math.round(size * 0.42),
+        // rem, so avatars scale with the rest of the page (see html in index.css)
+        width: `${size / 16}rem`,
+        height: `${size / 16}rem`,
+        fontSize: `${(size * 0.42) / 16}rem`,
         background: showImage ? 'var(--c-elevated)' : from,
       }}
       title={name}
@@ -43,8 +44,8 @@ export default function Avatar({ name = '', src = '', size = 40, ring = false, c
   if (!ring) return face;
 
   return (
-    <span className={cn('inline-flex shrink-0 rounded-full bg-ember p-[1.5px]', className)}>
-      <span className="rounded-full bg-bg p-[2px]">{face}</span>
+    <span className={cn('inline-flex shrink-0 rounded-full bg-ember p-[0.0938rem]', className)}>
+      <span className="rounded-full bg-bg p-[0.125rem]">{face}</span>
     </span>
   );
 }

@@ -33,7 +33,7 @@ export default function FollowButton({ userId, size = 'md', className = '' }) {
       disabled={toggle.isPending || (isAuthed && !profile)}
       className={cn(
         'inline-flex items-center justify-center gap-1.5 rounded-full font-semibold transition-colors duration-200',
-        size === 'sm' ? 'h-8 px-3.5 text-[13px]' : 'h-10 px-5 text-sm',
+        size === 'sm' ? 'h-8 px-3.5 text-[0.8125rem]' : 'h-10 px-5 text-sm',
         following
           ? 'border border-line-strong text-text hover:border-love/40 hover:bg-love/10 hover:text-love'
           : 'bg-text text-bg hover:opacity-90',

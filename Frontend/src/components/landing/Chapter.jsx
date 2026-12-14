@@ -11,7 +11,7 @@ import { useIgnite } from './useIgnite.js';
 /* "02 — Create ————" with the line burning across once lit */
 export function ChapterStrip({ n, label, lit }) {
   return (
-    <div className="flex items-center gap-5 text-[10px] font-semibold uppercase tracking-[0.24em]">
+    <div className="flex items-center gap-5 text-[0.625rem] font-semibold uppercase tracking-[0.24em]">
       <span className={`shrink-0 transition-colors duration-700 ${lit ? 'text-accent' : 'text-subtle'}`}>
         {n} — {label}
       </span>
@@ -34,7 +34,7 @@ const SPARKS = Array.from({ length: 9 }, (_, i) => ({
 
 /* One drawing, standing on a wet floor. Nothing is ever drawn on top
    of it. */
-export function SketchFigure({ file, alt, lit: near, height = 'h-[300px] sm:h-[440px]' }) {
+export function SketchFigure({ file, alt, lit: near, height = 'h-[18.75rem] sm:h-[27.5rem]' }) {
   // Generating before the drawing has arrived would play to nothing.
   const [loaded, setLoaded] = useState(false);
   const lit = near && loaded;

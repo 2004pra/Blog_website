@@ -12,7 +12,7 @@ export default function ThemeSong({ song }) {
       type="button"
       data-music
       onClick={() => (on ? music.toggle() : music.playSong(song))}
-      className="inline-flex items-center gap-2 rounded-full border border-[var(--pa)]/40 px-3 py-1 text-[12px] font-semibold text-[var(--pa)] transition-colors hover:bg-[var(--pa)]/10"
+      className="inline-flex items-center gap-2 rounded-full border border-[var(--pa)]/40 px-3 py-1 text-[0.75rem] font-semibold text-[var(--pa)] transition-colors hover:bg-[var(--pa)]/10"
     >
       {on ? (
         <span className="eq is-playing !h-3 [&>span]:!bg-[var(--pa)]" aria-hidden="true">

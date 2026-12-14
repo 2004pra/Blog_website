@@ -36,7 +36,7 @@ const remember = (q) => {
 function Section({ label, children }) {
   return (
     <div className="pt-3">
-      <p className="px-5 pb-1.5 text-[10px] font-semibold uppercase tracking-[0.24em] text-subtle">{label}</p>
+      <p className="px-5 pb-1.5 text-[0.625rem] font-semibold uppercase tracking-[0.24em] text-subtle">{label}</p>
       {children}
     </div>
   );
@@ -148,7 +148,7 @@ function SearchBody({ onClose }) {
             animate={{ opacity: 1, y: 0, rotate: 0 }}
             exit={{ opacity: 0, y: -10 }}
             transition={{ type: 'spring', stiffness: 420, damping: 34 }}
-            className="relative z-10 mr-2 flex max-h-[72dvh] w-full max-w-[620px] flex-col border-2 border-text/80 bg-surface shadow-[8px_8px_0_var(--color-accent)] sm:mr-0"
+            className="relative z-10 mr-2 flex max-h-[72dvh] w-full max-w-[38.75rem] flex-col border-2 border-text/80 bg-surface shadow-[0.5rem_8px_0_var(--color-accent)] sm:mr-0"
           >
             <label className="flex h-16 shrink-0 items-center gap-3 border-b-2 border-dashed border-line px-5">
               <Search size={20} className="shrink-0 text-accent" />
@@ -161,14 +161,14 @@ function SearchBody({ onClose }) {
                 }}
                 placeholder="Find a story, a video or a person"
                 aria-label="Search"
-                className="w-full bg-transparent font-display text-[19px] text-text placeholder:font-sans placeholder:text-[15px] placeholder:text-subtle focus:outline-none"
+                className="w-full bg-transparent font-display text-[1.1875rem] text-text placeholder:font-sans placeholder:text-[0.9375rem] placeholder:text-subtle focus:outline-none"
               />
               {query ? (
                 <button type="button" onClick={() => setQuery('')} aria-label="Clear" className="text-subtle hover:text-text">
                   <X size={18} />
                 </button>
               ) : (
-                <kbd className="hidden shrink-0 rounded border border-line px-1.5 py-0.5 text-[11px] text-subtle sm:block">Esc</kbd>
+                <kbd className="hidden shrink-0 rounded border border-line px-1.5 py-0.5 text-[0.6875rem] text-subtle sm:block">Esc</kbd>
               )}
             </label>
 
@@ -181,7 +181,7 @@ function SearchBody({ onClose }) {
                         key={r}
                         type="button"
                         onClick={() => setQuery(r)}
-                        className="rounded-full border border-line px-3 py-1 text-[13px] text-muted transition-colors hover:border-accent/50 hover:text-accent"
+                        className="rounded-full border border-line px-3 py-1 text-[0.8125rem] text-muted transition-colors hover:border-accent/50 hover:text-accent"
                       >
                         {r}
                       </button>
@@ -198,7 +198,7 @@ function SearchBody({ onClose }) {
                       <button key={c.id} type="button" data-i={i} onMouseEnter={() => setCursor(i)} onClick={() => go(items[i])} className={row(i)}>
                         <Avatar name={c.username} src={avatars[c.id]} size={32} />
                         <span className="min-w-0 flex-1 truncate font-semibold">{c.username}</span>
-                        <span className="text-[12px] text-subtle">
+                        <span className="text-[0.75rem] text-subtle">
                           {c.posts} {c.posts === 1 ? 'story' : 'stories'} · {c.videos} {c.videos === 1 ? 'video' : 'videos'}
                         </span>
                       </button>
@@ -214,8 +214,8 @@ function SearchBody({ onClose }) {
                     return (
                       <button key={p.id} type="button" data-i={i} onMouseEnter={() => setCursor(i)} onClick={() => go(items[i])} className={row(i)}>
                         <Feather size={16} className="shrink-0 text-violet" />
-                        <span className="min-w-0 flex-1 truncate font-display text-[16px] font-medium">{p.title}</span>
-                        <span className="shrink-0 text-[12px] text-subtle">
+                        <span className="min-w-0 flex-1 truncate font-display text-[1rem] font-medium">{p.title}</span>
+                        <span className="shrink-0 text-[0.75rem] text-subtle">
                           {p.username} · {timeAgo(p.created_at)}
                         </span>
                       </button>
@@ -232,14 +232,14 @@ function SearchBody({ onClose }) {
                       <button key={v.id} type="button" data-i={i} onMouseEnter={() => setCursor(i)} onClick={() => go(items[i])} className={row(i)}>
                         <Clapperboard size={16} className="shrink-0 text-accent" />
                         <span className="min-w-0 flex-1 truncate">{v.title}</span>
-                        <span className="shrink-0 text-[12px] text-subtle">{v.username}</span>
+                        <span className="shrink-0 text-[0.75rem] text-subtle">{v.username}</span>
                       </button>
                     );
                   })}
                 </Section>
               )}
 
-              {nothing && <p className="px-5 pt-8 text-center text-[14px] text-muted">Nothing on Koma matches “{q}” yet.</p>}
+              {nothing && <p className="px-5 pt-8 text-center text-[0.875rem] text-muted">Nothing on Koma matches “{q}” yet.</p>}
 
               {q && (
                 <button
@@ -247,14 +247,14 @@ function SearchBody({ onClose }) {
                   data-i={items.length - 1}
                   onMouseEnter={() => setCursor(items.length - 1)}
                   onClick={() => go(items[items.length - 1])}
-                  className={`${row(items.length - 1)} mt-2 border-t border-line !py-3 text-[13.5px] font-semibold`}
+                  className={`${row(items.length - 1)} mt-2 border-t border-line !py-3 text-[0.8438rem] font-semibold`}
                 >
                   <ArrowRight size={16} className="text-accent" /> All results for “{q}”
                 </button>
               )}
             </div>
 
-            <div className="hidden shrink-0 items-center gap-4 border-t border-line px-5 py-2 text-[11px] text-subtle sm:flex">
+            <div className="hidden shrink-0 items-center gap-4 border-t border-line px-5 py-2 text-[0.6875rem] text-subtle sm:flex">
               <span className="flex items-center gap-1">
                 <kbd className="rounded border border-line px-1">↑</kbd>
                 <kbd className="rounded border border-line px-1">↓</kbd> move

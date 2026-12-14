@@ -69,9 +69,9 @@ function CreateCommunity({ open, onClose }) {
             maxLength={40}
             autoFocus
             placeholder="Late night writers"
-            className="mt-1.5 h-11 w-full rounded-xl border border-line bg-elevated px-3.5 text-[15px] focus:border-ember focus:outline-none"
+            className="mt-1.5 h-11 w-full rounded-xl border border-line bg-elevated px-3.5 text-[0.9375rem] focus:border-ember focus:outline-none"
           />
-          <span className="mt-1 block text-[12px] text-subtle">
+          <span className="mt-1 block text-[0.75rem] text-subtle">
             The link becomes /communities/
             {name.trim().toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || '…'}
           </span>
@@ -85,7 +85,7 @@ function CreateCommunity({ open, onClose }) {
             maxLength={240}
             rows={3}
             placeholder="Who should join, and what gets posted here."
-            className="mt-1.5 w-full resize-none rounded-xl border border-line bg-elevated px-3.5 py-2.5 text-[14.5px] leading-relaxed focus:border-ember focus:outline-none"
+            className="mt-1.5 w-full resize-none rounded-xl border border-line bg-elevated px-3.5 py-2.5 text-[0.9062rem] leading-relaxed focus:border-ember focus:outline-none"
           />
         </label>
 
@@ -103,7 +103,7 @@ function CreateCommunity({ open, onClose }) {
           )}
         </div>
 
-        <p className="rounded-xl border border-line bg-elevated px-3.5 py-2.5 text-[13px] leading-relaxed text-muted">
+        <p className="rounded-xl border border-line bg-elevated px-3.5 py-2.5 text-[0.8125rem] leading-relaxed text-muted">
           Rules, tags and the questions people answer on the way in are all set up in settings once
           it exists.
         </p>
@@ -148,7 +148,7 @@ export function CommunityList() {
       </PageHeader>
 
       {isAuthed && owned > 0 && (
-        <p className="mb-4 px-1 text-[13px] text-subtle">
+        <p className="mb-4 px-1 text-[0.8125rem] text-subtle">
           You own {owned} of {MAX_OWNED} communities.
         </p>
       )}
@@ -185,15 +185,15 @@ export function CommunityList() {
               <div className="min-w-0 flex-1">
                 <Link
                   to={`/communities/${c.slug}`}
-                  className="block truncate text-[16px] font-bold hover:text-ember max-md:text-[15px]"
+                  className="block truncate text-[1rem] font-bold hover:text-ember max-md:text-[0.9375rem]"
                 >
                   <span className="md:hidden">c/{c.slug}</span>
                   <span className="max-md:hidden">{c.name}</span>
                 </Link>
-                <p className="truncate text-[13px] text-muted">
+                <p className="truncate text-[0.8125rem] text-muted">
                   {c.description || plural(c.members, 'member')}
                 </p>
-                <p className="mt-0.5 flex items-center gap-2 text-[12px] text-subtle">
+                <p className="mt-0.5 flex items-center gap-2 text-[0.75rem] text-subtle">
                   <span>{compact(c.members)} members</span>
                   {c.questions_count > 0 && (
                     <span className="flex items-center gap-1">
@@ -304,12 +304,12 @@ export default function Community() {
             <Avatar name={community.name} src={community.avatar_url} size={64} />
           </span>
           <div className="min-w-0 flex-1">
-            <h2 className="text-[22px] max-md:text-[19px]">{community.name}</h2>
-            <p className="text-[13px] text-muted md:hidden">
+            <h2 className="text-[1.375rem] max-md:text-[1.1875rem]">{community.name}</h2>
+            <p className="text-[0.8125rem] text-muted md:hidden">
               c/{community.slug} · {plural(community.members, 'member')}
             </p>
             {community.description && (
-              <p className="mt-1 text-[14px] leading-relaxed text-muted">{community.description}</p>
+              <p className="mt-1 text-[0.875rem] leading-relaxed text-muted">{community.description}</p>
             )}
           </div>
 
@@ -361,7 +361,7 @@ export default function Community() {
         {/* Your own tags in here, so the reward for the join screen is visible. */}
         {community.is_member && (community.my_tags || []).length > 0 && (
           <div className="flex flex-wrap items-center gap-2 border-t border-line px-4 py-3">
-            <span className="text-[12.5px] text-subtle">Your tags:</span>
+            <span className="text-[0.7812rem] text-subtle">Your tags:</span>
             {community.my_tags.map((id) => {
               const tag = (community.tags || []).find((t) => t.id === id);
               return tag ? <TagChip key={id} label={tag.label} /> : null;
@@ -376,7 +376,7 @@ export default function Community() {
             key={key}
             type="button"
             onClick={() => setTab(key)}
-            className={`-mb-px border-b-2 px-3.5 py-2.5 text-[14px] font-semibold transition ${
+            className={`-mb-px border-b-2 px-3.5 py-2.5 text-[0.875rem] font-semibold transition ${
               tab === key ? 'border-ember text-text' : 'border-transparent text-muted hover:text-text'
             }`}
           >
@@ -420,16 +420,16 @@ export default function Community() {
         {tab === 'about' && (
           <div className="space-y-5">
             <section className="card p-4">
-              <h3 className="text-[16px] font-bold">About</h3>
-              <p className="mt-1.5 whitespace-pre-line text-[14.5px] leading-relaxed text-soft">
+              <h3 className="text-[1rem] font-bold">About</h3>
+              <p className="mt-1.5 whitespace-pre-line text-[0.9062rem] leading-relaxed text-soft">
                 {community.description || 'The owner has not written a description yet.'}
               </p>
             </section>
 
             {community.rules && (
               <section className="card p-4">
-                <h3 className="text-[16px] font-bold">Rules</h3>
-                <p className="mt-1.5 whitespace-pre-line text-[14.5px] leading-relaxed text-soft">
+                <h3 className="text-[1rem] font-bold">Rules</h3>
+                <p className="mt-1.5 whitespace-pre-line text-[0.9062rem] leading-relaxed text-soft">
                   {community.rules}
                 </p>
               </section>
@@ -437,14 +437,14 @@ export default function Community() {
 
             {(community.questions || []).length > 0 && (
               <section className="card p-4">
-                <h3 className="text-[16px] font-bold">Questions on the way in</h3>
-                <p className="mt-1 text-[13px] text-subtle">
+                <h3 className="text-[1rem] font-bold">Questions on the way in</h3>
+                <p className="mt-1 text-[0.8125rem] text-subtle">
                   Everyone answers the same set. Some answers hand out a tag.
                 </p>
                 <ol className="mt-3 space-y-3">
                   {community.questions.map((question) => (
                     <li key={question.id}>
-                      <p className="text-[14.5px] font-semibold">{question.prompt}</p>
+                      <p className="text-[0.9062rem] font-semibold">{question.prompt}</p>
                       {question.type === 'choice' && (
                         <div className="mt-1.5 flex flex-wrap gap-1.5">
                           {question.options.map((option) => (

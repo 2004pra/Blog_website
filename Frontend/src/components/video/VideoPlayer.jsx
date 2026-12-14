@@ -247,11 +247,11 @@ export default function VideoPlayer({
 
       {/* Starting up or buffering */}
       {loading && (
-        <span className="pointer-events-none absolute inset-0 m-auto h-12 w-12 animate-spin rounded-full border-[3px] border-white/25 border-t-white" />
+        <span className="pointer-events-none absolute inset-0 m-auto h-12 w-12 animate-spin rounded-full border-[0.1875rem] border-white/25 border-t-white" />
       )}
 
       {failed && !loading && (
-        <span className="pointer-events-none absolute inset-x-0 top-4 mx-auto w-fit rounded-full bg-black/75 px-3 py-1.5 text-[13px] text-white">
+        <span className="pointer-events-none absolute inset-x-0 top-4 mx-auto w-fit rounded-full bg-black/75 px-3 py-1.5 text-[0.8125rem] text-white">
           Couldn’t load the video. Tap to try again.
         </span>
       )}

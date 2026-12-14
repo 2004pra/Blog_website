@@ -26,8 +26,8 @@ import { useSpoiler } from '../components/spoiler/useSpoiler.js';
 
 // Reel width follows the screen height (9:16), capped at 495px (= 880px tall).
 // Written out in full so the scroller beside the side columns can size to it.
-const REEL_W = 'md:w-[min(100%,calc((100dvh-3rem)*9/16),495px)]';
-const SCROLLER_W = 'xl:w-[calc(min((100dvh-3rem)*9/16,495px)+84px)]';
+const REEL_W = 'md:w-[min(100%,calc((100dvh-3rem)*9/16),30.9375rem)]';
+const SCROLLER_W = 'xl:w-[calc(min((100dvh-3rem)*9/16,30.9375rem)+5.25rem)]';
 
 const pad = (n) => String(n).padStart(2, '0');
 
@@ -49,8 +49,8 @@ const roundBtn =
 function UpNext({ videos, current, onPick }) {
   const next = videos.slice(current + 1, current + 5);
   return (
-    <aside className="hidden w-[230px] shrink-0 flex-col py-8 2xl:flex">
-      <h2 className="mb-4 flex items-center gap-3 text-[11px] font-semibold uppercase tracking-[0.24em] text-subtle">
+    <aside className="hidden w-[14.375rem] shrink-0 flex-col py-8 2xl:flex">
+      <h2 className="mb-4 flex items-center gap-3 text-[0.6875rem] font-semibold uppercase tracking-[0.24em] text-subtle">
         Next up <span className="h-px flex-1 bg-line" />
       </h2>
       {next.length ? (
@@ -62,28 +62,28 @@ function UpNext({ videos, current, onPick }) {
                 onClick={() => onPick(current + 1 + i)}
                 className="group flex w-full gap-3 rounded-md p-1.5 text-left transition-colors hover:bg-hover/60"
               >
-                <span className="relative block aspect-[9/16] w-[64px] rounded-md shrink-0 overflow-hidden bg-elevated">
+                <span className="relative block aspect-[9/16] w-[4rem] rounded-md shrink-0 overflow-hidden bg-elevated">
                   <SpoilerCover item={v}>
                     <img src={videoThumbnail(v.video_url, THUMB.small)} alt="" loading="lazy" className="h-full w-full object-cover" />
                   </SpoilerCover>
                 </span>
                 <span className="min-w-0 pt-0.5">
-                  <span className="block text-[11px] font-semibold tracking-[0.2em] text-accent">#{pad(current + 2 + i)}</span>
-                  <span className="mt-1 line-clamp-2 block text-[15px] font-medium leading-snug text-text group-hover:text-accent"><SafeTitle item={v} /></span>
-                  <span className="mt-1 block truncate text-[13px] text-subtle">{v.username}</span>
+                  <span className="block text-[0.6875rem] font-semibold tracking-[0.2em] text-accent">#{pad(current + 2 + i)}</span>
+                  <span className="mt-1 line-clamp-2 block text-[0.9375rem] font-medium leading-snug text-text group-hover:text-accent"><SafeTitle item={v} /></span>
+                  <span className="mt-1 block truncate text-[0.8125rem] text-subtle">{v.username}</span>
                 </span>
               </button>
             </li>
           ))}
         </ol>
       ) : (
-        <p className="text-[14px] text-muted">That’s the last reel. Yours could be next.</p>
+        <p className="text-[0.875rem] text-muted">That’s the last reel. Yours could be next.</p>
       )}
 
-      <p className="mt-auto text-[12.5px] leading-relaxed text-subtle">
-        <kbd className="rounded border border-line px-1.5 py-0.5 text-[11px]">↑</kbd>{' '}
-        <kbd className="rounded border border-line px-1.5 py-0.5 text-[11px]">↓</kbd> or J K to move ·{' '}
-        <kbd className="rounded border border-line px-1.5 py-0.5 text-[11px]">M</kbd> sound
+      <p className="mt-auto text-[0.7812rem] leading-relaxed text-subtle">
+        <kbd className="rounded border border-line px-1.5 py-0.5 text-[0.6875rem]">↑</kbd>{' '}
+        <kbd className="rounded border border-line px-1.5 py-0.5 text-[0.6875rem]">↓</kbd> or J K to move ·{' '}
+        <kbd className="rounded border border-line px-1.5 py-0.5 text-[0.6875rem]">M</kbd> sound
       </p>
     </aside>
   );
@@ -96,9 +96,9 @@ function ReelTalk({ video, index, total, onPrev, onNext }) {
   const card = useProfileLink(video.user_id);
   const { locked } = useSpoiler(video);
   return (
-    <aside className="hidden w-[380px] shrink-0 flex-col py-6 xl:flex 2xl:w-[430px]">
+    <aside className="hidden w-[23.75rem] shrink-0 flex-col py-6 xl:flex 2xl:w-[26.875rem]">
       <div className="flex items-center gap-2">
-        <span className="text-[12px] font-semibold tracking-[0.24em] text-accent">
+        <span className="text-[0.75rem] font-semibold tracking-[0.24em] text-accent">
           #{pad(index + 1)} <span className="text-subtle">/ {pad(total)}</span>
         </span>
         <span className="h-px flex-1 bg-line" />
@@ -115,21 +115,21 @@ function ReelTalk({ video, index, total, onPrev, onNext }) {
           <Avatar name={name} src={video.profile_pic_url} size={48} />
         </span>
         <span>
-          <span className="block text-[17px] font-semibold group-hover:text-accent">{name}</span>
-          <span className="block text-[13px] text-subtle">{timeAgo(video.created_at)}</span>
+          <span className="block text-[1.0625rem] font-semibold group-hover:text-accent">{name}</span>
+          <span className="block text-[0.8125rem] text-subtle">{timeAgo(video.created_at)}</span>
         </span>
       </Link>
 
       <SpoilerChip spoiler={video.spoiler} className="mt-4" />
       {locked ? (
-        <p className="mt-4 text-[15px] text-muted">Title, details and talk are hidden until you’ve seen this one.</p>
+        <p className="mt-4 text-[0.9375rem] text-muted">Title, details and talk are hidden until you’ve seen this one.</p>
       ) : (
       <>
-      <Link to={`/watch/${video.id}`} className="mt-4 block font-display text-[26px] font-semibold leading-tight hover:text-accent">
+      <Link to={`/watch/${video.id}`} className="mt-4 block font-display text-[1.625rem] font-semibold leading-tight hover:text-accent">
         {video.title}
       </Link>
-      {video.description && <p className="mt-2 line-clamp-4 whitespace-pre-line text-[15px] leading-relaxed text-soft">{video.description}</p>}
-      <p className="mt-3 flex items-center gap-1.5 text-[13.5px] text-muted">
+      {video.description && <p className="mt-2 line-clamp-4 whitespace-pre-line text-[0.9375rem] leading-relaxed text-soft">{video.description}</p>}
+      <p className="mt-3 flex items-center gap-1.5 text-[0.8438rem] text-muted">
         <Eye size={14} /> {compact(video.views)} views
       </p>
 
@@ -182,11 +182,11 @@ function Reel({ video, active, sound, onSound, index, total }) {
   };
 
   const side =
-    'flex flex-col items-center gap-1 text-[12px] font-semibold text-soft [&>span:first-child]:flex [&>span:first-child]:h-12 [&>span:first-child]:w-12 [&>span:first-child]:items-center [&>span:first-child]:justify-center [&>span:first-child]:rounded-full [&>span:first-child]:bg-panel [&>span:first-child]:transition-colors hover:[&>span:first-child]:bg-hover';
+    'flex flex-col items-center gap-1 text-[0.75rem] font-semibold text-soft [&>span:first-child]:flex [&>span:first-child]:h-12 [&>span:first-child]:w-12 [&>span:first-child]:items-center [&>span:first-child]:justify-center [&>span:first-child]:rounded-full [&>span:first-child]:bg-panel [&>span:first-child]:transition-colors hover:[&>span:first-child]:bg-hover';
 
   return (
     <section data-reel={index} className="flex h-[100dvh] snap-start snap-always items-center justify-center gap-4 py-4 md:py-6">
-      <div className={`relative h-full max-h-[880px] w-full overflow-hidden bg-black md:rounded-md md:border-2 md:border-text/80 md:shadow-[8px_8px_0_var(--color-accent)] ${REEL_W}`}>
+      <div className={`relative h-full max-h-[55rem] w-full overflow-hidden bg-black md:rounded-md md:border-2 md:border-text/80 md:shadow-[0.5rem_8px_0_var(--color-accent)] ${REEL_W}`}>
         <video
           ref={ref}
           src={videoStream(video.video_url)}
@@ -211,7 +211,7 @@ function Reel({ video, active, sound, onSound, index, total }) {
 
         {/* Panel number and sound, top */}
         <div className="absolute inset-x-0 top-0 flex items-center justify-between p-3">
-          <span className="rounded-sm bg-black/60 px-2 py-1 text-[10px] font-semibold tracking-[0.24em] text-accent">
+          <span className="rounded-sm bg-black/60 px-2 py-1 text-[0.625rem] font-semibold tracking-[0.24em] text-accent">
             #{String(index + 1).padStart(2, '0')} / {String(total).padStart(2, '0')}
           </span>
           <button
@@ -232,12 +232,12 @@ function Reel({ video, active, sound, onSound, index, total }) {
               <Avatar name={name} src={video.profile_pic_url} size={36} />
             </span>
             <span className="font-semibold">{name}</span>
-            <span className="text-[12px] text-white/60">· {timeAgo(video.created_at)}</span>
+            <span className="text-[0.75rem] text-white/60">· {timeAgo(video.created_at)}</span>
           </Link>
-          <Link to={`/watch/${video.id}`} className="mt-2 block font-display text-[19px] leading-tight hover:underline">
+          <Link to={`/watch/${video.id}`} className="mt-2 block font-display text-[1.1875rem] leading-tight hover:underline">
             {locked ? 'Spoiler' : video.title}
           </Link>
-          {video.description && !locked && <p className="mt-1 line-clamp-2 text-[13.5px] text-white/75">{video.description}</p>}
+          {video.description && !locked && <p className="mt-1 line-clamp-2 text-[0.8438rem] text-white/75">{video.description}</p>}
         </div>
 
         {/* Actions sit inside the frame on phones */}
@@ -341,7 +341,7 @@ export default function Videos() {
 
   if (isLoading || isError || !videos.length) {
     return (
-      <div className="mx-auto max-w-[680px] px-4 pt-10">
+      <div className="mx-auto max-w-[42.5rem] px-4 pt-10">
         {slow && <WakeNote />}
         {isLoading ? (
           <div className="skeleton mx-auto aspect-[9/16] h-[80dvh] rounded-md" />

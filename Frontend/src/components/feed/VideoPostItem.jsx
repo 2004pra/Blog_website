@@ -64,10 +64,10 @@ export default function VideoPostItem({ video, index = 0 }) {
           <Avatar name={name} src={video.profile_pic_url} size={48} />
         </Link>
         <div className="min-w-0 flex-1">
-          <Link to={profileLink} className="text-[17px] font-bold uppercase tracking-wide hover:underline">
+          <Link to={profileLink} className="text-[1.0625rem] font-bold uppercase tracking-wide hover:underline">
             {name}
           </Link>
-          <p className="text-[14px] text-muted">
+          <p className="text-[0.875rem] text-muted">
             @{name.toLowerCase()} · <time title={fullDate(video.created_at)}>{timeAgo(video.created_at)}</time>
           </p>
           <CommunityTag communityId={video.community_id} className="mt-1.5" />
@@ -79,7 +79,7 @@ export default function VideoPostItem({ video, index = 0 }) {
       <SpoilerGate item={video} media poster={videoThumbnail(video.video_url, THUMB.card)} className="ink-frame mt-2.5 md:mt-4">
       <Link
         to={`/watch/${video.id}`}
-        className="mt-2 block text-[17px] font-semibold leading-snug text-text md:mt-3 md:text-[16.5px] md:font-normal md:text-soft md:hover:text-text [overflow-wrap:anywhere]"
+        className="mt-2 block text-[1.0625rem] font-semibold leading-snug text-text md:mt-3 md:text-[1.0312rem] md:font-normal md:text-soft md:hover:text-text [overflow-wrap:anywhere]"
       >
         {video.title}
       </Link>

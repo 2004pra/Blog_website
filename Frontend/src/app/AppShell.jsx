@@ -50,7 +50,7 @@ export default function AppShell() {
       <div className="relative min-h-dvh bg-bg">
         <div className="relative z-10 flex min-h-dvh">
           <Spine />
-          <main className="min-w-0 flex-1 pb-[calc(84px+env(safe-area-inset-bottom))] md:pb-10">
+          <main className="min-w-0 flex-1 pb-[calc(5.25rem+env(safe-area-inset-bottom))] md:pb-10">
             <Outlet />
           </main>
           {/* Reels use the full width for their own side columns */}

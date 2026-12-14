@@ -48,8 +48,8 @@ export default function PageHeader({
       )}
 
       <div className="min-w-0 flex-1">
-        <h1 className="truncate text-[18px] md:text-[24px]">{title}</h1>
-        {subtitle && <p className="truncate text-[12.5px] text-muted md:text-sm">{subtitle}</p>}
+        <h1 className="truncate text-[1.125rem] md:text-[1.5rem]">{title}</h1>
+        {subtitle && <p className="truncate text-[0.7812rem] text-muted md:text-sm">{subtitle}</p>}
       </div>
 
       {children}
@@ -64,7 +64,7 @@ export default function PageHeader({
             <Search size={21} />
           </Link>
           {!isAuthed && (
-            <Link to="/login" className="ml-1 mr-2 rounded-full bg-ember px-3.5 py-1.5 text-[13px] font-semibold text-white">
+            <Link to="/login" className="ml-1 mr-2 rounded-full bg-ember px-3.5 py-1.5 text-[0.8125rem] font-semibold text-white">
               Log in
             </Link>
           )}

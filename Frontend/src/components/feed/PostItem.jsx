@@ -76,10 +76,10 @@ export default function PostItem({ post, avatar = '', index = 0 }) {
           <Avatar name={name} src={pic} size={48} />
         </Link>
         <div className="min-w-0 flex-1">
-          <Link to={card.to} onClick={card.onClick} className="text-[17px] font-bold uppercase tracking-wide hover:underline">
+          <Link to={card.to} onClick={card.onClick} className="text-[1.0625rem] font-bold uppercase tracking-wide hover:underline">
             {name}
           </Link>
-          <p className="text-[14px] text-muted">
+          <p className="text-[0.875rem] text-muted">
             @{name.toLowerCase()} · <time title={fullDate(post.created_at)}>{timeAgo(post.created_at)}</time>
           </p>
           <CommunityTag communityId={post.community_id} className="mt-1.5" />
@@ -87,18 +87,18 @@ export default function PostItem({ post, avatar = '', index = 0 }) {
         <Menu triggerClassName="-mr-1" items={menu} />
       </header>
 
-      <div className="mt-2 md:mt-3 md:pl-[62px]">
+      <div className="mt-2 md:mt-3 md:pl-[3.875rem]">
         <SpoilerChip spoiler={post.spoiler} className="mb-2" />
         <SpoilerGate item={post}>
-        <h2 className="font-display text-[18px] font-bold leading-snug md:text-[24px] md:leading-tight [overflow-wrap:anywhere]">{post.title}</h2>
-        <p className="mt-1 whitespace-pre-line text-[15px] leading-[1.6] text-soft md:mt-1.5 md:text-[16.5px] md:leading-[1.65] [overflow-wrap:anywhere]">
+        <h2 className="font-display text-[1.125rem] font-bold leading-snug md:text-[1.5rem] md:leading-tight [overflow-wrap:anywhere]">{post.title}</h2>
+        <p className="mt-1 whitespace-pre-line text-[0.9375rem] leading-[1.6] text-soft md:mt-1.5 md:text-[1.0312rem] md:leading-[1.65] [overflow-wrap:anywhere]">
           {shown}
         </p>
         {isLong && (
           <button
             type="button"
             onClick={() => setExpanded((v) => !v)}
-            className="mt-1 text-[15px] font-semibold text-ember-hi hover:underline"
+            className="mt-1 text-[0.9375rem] font-semibold text-ember-hi hover:underline"
           >
             {expanded ? 'Show less' : 'Read more'}
           </button>

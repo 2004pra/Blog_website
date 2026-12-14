@@ -59,7 +59,7 @@ function ProgressCard({ series }) {
   if (!isAuthed) {
     return (
       <div className="border-2 border-line p-4">
-        <p className="text-[14px] text-muted">Log in to keep track of where you are, and spoilers past that stay hidden.</p>
+        <p className="text-[0.875rem] text-muted">Log in to keep track of where you are, and spoilers past that stay hidden.</p>
         <Button to="/login" size="sm" className="mt-3">
           Log in
         </Button>
@@ -68,8 +68,8 @@ function ProgressCard({ series }) {
   }
 
   return (
-    <div className="border-2 border-text/80 bg-panel p-4 shadow-[5px_5px_0_var(--color-accent)]">
-      <p className="text-[11px] font-semibold uppercase tracking-[0.24em] text-accent">Where you are</p>
+    <div className="border-2 border-text/80 bg-panel p-4 shadow-[0.3125rem_5px_0_var(--color-accent)]">
+      <p className="text-[0.6875rem] font-semibold uppercase tracking-[0.24em] text-accent">Where you are</p>
       <div className="mt-3 flex items-center gap-2">
         <button
           type="button"
@@ -80,16 +80,16 @@ function ProgressCard({ series }) {
           <Minus size={16} />
         </button>
         <label className="flex flex-1 items-baseline justify-center gap-1.5">
-          <span className="text-[14px] text-muted">{unit}</span>
+          <span className="text-[0.875rem] text-muted">{unit}</span>
           <input
             type="number"
             min={0}
             max={max}
             value={n}
             onChange={(e) => setDraft(Math.max(0, Math.min(max, Number(e.target.value) || 0)))}
-            className="w-20 bg-transparent text-center font-display text-[34px] font-semibold leading-none focus:outline-none"
+            className="w-20 bg-transparent text-center font-display text-[2.125rem] font-semibold leading-none focus:outline-none"
           />
-          {series.total ? <span className="text-[14px] text-subtle">/ {series.total}</span> : null}
+          {series.total ? <span className="text-[0.875rem] text-subtle">/ {series.total}</span> : null}
         </label>
         <button
           type="button"
@@ -103,7 +103,7 @@ function ProgressCard({ series }) {
       <select
         value={row?.status || ''}
         onChange={(e) => save.mutate({ ...toTag(series), status: e.target.value || 'current' })}
-        className="mt-3 h-10 w-full rounded-sm border border-line bg-bg px-3 text-[14px] focus:border-accent focus:outline-none"
+        className="mt-3 h-10 w-full rounded-sm border border-line bg-bg px-3 text-[0.875rem] focus:border-accent focus:outline-none"
       >
         {!row && <option value="">Add to your shelf…</option>}
         {STATUS[series.type].map(([value, label]) => (
@@ -112,7 +112,7 @@ function ProgressCard({ series }) {
           </option>
         ))}
       </select>
-      <p className="mt-2 text-[12.5px] text-subtle">Talk about anything past {unit} {n} stays hidden for you.</p>
+      <p className="mt-2 text-[0.7812rem] text-subtle">Talk about anything past {unit} {n} stays hidden for you.</p>
     </div>
   );
 }
@@ -121,14 +121,14 @@ function Thread({ n, type, items, locked, open, onToggle, highlight }) {
   return (
     <section id={`n-${n}`} className={`scroll-mt-24 ${highlight ? 'rounded-md ring-2 ring-accent/60 ring-offset-4 ring-offset-bg' : ''}`}>
       <button type="button" onClick={onToggle} className="group mb-3 flex w-full items-center gap-3 text-left">
-        <span className="font-display text-[22px] font-semibold">
+        <span className="font-display text-[1.375rem] font-semibold">
           {unitLong(type).replace(/^./, (c) => c.toUpperCase())} {n}
         </span>
-        <span className="text-[13px] text-subtle">
+        <span className="text-[0.8125rem] text-subtle">
           {items.length} {items.length === 1 ? 'post' : 'posts'}
         </span>
         {locked && (
-          <span className="flex items-center gap-1 rounded-sm bg-accent/10 px-2 py-0.5 text-[11px] font-semibold uppercase tracking-[0.18em] text-accent">
+          <span className="flex items-center gap-1 rounded-sm bg-accent/10 px-2 py-0.5 text-[0.6875rem] font-semibold uppercase tracking-[0.18em] text-accent">
             <EyeOff size={12} /> Ahead of you
           </span>
         )}
@@ -192,21 +192,21 @@ export default function Series() {
   const unit = unitShort(type);
 
   return (
-    <Page className="!max-w-[980px]">
+    <Page className="!max-w-[61.25rem]">
       <PageHeader title={series.title} subtitle={type === 'anime' ? 'Anime' : 'Manga'} back />
 
       <div className="grid gap-8 md:grid-cols-[minmax(0,1fr)_300px]">
         <div className="flex gap-5">
           {series.image ? (
-            <img src={series.image} alt="" className="h-[190px] w-[134px] shrink-0 rounded-xl object-cover sm:h-[228px] sm:w-[160px]" />
+            <img src={series.image} alt="" className="h-[11.875rem] w-[8.375rem] shrink-0 rounded-xl object-cover sm:h-[14.25rem] sm:w-[10rem]" />
           ) : (
-            <span className="h-[190px] w-[134px] shrink-0 rounded-xl bg-elevated" />
+            <span className="h-[11.875rem] w-[8.375rem] shrink-0 rounded-xl bg-elevated" />
           )}
           <div className="min-w-0">
-            <p className="text-[11px] font-semibold uppercase tracking-[0.24em] text-accent">{type === 'anime' ? 'Anime' : 'Manga'}</p>
-            <h1 className="mt-1 font-display text-[28px] font-semibold leading-tight sm:text-[34px]">{series.title}</h1>
-            {series.alt_title && <p className="mt-0.5 text-[14px] text-subtle">{series.alt_title}</p>}
-            <p className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-[14px] text-muted">
+            <p className="text-[0.6875rem] font-semibold uppercase tracking-[0.24em] text-accent">{type === 'anime' ? 'Anime' : 'Manga'}</p>
+            <h1 className="mt-1 font-display text-[1.75rem] font-semibold leading-tight sm:text-[2.125rem]">{series.title}</h1>
+            {series.alt_title && <p className="mt-0.5 text-[0.875rem] text-subtle">{series.alt_title}</p>}
+            <p className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-[0.875rem] text-muted">
               {series.year && <span>{series.year}</span>}
               {series.total && (
                 <span>
@@ -222,8 +222,8 @@ export default function Series() {
                 {tagged.length} {tagged.length === 1 ? 'post' : 'posts'} on Koma
               </span>
             </p>
-            {series.synopsis && <p className="mt-3 line-clamp-4 text-[15px] leading-relaxed text-soft">{series.synopsis}</p>}
-            {isError && !series.synopsis && <p className="mt-3 text-[13.5px] text-subtle">Details from AniList didn’t load.</p>}
+            {series.synopsis && <p className="mt-3 line-clamp-4 text-[0.9375rem] leading-relaxed text-soft">{series.synopsis}</p>}
+            {isError && !series.synopsis && <p className="mt-3 text-[0.8438rem] text-subtle">Details from AniList didn’t load.</p>}
             <div className="mt-4 flex flex-wrap gap-2">
               <Button to="/create-post" state={draft} size="sm">
                 <Feather size={15} /> Write about {unit} {next}

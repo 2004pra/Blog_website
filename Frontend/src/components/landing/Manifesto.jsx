@@ -49,7 +49,7 @@ export default function Manifesto() {
   return (
     <section
       id="manifesto"
-      className="mx-auto grid w-[min(1180px,100%)] scroll-mt-10 items-center gap-10 px-5 py-24 sm:py-36 lg:grid-cols-[1.25fr_1fr]"
+      className="mx-auto grid w-[min(73.75rem,100%)] scroll-mt-10 items-center gap-10 px-5 py-24 sm:py-36 lg:grid-cols-[1.25fr_1fr]"
     >
       <p
         ref={ref}
@@ -75,7 +75,7 @@ export default function Manifesto() {
           file="pose-sit"
           alt="Figure study, sitting cross-legged with a sword across the back"
           lit={lit}
-          height="h-[280px] sm:h-[400px]"
+          height="h-[17.5rem] sm:h-[25rem]"
         />
       </div>
     </section>

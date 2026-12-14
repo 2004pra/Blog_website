@@ -123,7 +123,7 @@ export default function Home() {
   if (params.get('t') === 'video') return <Navigate to="/videos" replace />;
 
   return (
-    <Page className="!max-w-[780px]">
+    <Page className="!max-w-[48.75rem]">
       {/* Phones: compact bar with plain underline tabs */}
       <MobileTopBar>
         <div className="flex px-2">
@@ -133,7 +133,7 @@ export default function Home() {
               type="button"
               onClick={() => pickTab(t.id)}
               className={cn(
-                '-mb-px border-b-2 px-3 py-2 text-[14px]',
+                '-mb-px border-b-2 px-3 py-2 text-[0.875rem]',
                 tab === t.id ? 'border-ember font-semibold text-text' : 'border-transparent text-muted'
               )}
             >
@@ -145,7 +145,7 @@ export default function Home() {
 
       {/* Chapter strip and the feed's two sections, set as type */}
       <header className="sticky top-0 z-20 -mx-4 hidden bg-bg px-4 pb-3 pt-7 sm:-mx-6 sm:px-6 md:block">
-        <div className="flex items-center gap-4 text-[11px] font-semibold uppercase tracking-[0.24em]">
+        <div className="flex items-center gap-4 text-[0.6875rem] font-semibold uppercase tracking-[0.24em]">
           <span className="text-accent">01 — Home</span>
           <span className="h-px flex-1 bg-line" />
           <span className="text-subtle">{stamp}</span>
@@ -157,7 +157,7 @@ export default function Home() {
               type="button"
               onClick={() => pickTab(t.id)}
               className={cn(
-                'relative pb-1.5 font-display text-[28px] leading-none transition-colors',
+                'relative pb-1.5 font-display text-[1.75rem] leading-none transition-colors',
                 tab === t.id ? 'text-text' : 'text-subtle hover:text-soft'
               )}
             >
@@ -165,13 +165,13 @@ export default function Home() {
               {tab === t.id && (
                 <motion.span
                   layoutId="feed-tab"
-                  className="absolute inset-x-0 bottom-0 h-[3px] bg-accent shadow-[0_0_10px_rgba(255,107,53,0.7)]"
+                  className="absolute inset-x-0 bottom-0 h-[0.1875rem] bg-accent shadow-[0_0_10px_rgba(255,107,53,0.7)]"
                   transition={{ type: 'spring', stiffness: 500, damping: 38 }}
                 />
               )}
             </button>
           ))}
-          <Link to="/videos" className="pb-1.5 font-display text-[28px] leading-none text-subtle transition-colors hover:text-accent">
+          <Link to="/videos" className="pb-1.5 font-display text-[1.75rem] leading-none text-subtle transition-colors hover:text-accent">
             Reels ↗
           </Link>
         </nav>
@@ -186,19 +186,19 @@ export default function Home() {
           <button
             type="button"
             onClick={openCreate}
-            className="min-w-0 flex-1 truncate text-left font-display text-[17px] font-medium text-subtle transition-colors hover:text-soft"
+            className="min-w-0 flex-1 truncate text-left font-display text-[1.0625rem] font-medium text-subtle transition-colors hover:text-soft"
           >
             What happened today, {user.username}?
           </button>
           <Link
             to="/create-post"
-            className="flex h-10 items-center gap-1.5 rounded-md border border-line px-3 text-[13.5px] font-semibold text-soft transition-colors hover:border-violet hover:text-violet"
+            className="flex h-10 items-center gap-1.5 rounded-md border border-line px-3 text-[0.8438rem] font-semibold text-soft transition-colors hover:border-violet hover:text-violet"
           >
             <Feather size={16} /> <span className="hidden sm:inline">Write</span>
           </Link>
           <Link
             to="/upload-video"
-            className="flex h-10 items-center gap-1.5 rounded-md border border-line px-3 text-[13.5px] font-semibold text-soft transition-colors hover:border-accent hover:text-accent"
+            className="flex h-10 items-center gap-1.5 rounded-md border border-line px-3 text-[0.8438rem] font-semibold text-soft transition-colors hover:border-accent hover:text-accent"
           >
             <Clapperboard size={16} /> <span className="hidden sm:inline">Film</span>
           </Link>
@@ -276,7 +276,7 @@ export default function Home() {
                   {newDay && (
                     <div className="mb-5 mt-8 flex items-center gap-4 first:mt-4">
                       <span className="h-px flex-1 bg-line" />
-                      <span className="font-display text-[14px] font-semibold uppercase tracking-[0.12em] text-muted">{day}</span>
+                      <span className="font-display text-[0.875rem] font-semibold uppercase tracking-[0.12em] text-muted">{day}</span>
                       <span className="h-px flex-1 bg-line" />
                     </div>
                   )}
@@ -288,7 +288,7 @@ export default function Home() {
             {visible.length < filtered.length ? (
               <LoadMore key={limit} onVisible={() => setLimit((n) => (n < filtered.length ? n + PAGE_SIZE : n))} />
             ) : (
-              <p className="py-12 text-center text-[13.5px] text-subtle">You’re all caught up.</p>
+              <p className="py-12 text-center text-[0.8438rem] text-subtle">You’re all caught up.</p>
             )}
           </>
         )}

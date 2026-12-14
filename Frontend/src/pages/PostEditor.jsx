@@ -215,8 +215,8 @@ function Editor({
                 className="flex items-center gap-3 rounded-xl border border-line bg-elevated px-3 py-2"
               >
                 <FileText size={16} className="shrink-0 text-ember-hi" />
-                <span className="min-w-0 flex-1 truncate text-[14px]">{file.name}</span>
-                <span className="shrink-0 text-[12px] text-subtle">{fileSize(file.size)}</span>
+                <span className="min-w-0 flex-1 truncate text-[0.875rem]">{file.name}</span>
+                <span className="shrink-0 text-[0.75rem] text-subtle">{fileSize(file.size)}</span>
                 <button
                   type="button"
                   onClick={() => removeFile(file.url)}
@@ -237,7 +237,7 @@ function Editor({
           rows={1}
           autoFocus
           placeholder="Title"
-          className="w-full resize-none bg-transparent font-display text-[34px] font-semibold leading-tight tracking-tight placeholder:text-subtle/60 focus:outline-none sm:text-[42px]"
+          className="w-full resize-none bg-transparent font-display text-[2.125rem] font-semibold leading-tight tracking-tight placeholder:text-subtle/60 focus:outline-none sm:text-[2.625rem]"
           onInput={(e) => {
             e.currentTarget.style.height = 'auto';
             e.currentTarget.style.height = `${e.currentTarget.scrollHeight}px`;
@@ -248,7 +248,7 @@ function Editor({
           value={content}
           onChange={(e) => setContent(e.target.value)}
           placeholder="Tell your story…"
-          className="min-h-[40dvh] w-full resize-none bg-transparent font-serif text-[21px] leading-[1.65] text-soft placeholder:text-subtle/60 focus:outline-none"
+          className="min-h-[40dvh] w-full resize-none bg-transparent font-serif text-[1.3125rem] leading-[1.65] text-soft placeholder:text-subtle/60 focus:outline-none"
           onInput={(e) => {
             e.currentTarget.style.height = 'auto';
             e.currentTarget.style.height = `${e.currentTarget.scrollHeight}px`;
@@ -289,16 +289,16 @@ function Editor({
           />
 
           {uploading > 0 && (
-            <span className="text-[13px] text-subtle">Uploading {uploading}…</span>
+            <span className="text-[0.8125rem] text-subtle">Uploading {uploading}…</span>
           )}
 
           {!editingId && mine.length > 0 && (
-            <label className="ml-auto flex items-center gap-2 text-[13px] text-muted">
+            <label className="ml-auto flex items-center gap-2 text-[0.8125rem] text-muted">
               Post to
               <select
                 value={communityId || ''}
                 onChange={(e) => setCommunityId(e.target.value || null)}
-                className="h-9 rounded-xl border border-line bg-elevated px-2.5 text-[13.5px] text-text focus:border-ember focus:outline-none"
+                className="h-9 rounded-xl border border-line bg-elevated px-2.5 text-[0.8438rem] text-text focus:border-ember focus:outline-none"
               >
                 <option value="">Your feed</option>
                 {mine.map((c) => (

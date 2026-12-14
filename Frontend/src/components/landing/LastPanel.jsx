@@ -54,14 +54,14 @@ export default function LastPanel() {
       <h2 className="mt-12 max-w-[14ch] font-display text-[clamp(2.6rem,5vw,4.5rem)] leading-[1] tracking-[-0.02em] text-[#f3e9df]">
         The last panel is <span className="text-accent">yours.</span>
       </h2>
-      <p className="mt-5 text-[16px] leading-[1.6] text-soft">Sign in with Google. Ten seconds, no forms.</p>
+      <p className="mt-5 text-[1rem] leading-[1.6] text-soft">Sign in with Google. Ten seconds, no forms.</p>
 
       <div className="mt-12 grid -rotate-1 grid-cols-3 gap-3 sm:gap-4 lg:grid-cols-[1fr_1.3fr_1fr_1.6fr]">
         {FRAMES.map((f, i) => (
           <div
             key={f.seed}
             aria-hidden="true"
-            className="relative h-[150px] overflow-hidden border border-accent/20 sm:h-[340px]"
+            className="relative h-[9.375rem] overflow-hidden border border-accent/20 sm:h-[21.25rem]"
           >
             <svg viewBox="0 0 100 120" preserveAspectRatio="none" className="absolute inset-0 h-full w-full">
               <g
@@ -87,7 +87,7 @@ export default function LastPanel() {
         ))}
 
         {/* The empty one, and it is the reader's */}
-        <div className="relative col-span-3 flex h-[260px] flex-col items-center justify-center border-2 border-dashed border-accent/70 px-6 text-center sm:h-[340px] lg:col-span-1">
+        <div className="relative col-span-3 flex h-[16.25rem] flex-col items-center justify-center border-2 border-dashed border-accent/70 px-6 text-center sm:h-[21.25rem] lg:col-span-1">
           {lit &&
             BURST.map((b, i) => (
               <span
@@ -102,7 +102,7 @@ export default function LastPanel() {
           </p>
           <Link
             to="/signup"
-            className="group mt-7 inline-flex h-12 items-center gap-2.5 rounded-full bg-accent px-7 text-[15px] font-medium text-on-accent shadow-[0_12px_40px_-12px_var(--c-glow)] transition-colors duration-200 hover:bg-accent-hi"
+            className="group mt-7 inline-flex h-12 items-center gap-2.5 rounded-full bg-accent px-7 text-[0.9375rem] font-medium text-on-accent shadow-[0_12px_40px_-0.75rem_var(--c-glow)] transition-colors duration-200 hover:bg-accent-hi"
           >
             Draw your first panel
             <ArrowRight size={16} className="transition-transform duration-200 group-hover:translate-x-0.5" />

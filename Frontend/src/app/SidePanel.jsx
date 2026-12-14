@@ -37,10 +37,10 @@ export default function SidePanel() {
   const tags = tagsFrom(posts, videos);
   const top = [...videos].sort((a, b) => Number(b.views || 0) - Number(a.views || 0))[0];
 
-  const heading = 'mb-3 flex items-center gap-3 text-[11px] font-semibold uppercase tracking-[0.24em] text-subtle';
+  const heading = 'mb-3 flex items-center gap-3 text-[0.6875rem] font-semibold uppercase tracking-[0.24em] text-subtle';
 
   return (
-    <aside className="sticky top-0 z-20 hidden h-dvh w-[304px] shrink-0 border-l border-line bg-bg xl:block">
+    <aside className="sticky top-0 z-20 hidden h-dvh w-[19rem] shrink-0 border-l border-line bg-bg xl:block">
       <div className="h-full overflow-y-auto px-5 pb-8 pt-7" data-lenis-prevent>
         <h2 className={heading}>
           Your people <span className="h-px flex-1 bg-line" />
@@ -54,7 +54,7 @@ export default function SidePanel() {
               Most watched <span className="h-px flex-1 bg-line" />
             </h3>
             <Link to={`/videos?v=${top.id}`} className="group flex gap-3.5">
-              <span className="relative block aspect-[9/16] rounded-lg w-[92px] shrink-0 overflow-hidden bg-elevated">
+              <span className="relative block aspect-[9/16] rounded-lg w-[5.75rem] shrink-0 overflow-hidden bg-elevated">
                 <SpoilerCover item={top}>
                   <img
                     src={videoThumbnail(top.video_url, THUMB.small)}
@@ -68,11 +68,11 @@ export default function SidePanel() {
                 </span>
               </span>
               <span className="min-w-0 pt-1">
-                <span className="block font-display text-[17px] leading-tight text-text group-hover:text-accent"><SafeTitle item={top} /></span>
-                <span className="mt-2 flex items-center gap-1.5 text-[13.5px] text-muted">
+                <span className="block font-display text-[1.0625rem] leading-tight text-text group-hover:text-accent"><SafeTitle item={top} /></span>
+                <span className="mt-2 flex items-center gap-1.5 text-[0.8438rem] text-muted">
                   <Eye size={14} /> {compact(top.views)} views
                 </span>
-                <span className="mt-0.5 block text-[13.5px] text-subtle">{top.username}</span>
+                <span className="mt-0.5 block text-[0.8438rem] text-subtle">{top.username}</span>
               </span>
             </Link>
           </section>
@@ -91,10 +91,10 @@ export default function SidePanel() {
                     to={`/search?q=${encodeURIComponent(t)}`}
                     className="group flex items-baseline gap-3 rounded-md px-2 py-1.5 transition-colors hover:bg-hover/60"
                   >
-                    <span className="w-6 text-[11px] font-semibold tabular-nums tracking-[0.15em] text-accent">
+                    <span className="w-6 text-[0.6875rem] font-semibold tabular-nums tracking-[0.15em] text-accent">
                       {String(i + 1).padStart(2, '0')}
                     </span>
-                    <span className="font-display text-[17px] font-medium leading-none text-soft group-hover:text-text">#{t}</span>
+                    <span className="font-display text-[1.0625rem] font-medium leading-none text-soft group-hover:text-text">#{t}</span>
                   </Link>
                 </li>
               ))}

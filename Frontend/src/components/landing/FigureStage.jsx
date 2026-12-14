@@ -105,7 +105,7 @@ export default function FigureStage({ className = 'relative' }) {
           <span
             key={p.file}
             aria-hidden="true"
-            className={`pointer-events-none absolute -translate-x-1/2 text-[10px] font-semibold uppercase tracking-[0.3em] text-accent transition-all duration-300 ${
+            className={`pointer-events-none absolute -translate-x-1/2 text-[0.625rem] font-semibold uppercase tracking-[0.3em] text-accent transition-all duration-300 ${
               hover === i ? 'translate-y-0 opacity-100' : 'translate-y-1 opacity-0'
             }`}
             style={{ left: `${(0.5 + p.x / SPAN) * 100}%`, bottom: `calc(${FLOOR * 100}% - 2.4rem)` }}

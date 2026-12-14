@@ -13,7 +13,7 @@ export default function TabBar() {
   const unread = useUnreadCount();
 
   const label = (text, active) => (
-    <span className={cn('text-[10.5px] leading-none', active ? 'font-semibold text-text' : 'text-subtle')}>
+    <span className={cn('text-[0.6562rem] leading-none', active ? 'font-semibold text-text' : 'text-subtle')}>
       {text}
     </span>
   );
@@ -29,7 +29,7 @@ export default function TabBar() {
           <Icon size={22} strokeWidth={isActive ? 2.3 : 1.8} className={isActive ? 'text-text' : 'text-subtle'} />
           {label(text, isActive)}
           {badge > 0 && (
-            <span className="pointer-events-none absolute left-1/2 top-1.5 ml-1.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-love px-1 text-[10px] font-bold leading-none text-white">
+            <span className="pointer-events-none absolute left-1/2 top-1.5 ml-1.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-love px-1 text-[0.625rem] font-bold leading-none text-white">
               {badge > 9 ? '9+' : badge}
             </span>
           )}
@@ -41,7 +41,7 @@ export default function TabBar() {
   return (
     <nav
       aria-label="Primary"
-      className="fixed inset-x-0 bottom-0 z-40 flex h-[calc(58px+env(safe-area-inset-bottom))] items-stretch border-t border-line bg-panel pb-[env(safe-area-inset-bottom)] md:hidden"
+      className="fixed inset-x-0 bottom-0 z-40 flex h-[calc(3.625rem+env(safe-area-inset-bottom))] items-stretch border-t border-line bg-panel pb-[env(safe-area-inset-bottom)] md:hidden"
     >
       {tab(isAuthed ? '/' : '/explore', 'Home', Home, { end: true })}
       {tab('/communities', 'Communities', Users)}

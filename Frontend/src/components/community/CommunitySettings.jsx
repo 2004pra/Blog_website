@@ -24,7 +24,7 @@ const TABS = [
 ];
 
 const field =
-  'w-full rounded-xl border border-line bg-elevated px-3.5 py-2.5 text-[14.5px] focus:border-ember focus:outline-none';
+  'w-full rounded-xl border border-line bg-elevated px-3.5 py-2.5 text-[0.9062rem] focus:border-ember focus:outline-none';
 
 export default function CommunitySettings({ community, open, onClose }) {
   const update = useUpdateCommunity(community.slug);
@@ -99,7 +99,7 @@ export default function CommunitySettings({ community, open, onClose }) {
               key={key}
               type="button"
               onClick={() => setTab(key)}
-              className={`-mb-px shrink-0 border-b-2 px-3 py-3 text-[13.5px] font-semibold transition ${
+              className={`-mb-px shrink-0 border-b-2 px-3 py-3 text-[0.8438rem] font-semibold transition ${
                 tab === key
                   ? 'border-ember text-text'
                   : 'border-transparent text-muted hover:text-text'
@@ -122,7 +122,7 @@ export default function CommunitySettings({ community, open, onClose }) {
                 maxLength={40}
                 className={`mt-1.5 h-11 ${field}`}
               />
-              <span className="mt-1 block text-[12px] text-subtle">
+              <span className="mt-1 block text-[0.75rem] text-subtle">
                 The link stays /communities/{community.slug} whatever you rename it to.
               </span>
             </label>
@@ -148,7 +148,7 @@ export default function CommunitySettings({ community, open, onClose }) {
                 placeholder="Shown on the join screen, before the questions."
                 className={`mt-1.5 resize-none ${field}`}
               />
-              <span className="mt-1 block text-[12px] text-subtle">{rules.length}/1000</span>
+              <span className="mt-1 block text-[0.75rem] text-subtle">{rules.length}/1000</span>
             </label>
 
             <div>
@@ -173,7 +173,7 @@ export default function CommunitySettings({ community, open, onClose }) {
 
         {tab === 'tags' && (
           <>
-            <p className="text-[13.5px] leading-relaxed text-muted">
+            <p className="text-[0.8438rem] leading-relaxed text-muted">
               Tags are this community&apos;s own labels. A join answer can hand one out
               automatically, and you can add or remove them on any member later. They show on a
               member&apos;s Koma profile.
@@ -216,7 +216,7 @@ export default function CommunitySettings({ community, open, onClose }) {
             </Button>
 
             {tags.length === 0 && (
-              <p className="text-[13px] text-subtle">
+              <p className="text-[0.8125rem] text-subtle">
                 Deleting a tag also takes it off every member who had it.
               </p>
             )}
@@ -225,7 +225,7 @@ export default function CommunitySettings({ community, open, onClose }) {
 
         {tab === 'questions' && (
           <>
-            <p className="text-[13.5px] leading-relaxed text-muted">
+            <p className="text-[0.8438rem] leading-relaxed text-muted">
               Everyone answers the same questions on the way in. Point an answer at a tag and
               whoever picks it gets that tag.
             </p>
@@ -233,7 +233,7 @@ export default function CommunitySettings({ community, open, onClose }) {
             {questions.map((question, qi) => (
               <div key={question.id} className="rounded-xl border border-line bg-elevated p-3.5">
                 <div className="flex items-start gap-2">
-                  <span className="mt-2.5 text-[12px] font-semibold text-subtle">Q{qi + 1}</span>
+                  <span className="mt-2.5 text-[0.75rem] font-semibold text-subtle">Q{qi + 1}</span>
                   <input
                     value={question.prompt}
                     onChange={(e) => patchQuestion(question.id, { prompt: e.target.value })}
@@ -257,12 +257,12 @@ export default function CommunitySettings({ community, open, onClose }) {
                   <select
                     value={question.type}
                     onChange={(e) => patchQuestion(question.id, { type: e.target.value })}
-                    className="h-9 rounded-xl border border-line bg-surface px-2.5 text-[13px] focus:border-ember focus:outline-none"
+                    className="h-9 rounded-xl border border-line bg-surface px-2.5 text-[0.8125rem] focus:border-ember focus:outline-none"
                   >
                     <option value="choice">Pick one</option>
                     <option value="text">Written answer</option>
                   </select>
-                  <label className="flex items-center gap-2 text-[13px] text-muted">
+                  <label className="flex items-center gap-2 text-[0.8125rem] text-muted">
                     <input
                       type="checkbox"
                       checked={question.required !== false}
@@ -291,7 +291,7 @@ export default function CommunitySettings({ community, open, onClose }) {
                           onChange={(e) =>
                             patchOption(question.id, option.id, { tag_id: e.target.value || null })
                           }
-                          className="h-9 shrink-0 rounded-xl border border-line bg-surface px-2 text-[13px] focus:border-ember focus:outline-none"
+                          className="h-9 shrink-0 rounded-xl border border-line bg-surface px-2 text-[0.8125rem] focus:border-ember focus:outline-none"
                         >
                           <option value="">No tag</option>
                           {tags
@@ -346,7 +346,7 @@ export default function CommunitySettings({ community, open, onClose }) {
             </Button>
 
             {tags.length === 0 && (
-              <p className="text-[13px] text-subtle">
+              <p className="text-[0.8125rem] text-subtle">
                 Add some tags first if you want answers to hand them out.
               </p>
             )}

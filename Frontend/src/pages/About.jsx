@@ -56,11 +56,11 @@ export default function About() {
 
       <Reveal>
         <div className="border-b border-line pb-10">
-          <p className="text-[11px] font-semibold uppercase tracking-[0.12em] text-subtle">About Koma</p>
+          <p className="text-[0.6875rem] font-semibold uppercase tracking-[0.12em] text-subtle">About Koma</p>
           <h2 className="mt-3 max-w-xl text-[clamp(1.75rem,4vw,2.5rem)] leading-[1.15]">
             A place to put stories and video blogs where people will actually read them.
           </h2>
-          <p className="mt-4 max-w-lg text-[15px] leading-relaxed text-muted">
+          <p className="mt-4 max-w-lg text-[0.9375rem] leading-relaxed text-muted">
             Koma is a social app for sharing thoughts as written stories and video blogs. It is still
             being built, with more coming.
           </p>
@@ -77,13 +77,13 @@ export default function About() {
         {SECTIONS.map(({ icon: Icon, title, items }, i) => (
           <Reveal key={title} delay={i * 0.04}>
             <section className="pt-9">
-              <h3 className="flex items-center gap-2 text-[19px]">
+              <h3 className="flex items-center gap-2 text-[1.1875rem]">
                 <Icon size={17} className="text-subtle" />
                 {title}
               </h3>
               <ul className="mt-2.5 space-y-1.5">
                 {items.map((item) => (
-                  <li key={item} className="text-[14.5px] leading-relaxed text-muted">
+                  <li key={item} className="text-[0.9062rem] leading-relaxed text-muted">
                     {item}
                   </li>
                 ))}
@@ -96,7 +96,7 @@ export default function About() {
       <Reveal>
         <div className="mt-10 flex flex-col gap-4 border-t border-line pt-8 sm:flex-row sm:items-center">
           <Mail size={17} className="text-subtle" />
-          <div className="flex-1 text-[14.5px] text-muted">
+          <div className="flex-1 text-[0.9062rem] text-muted">
             Report something:{' '}
             <a href="mailto:support@koma.app" className="text-ember hover:underline">support@koma.app</a>
             <br />

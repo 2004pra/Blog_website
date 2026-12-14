@@ -372,14 +372,14 @@ export default function MusicProvider({ children }) {
           sizes (only its classes change), so the song never restarts. */}
       <div
         data-music
-        className={`fixed bottom-[calc(76px+env(safe-area-inset-bottom))] right-3 z-[70] overflow-hidden border border-accent/30 bg-[#16110e]/95 shadow-[0_18px_50px_-12px_rgba(0,0,0,0.8),0_0_40px_-16px_rgba(255,107,53,0.6)] backdrop-blur-md transition-[opacity,transform] duration-300 md:bottom-4 md:right-4 ${
-          mini ? 'flex w-[264px] items-center gap-2.5 rounded-full p-1.5 pr-2' : `flex flex-col rounded-[6px] ${showList ? 'w-[260px]' : 'w-[220px]'}`
+        className={`fixed bottom-[calc(4.75rem+env(safe-area-inset-bottom))] right-3 z-[70] overflow-hidden border border-accent/30 bg-[#16110e]/95 shadow-[0_18px_50px_-0.75rem_rgba(0,0,0,0.8),0_0_40px_-1rem_rgba(255,107,53,0.6)] backdrop-blur-md transition-[opacity,transform] duration-300 md:bottom-4 md:right-4 ${
+          mini ? 'flex w-[16.5rem] items-center gap-2.5 rounded-full p-1.5 pr-2' : `flex flex-col rounded-[0.375rem] ${showList ? 'w-[16.25rem]' : 'w-[13.75rem]'}`
         } ${open ? 'translate-y-0 opacity-100' : 'pointer-events-none invisible translate-y-3 opacity-0'}`}
         aria-hidden={!open}
       >
         {!mini && (
           <div className="flex items-center gap-2 px-3 pb-2 pt-3">
-            <span className="text-[10px] font-semibold uppercase tracking-[0.24em] text-accent">Now playing</span>
+            <span className="text-[0.625rem] font-semibold uppercase tracking-[0.24em] text-accent">Now playing</span>
             {uid && (
               <button
                 type="button"
@@ -407,10 +407,10 @@ export default function MusicProvider({ children }) {
         {mini ? (
           <>
             <div className="min-w-0 flex-1">
-              <p className="truncate text-[12px] font-medium leading-tight text-soft" title={title}>
+              <p className="truncate text-[0.75rem] font-medium leading-tight text-soft" title={title}>
                 {title || 'Loading…'}
               </p>
-              <p className="truncate text-[10px] leading-tight text-subtle">
+              <p className="truncate text-[0.625rem] leading-tight text-subtle">
                 {muted && playing ? 'Tap anywhere for sound' : 'on YouTube'}
               </p>
             </div>
@@ -426,10 +426,10 @@ export default function MusicProvider({ children }) {
           </>
         ) : (
           <>
-            <p className="truncate px-3 pt-2.5 text-[13px] font-medium text-soft" title={title}>
+            <p className="truncate px-3 pt-2.5 text-[0.8125rem] font-medium text-soft" title={title}>
               {title || 'Loading…'}
             </p>
-            {muted && playing && <p className="px-3 text-[11px] text-accent">Tap anywhere for sound</p>}
+            {muted && playing && <p className="px-3 text-[0.6875rem] text-accent">Tap anywhere for sound</p>}
             <div className="flex items-center justify-center gap-2 pb-3 pt-1.5">
               <button type="button" onClick={prev} aria-label="Previous song" className={btn}>
                 <SkipBack size={15} />
@@ -463,13 +463,13 @@ function SongList({ songs, current, pick, onChoose, onAdd, onRemove, btn }) {
             <button
               type="button"
               onClick={() => onChoose(t.id)}
-              className={`min-w-0 flex-1 truncate rounded px-2 py-1.5 text-left text-[12px] transition-colors hover:bg-accent/10 ${
+              className={`min-w-0 flex-1 truncate rounded px-2 py-1.5 text-left text-[0.75rem] transition-colors hover:bg-accent/10 ${
                 t.id === current ? 'text-accent' : 'text-soft'
               }`}
               title={t.title || 'YouTube song'}
             >
               {t.title || 'YouTube song'}
-              {t.id === pick && <span className="ml-1.5 text-[10px] text-subtle">· starts first</span>}
+              {t.id === pick && <span className="ml-1.5 text-[0.625rem] text-subtle">· starts first</span>}
             </button>
             {t.mine && (
               <button type="button" onClick={() => onRemove(t.id)} aria-label="Remove song" className="shrink-0 p-1 text-subtle hover:text-text">
@@ -491,7 +491,7 @@ function SongList({ songs, current, pick, onChoose, onAdd, onRemove, btn }) {
           onChange={(e) => setLink(e.target.value)}
           placeholder="Paste a YouTube link"
           aria-label="YouTube link"
-          className="min-w-0 flex-1 rounded bg-black/40 px-2 py-1.5 text-[12px] text-text outline-none placeholder:text-subtle focus:ring-1 focus:ring-accent"
+          className="min-w-0 flex-1 rounded bg-black/40 px-2 py-1.5 text-[0.75rem] text-text outline-none placeholder:text-subtle focus:ring-1 focus:ring-accent"
         />
         <button type="submit" aria-label="Add song" className={btn}>
           <Plus size={14} />

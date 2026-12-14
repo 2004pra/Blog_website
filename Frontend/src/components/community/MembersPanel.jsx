@@ -56,8 +56,8 @@ function ManageMember({ community, member, open, onClose }) {
         <div className="flex items-center gap-3">
           <Avatar name={member.username} src={member.profile_pic_url} size={48} />
           <div className="min-w-0">
-            <p className="truncate text-[16px] font-bold">{member.username}</p>
-            <p className="text-[13px] text-subtle">Joined {timeAgo(member.joined_at)}</p>
+            <p className="truncate text-[1rem] font-bold">{member.username}</p>
+            <p className="text-[0.8125rem] text-subtle">Joined {timeAgo(member.joined_at)}</p>
           </div>
           <span className="ml-auto">
             <RoleBadge role={member.role} />
@@ -67,7 +67,7 @@ function ManageMember({ community, member, open, onClose }) {
         <div>
           <span className="eyebrow">Tags</span>
           {(community.tags || []).length === 0 ? (
-            <p className="mt-1.5 text-[13px] text-subtle">
+            <p className="mt-1.5 text-[0.8125rem] text-subtle">
               This community has no tags yet — add some in settings.
             </p>
           ) : (
@@ -94,8 +94,8 @@ function ManageMember({ community, member, open, onClose }) {
             <dl className="mt-2 space-y-2.5">
               {member.answers.map((answer) => (
                 <div key={answer.question_id} className="rounded-xl border border-line bg-elevated p-3">
-                  <dt className="text-[12.5px] font-semibold text-subtle">{answer.prompt}</dt>
-                  <dd className="mt-0.5 text-[14px] text-soft">{answer.value}</dd>
+                  <dt className="text-[0.7812rem] font-semibold text-subtle">{answer.prompt}</dt>
+                  <dd className="mt-0.5 text-[0.875rem] text-soft">{answer.value}</dd>
                 </div>
               ))}
             </dl>
@@ -179,7 +179,7 @@ export default function MembersPanel({ community }) {
 
   return (
     <div>
-      <p className="mb-3 px-1 text-[13px] text-subtle">
+      <p className="mb-3 px-1 text-[0.8125rem] text-subtle">
         {members.length} {members.length === 1 ? 'member' : 'members'}
       </p>
 
@@ -199,7 +199,7 @@ export default function MembersPanel({ community }) {
                   <div className="flex flex-wrap items-center gap-2">
                     <Link
                       to={self ? '/profile' : `/users/${member.user_id}`}
-                      className="truncate text-[15px] font-bold hover:text-ember"
+                      className="truncate text-[0.9375rem] font-bold hover:text-ember"
                     >
                       {member.username}
                     </Link>
@@ -222,10 +222,10 @@ export default function MembersPanel({ community }) {
 
       {canModerate && banned.length > 0 && (
         <div className="mt-7">
-          <h3 className="mb-1 flex items-center gap-2 text-[15px] font-bold">
+          <h3 className="mb-1 flex items-center gap-2 text-[0.9375rem] font-bold">
             <Gavel size={15} className="text-love" /> Banned
           </h3>
-          <p className="mb-3 text-[13px] text-subtle">
+          <p className="mb-3 text-[0.8125rem] text-subtle">
             {isOwner
               ? 'Lifting a ban sends them back through the join questions.'
               : 'Only the owner can lift a ban.'}
@@ -238,9 +238,9 @@ export default function MembersPanel({ community }) {
               >
                 <Avatar name={member.username} src={member.profile_pic_url} size={38} />
                 <div className="min-w-0 flex-1">
-                  <p className="truncate text-[14.5px] font-semibold">{member.username}</p>
+                  <p className="truncate text-[0.9062rem] font-semibold">{member.username}</p>
                   {member.reason && (
-                    <p className="truncate text-[12.5px] text-subtle">{member.reason}</p>
+                    <p className="truncate text-[0.7812rem] text-subtle">{member.reason}</p>
                   )}
                 </div>
                 {isOwner && (

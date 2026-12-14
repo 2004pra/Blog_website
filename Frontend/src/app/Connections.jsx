@@ -16,7 +16,7 @@ function Row({ person, avatars }) {
       <span className="rounded-full block shrink-0">
         <Avatar name={person.username} src={person.profile_pic_url || avatars[person.user_id]} size={38} />
       </span>
-      <span className="min-w-0 flex-1 truncate text-[16px] font-medium text-soft group-hover:text-text">
+      <span className="min-w-0 flex-1 truncate text-[1rem] font-medium text-soft group-hover:text-text">
         {person.username}
       </span>
     </Link>
@@ -27,7 +27,7 @@ function Group({ label, people, avatars }) {
   if (!people.length) return null;
   return (
     <div className="mb-3">
-      <h3 className="mb-1 px-2 text-[12.5px] font-semibold text-muted">
+      <h3 className="mb-1 px-2 text-[0.7812rem] font-semibold text-muted">
         {label} <span className="text-subtle">· {people.length}</span>
       </h3>
       {people.map((p) => (
@@ -46,7 +46,7 @@ export default function Connections() {
 
   if (!isAuthed) {
     return (
-      <p className="px-2 py-2 text-[15px] leading-relaxed text-muted">
+      <p className="px-2 py-2 text-[0.9375rem] leading-relaxed text-muted">
         <Link to="/login" className="font-semibold text-ember hover:underline">Log in</Link> to see the people you follow.
       </p>
     );
@@ -64,7 +64,7 @@ export default function Connections() {
   const followers = data?.followers || [];
   if (!following.length && !followers.length) {
     return (
-      <p className="px-2 py-2 text-[15px] leading-relaxed text-muted">
+      <p className="px-2 py-2 text-[0.9375rem] leading-relaxed text-muted">
         Nobody yet. Follow someone from their profile and they show up here.
       </p>
     );

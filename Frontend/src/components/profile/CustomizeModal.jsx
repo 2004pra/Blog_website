@@ -5,7 +5,7 @@ import { ACCENTS, FRAMES, LAYOUTS, accentHex } from '../../profile/style.js';
 import { youtubeId } from '../../music/tracks.js';
 import { useMusic } from '../../music/context.js';
 
-const label = 'text-[11px] font-semibold uppercase tracking-[0.18em] text-subtle';
+const label = 'text-[0.6875rem] font-semibold uppercase tracking-[0.18em] text-subtle';
 
 /* Dressing your own profile. Every change shows on the page behind the
    sheet straight away (through `onChange`); nothing is kept until Save. */
@@ -38,9 +38,9 @@ export default function CustomizeModal({ open, onClose, draft, onChange, bio, on
             onChange={(e) => onBio(e.target.value.slice(0, 200))}
             rows={2}
             placeholder="One line about you. It sits under your name like a volume's subtitle."
-            className="mt-2.5 w-full resize-none rounded-md border border-line bg-elevated px-3 py-2.5 font-display text-[18px] leading-snug placeholder:font-sans placeholder:text-[13px] placeholder:text-subtle focus:border-[var(--pa)] focus:outline-none"
+            className="mt-2.5 w-full resize-none rounded-md border border-line bg-elevated px-3 py-2.5 font-display text-[1.125rem] leading-snug placeholder:font-sans placeholder:text-[0.8125rem] placeholder:text-subtle focus:border-[var(--pa)] focus:outline-none"
           />
-          <p className="mt-1 text-right text-[11px] text-subtle">{bio.length}/200</p>
+          <p className="mt-1 text-right text-[0.6875rem] text-subtle">{bio.length}/200</p>
         </section>
 
         {/* Accent */}
@@ -81,10 +81,10 @@ export default function CustomizeModal({ open, onClose, draft, onChange, bio, on
                 }`}
               >
                 <span className="pf-panel block h-14 w-full" />
-                <span className={`mt-2.5 block text-[13px] font-semibold ${draft.frame === id ? 'text-[var(--pa)]' : ''}`}>
+                <span className={`mt-2.5 block text-[0.8125rem] font-semibold ${draft.frame === id ? 'text-[var(--pa)]' : ''}`}>
                   {f.label}
                 </span>
-                <span className="block text-[11px] leading-snug text-subtle">{f.hint}</span>
+                <span className="block text-[0.6875rem] leading-snug text-subtle">{f.hint}</span>
               </button>
             ))}
           </div>
@@ -104,8 +104,8 @@ export default function CustomizeModal({ open, onClose, draft, onChange, bio, on
                   draft.layout === id ? 'bg-[var(--pa)] text-[#140b06]' : 'text-soft hover:bg-hover'
                 }`}
               >
-                <span className="block text-[13px] font-semibold">{l.label}</span>
-                <span className={`block text-[11px] ${draft.layout === id ? 'opacity-75' : 'text-subtle'}`}>{l.hint}</span>
+                <span className="block text-[0.8125rem] font-semibold">{l.label}</span>
+                <span className={`block text-[0.6875rem] ${draft.layout === id ? 'opacity-75' : 'text-subtle'}`}>{l.hint}</span>
               </button>
             ))}
           </div>
@@ -117,7 +117,7 @@ export default function CustomizeModal({ open, onClose, draft, onChange, bio, on
           <select
             value={draft.pinned || ''}
             onChange={(e) => set({ pinned: e.target.value || null })}
-            className="mt-2.5 h-11 w-full rounded-md border border-line bg-elevated px-3 text-[14px] focus:border-[var(--pa)] focus:outline-none"
+            className="mt-2.5 h-11 w-full rounded-md border border-line bg-elevated px-3 text-[0.875rem] focus:border-[var(--pa)] focus:outline-none"
           >
             <option value="">Nothing pinned</option>
             {posts.map((p) => (
@@ -126,7 +126,7 @@ export default function CustomizeModal({ open, onClose, draft, onChange, bio, on
               </option>
             ))}
           </select>
-          <p className="mt-1.5 text-[12px] text-subtle">Your best story, first thing anyone sees.</p>
+          <p className="mt-1.5 text-[0.75rem] text-subtle">Your best story, first thing anyone sees.</p>
         </section>
 
         {/* Song */}
@@ -139,7 +139,7 @@ export default function CustomizeModal({ open, onClose, draft, onChange, bio, on
                 value={songText}
                 onChange={(e) => onSong(e.target.value)}
                 placeholder="Paste a YouTube link"
-                className={`h-11 w-full rounded-md border bg-elevated pl-9 pr-3 text-[14px] focus:outline-none ${
+                className={`h-11 w-full rounded-md border bg-elevated pl-9 pr-3 text-[0.875rem] focus:outline-none ${
                   songOk ? 'border-line focus:border-[var(--pa)]' : 'border-love'
                 }`}
               />
@@ -155,21 +155,21 @@ export default function CustomizeModal({ open, onClose, draft, onChange, bio, on
               <Play size={16} />
             </button>
           </div>
-          <p className={`mt-1.5 text-[12px] ${songOk ? 'text-subtle' : 'text-love'}`}>
+          <p className={`mt-1.5 text-[0.75rem] ${songOk ? 'text-subtle' : 'text-love'}`}>
             {songOk ? 'Plays for whoever opens your profile.' : 'That doesn’t look like a YouTube link.'}
           </p>
         </section>
       </div>
 
       <div className="sticky bottom-0 flex items-center justify-end gap-2 border-t border-line bg-surface px-5 py-3.5">
-        <button type="button" onClick={onClose} className="h-10 rounded-md px-4 text-[14px] font-semibold text-muted hover:text-text">
+        <button type="button" onClick={onClose} className="h-10 rounded-md px-4 text-[0.875rem] font-semibold text-muted hover:text-text">
           Cancel
         </button>
         <button
           type="button"
           onClick={onSave}
           disabled={saving || !songOk}
-          className="flex h-10 items-center gap-2 rounded-md bg-[var(--pa)] px-5 text-[14px] font-semibold text-[#140b06] transition-opacity hover:opacity-90 disabled:opacity-50"
+          className="flex h-10 items-center gap-2 rounded-md bg-[var(--pa)] px-5 text-[0.875rem] font-semibold text-[#140b06] transition-opacity hover:opacity-90 disabled:opacity-50"
         >
           {saving && <Loader2 size={15} className="animate-spin" />} Save
         </button>

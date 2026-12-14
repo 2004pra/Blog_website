@@ -75,8 +75,8 @@ export default function JoinScreening({ community, open, onClose }) {
           <div className="flex items-center gap-3">
             <Avatar name={community.name} src={community.avatar_url} size={44} />
             <div className="min-w-0">
-              <h3 className="truncate text-[17px] font-bold">{community.name}</h3>
-              <p className="text-[13px] text-subtle">No questions to answer — join and start posting.</p>
+              <h3 className="truncate text-[1.0625rem] font-bold">{community.name}</h3>
+              <p className="text-[0.8125rem] text-subtle">No questions to answer — join and start posting.</p>
             </div>
           </div>
         )}
@@ -86,13 +86,13 @@ export default function JoinScreening({ community, open, onClose }) {
             <div className="flex items-center gap-3">
               <Avatar name={community.name} src={community.avatar_url} size={44} />
               <div className="min-w-0">
-                <h3 className="truncate text-[17px] font-bold">{community.name}</h3>
-                <p className="text-[13px] text-subtle">Read this before you join</p>
+                <h3 className="truncate text-[1.0625rem] font-bold">{community.name}</h3>
+                <p className="text-[0.8125rem] text-subtle">Read this before you join</p>
               </div>
             </div>
             <div className="mt-4 flex gap-2.5 rounded-xl border border-line bg-elevated p-3.5">
               <ScrollText size={16} className="mt-0.5 shrink-0 text-ember-hi" />
-              <p className="whitespace-pre-line text-[14.5px] leading-relaxed text-soft">
+              <p className="whitespace-pre-line text-[0.9062rem] leading-relaxed text-soft">
                 {community.rules}
               </p>
             </div>
@@ -105,9 +105,9 @@ export default function JoinScreening({ community, open, onClose }) {
               Question {steps.filter((s) => s.kind === 'question').indexOf(step) + 1} of{' '}
               {questions.length}
             </p>
-            <h3 className="mt-1.5 text-[18px] font-bold leading-snug">{question.prompt}</h3>
+            <h3 className="mt-1.5 text-[1.125rem] font-bold leading-snug">{question.prompt}</h3>
             {!question.required && (
-              <p className="mt-1 text-[12.5px] text-subtle">Optional — you can skip this.</p>
+              <p className="mt-1 text-[0.7812rem] text-subtle">Optional — you can skip this.</p>
             )}
 
             {question.type === 'choice' ? (
@@ -132,7 +132,7 @@ export default function JoinScreening({ community, open, onClose }) {
                       >
                         {picked && <Check size={12} strokeWidth={3} />}
                       </span>
-                      <span className="min-w-0 flex-1 text-[15px]">{option.label}</span>
+                      <span className="min-w-0 flex-1 text-[0.9375rem]">{option.label}</span>
                       {/* Say up front which tag this answer earns. */}
                       {option.tag_id && tagLabels[option.tag_id] && (
                         <TagChip label={tagLabels[option.tag_id]} />
@@ -149,7 +149,7 @@ export default function JoinScreening({ community, open, onClose }) {
                 rows={4}
                 autoFocus
                 placeholder="Your answer…"
-                className="mt-4 w-full resize-none rounded-xl border border-line bg-elevated px-3.5 py-2.5 text-[15px] leading-relaxed focus:border-ember focus:outline-none"
+                className="mt-4 w-full resize-none rounded-xl border border-line bg-elevated px-3.5 py-2.5 text-[0.9375rem] leading-relaxed focus:border-ember focus:outline-none"
               />
             )}
           </div>

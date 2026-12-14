@@ -45,7 +45,7 @@ export default function VideoCard({ video, index = 0, compactLayout = false }) {
           </SpoilerCover>
         </span>
         <span className="min-w-0 py-0.5">
-          <span className="line-clamp-2 font-display text-[14.5px] font-medium leading-snug"><SafeTitle item={video} /></span>
+          <span className="line-clamp-2 font-display text-[0.9062rem] font-medium leading-snug"><SafeTitle item={video} /></span>
           <span className="mt-1 block text-xs text-subtle">{video.username}</span>
           <span className="block text-xs text-subtle">
             {compact(video.views)} views · {timeAgo(video.created_at)}
@@ -82,7 +82,7 @@ export default function VideoCard({ video, index = 0, compactLayout = false }) {
           <span className="absolute inset-0 m-auto flex h-14 w-14 scale-75 items-center justify-center rounded-full bg-white/90 text-black opacity-0 shadow-xl transition-all duration-300 group-hover:scale-100 group-hover:opacity-100">
             <Play size={22} fill="currentColor" className="ml-0.5" />
           </span>
-          <span className="absolute left-3 top-3 rounded-full bg-black/70 px-2.5 py-1 text-[11px] font-semibold text-white">
+          <span className="absolute left-3 top-3 rounded-full bg-black/70 px-2.5 py-1 text-[0.6875rem] font-semibold text-white">
             {compact(video.views)} views
           </span>
         </motion.div>
@@ -96,10 +96,10 @@ export default function VideoCard({ video, index = 0, compactLayout = false }) {
             <Avatar name={video.username} src={video.profile_pic_url} size={38} />
           </Link>
           <div className="min-w-0">
-            <h3 className="line-clamp-2 font-display text-[16px] font-semibold leading-snug transition-colors group-hover:text-ember">
+            <h3 className="line-clamp-2 font-display text-[1rem] font-semibold leading-snug transition-colors group-hover:text-ember">
               <SafeTitle item={video} />
             </h3>
-            <p className="mt-0.5 text-[13px] text-muted">
+            <p className="mt-0.5 text-[0.8125rem] text-muted">
               {video.username} · {timeAgo(video.created_at)}
             </p>
             <CommunityTag communityId={video.community_id} className="mt-1.5" />

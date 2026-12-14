@@ -99,7 +99,7 @@ export default function Watch() {
             key={video.id}
             initial={{ opacity: 0, y: 8 }}
             animate={{ opacity: 1, y: 0 }}
-            className="mt-6 font-display text-2xl font-semibold leading-tight tracking-tight sm:text-[28px]"
+            className="mt-6 font-display text-2xl font-semibold leading-tight tracking-tight sm:text-[1.75rem]"
           >
             {locked ? 'Hidden until you’ve seen it' : video.title}
           </motion.h1>
@@ -121,7 +121,7 @@ export default function Watch() {
               <button
                 type="button"
                 onClick={() => shareLink(`/watch/${video.id}`, video.title)}
-                className="inline-flex h-11 items-center gap-2 rounded-full px-4 text-[15px] font-semibold text-muted transition-colors hover:bg-hover hover:text-text"
+                className="inline-flex h-11 items-center gap-2 rounded-full px-4 text-[0.9375rem] font-semibold text-muted transition-colors hover:bg-hover hover:text-text"
               >
                 <Share2 size={18} /> Share
               </button>
@@ -140,7 +140,7 @@ export default function Watch() {
             </p>
             <p
               className={cn(
-                'mt-1.5 whitespace-pre-line text-[15px] leading-relaxed text-soft',
+                'mt-1.5 whitespace-pre-line text-[0.9375rem] leading-relaxed text-soft',
                 !descOpen && 'line-clamp-2'
               )}
             >

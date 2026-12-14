@@ -12,10 +12,10 @@ function StoryPanelBody({ post, n, big = false, pinned = false, onOpen, classNam
     <button
       type="button"
       onClick={() => onOpen(post)}
-      className={`pf-panel group flex h-full min-h-[150px] w-full flex-col overflow-hidden text-left ${className}`}
+      className={`pf-panel group flex h-full min-h-[9.375rem] w-full flex-col overflow-hidden text-left ${className}`}
     >
       {url && (
-        <span className={`block w-full shrink-0 overflow-hidden bg-elevated ${big || pinned ? 'h-[45%] min-h-[120px]' : 'h-[42%]'}`}>
+        <span className={`block w-full shrink-0 overflow-hidden bg-elevated ${big || pinned ? 'h-[45%] min-h-[7.5rem]' : 'h-[42%]'}`}>
           <img src={url} alt="" loading="lazy" className="h-full w-full object-cover" />
         </span>
       )}
@@ -30,19 +30,19 @@ function StoryPanelBody({ post, n, big = false, pinned = false, onOpen, classNam
         </span>
         <span
           className={`mt-1.5 font-display font-semibold leading-[1.15] text-text [overflow-wrap:anywhere] ${
-            big || pinned ? 'text-[24px] sm:text-[28px]' : 'text-[18px]'
+            big || pinned ? 'text-[1.5rem] sm:text-[1.75rem]' : 'text-[1.125rem]'
           }`}
         >
           {post.title}
         </span>
         <span
-          className={`mt-2 min-h-0 overflow-hidden text-[14px] leading-relaxed text-muted [overflow-wrap:anywhere] ${
+          className={`mt-2 min-h-0 overflow-hidden text-[0.875rem] leading-relaxed text-muted [overflow-wrap:anywhere] ${
             big || pinned ? 'line-clamp-5' : url ? 'line-clamp-1' : 'line-clamp-3'
           }`}
         >
           {post.content}
         </span>
-        <span className="mt-auto flex items-center gap-3 pt-3 text-[12px] text-subtle">
+        <span className="mt-auto flex items-center gap-3 pt-3 text-[0.75rem] text-subtle">
           <span>{timeAgo(post.created_at)}</span>
           {post.likes > 0 && (
             <span className="flex items-center gap-1">
@@ -69,13 +69,13 @@ export default function StoryPanel(props) {
     <button
       type="button"
       onClick={() => props.onOpen(props.post)}
-      className={`pf-panel flex h-full min-h-[150px] w-full flex-col items-center justify-center gap-2 p-4 text-center ${props.className || ''}`}
+      className={`pf-panel flex h-full min-h-[9.375rem] w-full flex-col items-center justify-center gap-2 p-4 text-center ${props.className || ''}`}
     >
-      {s.image && <img src={s.image} alt="" className="h-16 w-12 rounded-md object-cover opacity-60 blur-[1px]" />}
-      <span className="flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-[0.24em] text-[var(--pa)]">
+      {s.image && <img src={s.image} alt="" className="h-16 w-12 rounded-md object-cover opacity-60 blur-[0.0625rem]" />}
+      <span className="flex items-center gap-1.5 text-[0.6875rem] font-semibold uppercase tracking-[0.24em] text-[var(--pa)]">
         <EyeOff size={13} /> Spoiler
       </span>
-      <span className="text-[14px] text-muted">
+      <span className="text-[0.875rem] text-muted">
         {s.title} · {unitShort(s.type)} {s.n}
       </span>
     </button>

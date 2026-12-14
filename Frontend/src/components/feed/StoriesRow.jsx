@@ -17,17 +17,17 @@ export default function StoriesRow({ creators, avatars }) {
 
   return (
     <div className="no-scrollbar -mx-4 flex gap-4 overflow-x-auto px-4 pb-1 sm:-mx-6 sm:px-6" data-lenis-prevent>
-      <button type="button" onClick={openCreate} className="flex w-[68px] shrink-0 flex-col items-center gap-1.5">
+      <button type="button" onClick={openCreate} className="flex w-[4.25rem] shrink-0 flex-col items-center gap-1.5">
         <span className="relative">
           {user ? (
             <Avatar name={user.username} src={user.profile_pic_url} size={62} />
           ) : (
-            <span className="flex h-[62px] w-[62px] items-center justify-center rounded-full border-2 border-dashed border-line-strong text-muted">
+            <span className="flex h-[3.875rem] w-[3.875rem] items-center justify-center rounded-full border-2 border-dashed border-line-strong text-muted">
               <Plus size={22} />
             </span>
           )}
           {user && (
-            <span className="absolute -bottom-0.5 -right-0.5 flex h-6 w-6 items-center justify-center rounded-full border-[3px] border-bg bg-ember text-white">
+            <span className="absolute -bottom-0.5 -right-0.5 flex h-6 w-6 items-center justify-center rounded-full border-[0.1875rem] border-bg bg-ember text-white">
               <Plus size={13} strokeWidth={3} />
             </span>
           )}
@@ -45,12 +45,12 @@ export default function StoriesRow({ creators, avatars }) {
             animate={{ opacity: 1, scale: 1 }}
             transition={{ delay: 0.05 + i * 0.05, type: 'spring', stiffness: 400, damping: 22 }}
           >
-            <Link to={to} className="group flex w-[68px] shrink-0 flex-col items-center gap-1.5">
+            <Link to={to} className="group flex w-[4.25rem] shrink-0 flex-col items-center gap-1.5">
               <span className="transition-transform duration-300 group-hover:scale-105">
                 {fresh ? (
                   <Avatar name={c.username} src={avatars[c.id]} size={56} ring />
                 ) : (
-                  <span className="inline-flex rounded-full border-2 border-line-strong p-[3px]">
+                  <span className="inline-flex rounded-full border-2 border-line-strong p-[0.1875rem]">
                     <Avatar name={c.username} src={avatars[c.id]} size={54} />
                   </span>
                 )}

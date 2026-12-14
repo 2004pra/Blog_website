@@ -86,7 +86,7 @@ function Card({ userId, rect, onClose, onOpenFull }) {
       animate={{ opacity: 1, scale: 1, x: 0 }}
       exit={{ opacity: 0, scale: 0.97 }}
       transition={{ type: 'spring', stiffness: 460, damping: 34 }}
-      className={`pf-frame-${style.frame} fixed z-[85] w-[340px] max-w-[calc(100vw-24px)]`}
+      className={`pf-frame-${style.frame} fixed z-[85] w-[21.25rem] max-w-[calc(100vw-1.5rem)]`}
       style={{ left: pos.left, top: pos.top, '--pa': accentHex(style) }}
     >
       <div className="pf-panel overflow-hidden !bg-surface">
@@ -98,8 +98,8 @@ function Card({ userId, rect, onClose, onOpenFull }) {
 
         <div className="relative px-5 pb-5">
           <div className="-mt-10 flex items-end justify-between">
-            <span className="rounded-full block bg-[var(--pa)] p-[3px]">
-              <span className="rounded-full block bg-surface p-[2px]">
+            <span className="rounded-full block bg-[var(--pa)] p-[0.1875rem]">
+              <span className="rounded-full block bg-surface p-[0.125rem]">
                 <span className="rounded-full block">
                   <Avatar name={name} src={data.pic} size={76} />
                 </span>
@@ -115,10 +115,10 @@ function Card({ userId, rect, onClose, onOpenFull }) {
             </div>
           ) : (
             <>
-              <h2 className="mt-3 truncate text-[24px] leading-tight">{name}</h2>
-              <p className="text-[13.5px] text-subtle">@{name.toLowerCase()}</p>
-              {data.bio && <p className="mt-3 text-[14.5px] leading-snug text-soft">“{data.bio}”</p>}
-              <p className="mt-3 text-[13.5px]">
+              <h2 className="mt-3 truncate text-[1.5rem] leading-tight">{name}</h2>
+              <p className="text-[0.8438rem] text-subtle">@{name.toLowerCase()}</p>
+              {data.bio && <p className="mt-3 text-[0.9062rem] leading-snug text-soft">“{data.bio}”</p>}
+              <p className="mt-3 text-[0.8438rem]">
                 <span className="font-semibold text-text">{posts.length}</span>{' '}
                 <span className="text-subtle">{posts.length === 1 ? 'story' : 'stories'}</span>
                 <span className="px-1.5 text-subtle">·</span>
@@ -138,13 +138,13 @@ function Card({ userId, rect, onClose, onOpenFull }) {
 
           {posts.length > 0 && (
             <div className="mt-4 border-t border-line pt-3">
-              <p className="pb-1.5 text-[10px] font-semibold uppercase tracking-[0.24em] text-[var(--pa)]">Latest panels</p>
+              <p className="pb-1.5 text-[0.625rem] font-semibold uppercase tracking-[0.24em] text-[var(--pa)]">Latest panels</p>
               <ul className="space-y-1">
                 {posts.slice(0, 3).map((p, i) => (
-                  <li key={p.id} className="flex items-baseline gap-2.5 text-[14px]">
+                  <li key={p.id} className="flex items-baseline gap-2.5 text-[0.875rem]">
                     <span className="pf-no shrink-0">#{String(posts.length - i).padStart(2, '0')}</span>
                     <span className="min-w-0 flex-1 truncate font-medium text-soft">{p.title}</span>
-                    <span className="shrink-0 text-[12px] text-subtle">{timeAgo(p.created_at)}</span>
+                    <span className="shrink-0 text-[0.75rem] text-subtle">{timeAgo(p.created_at)}</span>
                   </li>
                 ))}
               </ul>
@@ -154,7 +154,7 @@ function Card({ userId, rect, onClose, onOpenFull }) {
           <button
             type="button"
             onClick={onOpenFull}
-            className="mt-4 flex h-10 w-full items-center justify-center gap-1.5 rounded-md border border-line text-[14px] font-semibold text-soft transition-colors hover:border-[var(--pa)] hover:text-[var(--pa)]"
+            className="mt-4 flex h-10 w-full items-center justify-center gap-1.5 rounded-md border border-line text-[0.875rem] font-semibold text-soft transition-colors hover:border-[var(--pa)] hover:text-[var(--pa)]"
           >
             {isOwn ? 'Open your profile' : 'Open full profile'} <ArrowUpRight size={15} />
           </button>

@@ -15,7 +15,7 @@ export function Tag({ children, className = '' }) {
   return (
     <span
       className={cn(
-        'inline-flex items-center rounded-full border px-2.5 py-[3px] text-[11px] font-semibold tracking-wide',
+        'inline-flex items-center rounded-full border px-2.5 py-[0.1875rem] text-[0.6875rem] font-semibold tracking-wide',
         TAG_STYLES[children] || 'border-line-strong bg-elevated text-muted',
         className
       )}
@@ -33,8 +33,8 @@ export function EmptyState({ icon: Icon, title, body, action, className = '' }) 
           <Icon size={22} />
         </span>
       )}
-      <h3 className="text-[18px]">{title}</h3>
-      {body && <p className="mt-1.5 max-w-sm text-[14px] leading-relaxed text-muted">{body}</p>}
+      <h3 className="text-[1.125rem]">{title}</h3>
+      {body && <p className="mt-1.5 max-w-sm text-[0.875rem] leading-relaxed text-muted">{body}</p>}
       {action && <div className="mt-6">{action}</div>}
     </div>
   );
@@ -56,7 +56,7 @@ export function Reveal({ children, delay = 0, y = 14, className = '', as = 'div'
   );
 }
 
-const PAGE_WIDTHS = { narrow: 'max-w-[680px]', medium: 'max-w-[820px]', wide: 'max-w-[1240px]' };
+const PAGE_WIDTHS = { narrow: 'max-w-[42.5rem]', medium: 'max-w-[51.25rem]', wide: 'max-w-[77.5rem]' };
 
 // `wide` pages (video grids) get more room.
 export function Page({ children, className = '', wide = false, size = 'narrow' }) {
@@ -76,7 +76,7 @@ export function Page({ children, className = '', wide = false, size = 'narrow' }
 export function WakeNote() {
   return (
     <div
-      className="mb-4 rounded-xl border border-ember/25 bg-ember/10 px-3.5 py-2.5 text-[13px] text-peach"
+      className="mb-4 rounded-xl border border-ember/25 bg-ember/10 px-3.5 py-2.5 text-[0.8125rem] text-peach"
       role="status"
     >
       Waking the server up — the first load can take a minute.

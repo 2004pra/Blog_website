@@ -19,7 +19,7 @@ export function CommunityTag({ communityId, className = '' }) {
     <Link
       to={`/communities/${community.slug}`}
       onClick={(e) => e.stopPropagation()}
-      className={`inline-flex max-w-full items-center gap-1.5 rounded-full bg-elevated py-0.5 pl-0.5 pr-2.5 text-[12.5px] font-semibold text-soft hover:text-text ${className}`}
+      className={`inline-flex max-w-full items-center gap-1.5 rounded-full bg-elevated py-0.5 pl-0.5 pr-2.5 text-[0.7812rem] font-semibold text-soft hover:text-text ${className}`}
     >
       <Avatar name={community.name} src={community.avatar_url} size={18} />
       <span className="truncate">c/{community.slug}</span>
@@ -47,7 +47,7 @@ export function MobileByline({ communityId, name, avatar, profileLink, createdAt
         )}
       </Link>
       <div className="min-w-0 flex-1 leading-tight">
-        <p className="flex min-w-0 items-center gap-1 text-[13px]">
+        <p className="flex min-w-0 items-center gap-1 text-[0.8125rem]">
           {community ? (
             <Link to={`/communities/${community.slug}`} className="truncate font-semibold">
               c/{community.slug}
@@ -60,7 +60,7 @@ export function MobileByline({ communityId, name, avatar, profileLink, createdAt
           {time}
         </p>
         {community && (
-          <Link to={profileLink} className="mt-0.5 block truncate text-[12px] text-muted">
+          <Link to={profileLink} className="mt-0.5 block truncate text-[0.75rem] text-muted">
             {name}
           </Link>
         )}

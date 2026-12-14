@@ -143,7 +143,7 @@ export default function ImageCropper({ src, shape = 'avatar', busy = false, appl
         {!natural && <span className="absolute inset-0 flex items-center justify-center text-sm text-muted">Loading…</span>}
       </div>
 
-      <div className="mx-auto mt-5 flex max-w-[420px] items-center gap-3 px-2">
+      <div className="mx-auto mt-5 flex max-w-[26.25rem] items-center gap-3 px-2">
         <ImageIcon size={14} className="shrink-0 text-subtle" />
         <input
           type="range"
@@ -167,7 +167,7 @@ export default function ImageCropper({ src, shape = 'avatar', busy = false, appl
             setOffset({ x: 0, y: 0 });
           }}
           disabled={busy}
-          className="flex items-center gap-1.5 rounded-md px-3 py-2 text-[13.5px] font-semibold text-muted transition-colors hover:text-text disabled:opacity-40"
+          className="flex items-center gap-1.5 rounded-md px-3 py-2 text-[0.8438rem] font-semibold text-muted transition-colors hover:text-text disabled:opacity-40"
         >
           <RotateCcw size={14} /> Reset
         </button>
@@ -176,7 +176,7 @@ export default function ImageCropper({ src, shape = 'avatar', busy = false, appl
           type="button"
           onClick={onCancel}
           disabled={busy}
-          className="rounded-md px-4 py-2 text-[14px] font-semibold text-soft transition-colors hover:bg-hover disabled:opacity-40"
+          className="rounded-md px-4 py-2 text-[0.875rem] font-semibold text-soft transition-colors hover:bg-hover disabled:opacity-40"
         >
           Cancel
         </button>
@@ -184,7 +184,7 @@ export default function ImageCropper({ src, shape = 'avatar', busy = false, appl
           type="button"
           onClick={apply}
           disabled={busy || !natural}
-          className="rounded-md border-2 border-text/80 bg-[var(--pa,var(--color-accent))] px-5 py-2 text-[14px] font-semibold text-[#0c0a09] shadow-[3px_3px_0_var(--c-text,#fff)] transition-transform active:translate-x-[2px] active:translate-y-[2px] active:shadow-none disabled:opacity-50"
+          className="rounded-md border-2 border-text/80 bg-[var(--pa,var(--color-accent))] px-5 py-2 text-[0.875rem] font-semibold text-[#0c0a09] shadow-[0.1875rem_3px_0_var(--c-text,#fff)] transition-transform active:translate-x-[0.125rem] active:translate-y-[0.125rem] active:shadow-none disabled:opacity-50"
         >
           {busy ? 'Saving…' : applyLabel}
         </button>

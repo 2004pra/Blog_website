@@ -9,12 +9,12 @@ export function SpoilerChip({ spoiler, className = '' }) {
   return (
     <Link
       to={`${seriesPath(spoiler)}?n=${spoiler.n}`}
-      className={`inline-flex max-w-full items-center gap-2 rounded-sm border border-line bg-elevated py-1 pl-1 pr-2.5 text-[13px] font-semibold text-soft transition-colors hover:border-accent hover:text-text ${className}`}
+      className={`inline-flex max-w-full items-center gap-2 rounded-sm border border-line bg-elevated py-1 pl-1 pr-2.5 text-[0.8125rem] font-semibold text-soft transition-colors hover:border-accent hover:text-text ${className}`}
     >
       {spoiler.image ? (
-        <img src={spoiler.image} alt="" className="h-6 w-[18px] shrink-0 rounded-[2px] object-cover" />
+        <img src={spoiler.image} alt="" className="h-6 w-[1.125rem] shrink-0 rounded-[0.125rem] object-cover" />
       ) : (
-        <span className="h-6 w-[18px] shrink-0 rounded-[2px] bg-line" />
+        <span className="h-6 w-[1.125rem] shrink-0 rounded-[0.125rem] bg-line" />
       )}
       <span className="truncate">{spoiler.title}</span>
       <span className="shrink-0 text-accent">
@@ -28,15 +28,15 @@ export function SpoilerChip({ spoiler, className = '' }) {
 function Notice({ gate, compact = false }) {
   const { spoiler: s, progress, markSeen, reveal } = gate;
   return (
-    <div className={`relative z-10 w-full max-w-[400px] border-2 border-text/80 bg-panel shadow-[5px_5px_0_var(--color-accent)] ${compact ? 'p-3.5' : 'p-4'}`}>
+    <div className={`relative z-10 w-full max-w-[25rem] border-2 border-text/80 bg-panel shadow-[0.3125rem_5px_0_var(--color-accent)] ${compact ? 'p-3.5' : 'p-4'}`}>
       <div className="flex items-start gap-3">
-        {s.image && <img src={s.image} alt="" className="h-[58px] w-[42px] rounded-md shrink-0 object-cover" />}
+        {s.image && <img src={s.image} alt="" className="h-[3.625rem] w-[2.625rem] rounded-md shrink-0 object-cover" />}
         <div className="min-w-0">
-          <p className="flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-[0.24em] text-accent">
+          <p className="flex items-center gap-1.5 text-[0.6875rem] font-semibold uppercase tracking-[0.24em] text-accent">
             <EyeOff size={13} /> Spoiler
           </p>
-          <p className="mt-1 truncate text-[16px] font-semibold leading-tight">{s.title}</p>
-          <p className="text-[13.5px] text-muted">
+          <p className="mt-1 truncate text-[1rem] font-semibold leading-tight">{s.title}</p>
+          <p className="text-[0.8438rem] text-muted">
             About {unitLong(s.type)} {s.n}
             {progress ? ` · you’re on ${unitShort(s.type)} ${progress.n}` : ''}
           </p>
@@ -47,7 +47,7 @@ function Notice({ gate, compact = false }) {
           <button
             type="button"
             onClick={markSeen}
-            className="rounded-sm bg-accent px-3 py-1.5 text-[13.5px] font-semibold text-[#0c0a09] transition-opacity hover:opacity-90"
+            className="rounded-sm bg-accent px-3 py-1.5 text-[0.8438rem] font-semibold text-[#0c0a09] transition-opacity hover:opacity-90"
           >
             I’ve seen {unitShort(s.type)} {s.n}
           </button>
@@ -55,7 +55,7 @@ function Notice({ gate, compact = false }) {
         <button
           type="button"
           onClick={reveal}
-          className="rounded-sm border border-line px-3 py-1.5 text-[13.5px] font-semibold text-soft transition-colors hover:bg-hover hover:text-text"
+          className="rounded-sm border border-line px-3 py-1.5 text-[0.8438rem] font-semibold text-soft transition-colors hover:bg-hover hover:text-text"
         >
           Show anyway
         </button>
@@ -82,7 +82,7 @@ export default function SpoilerGate({ item, children, media = false, poster = ''
 
   return (
     <div className={`relative ${className}`}>
-      <div inert aria-hidden="true" className="pointer-events-none max-h-[240px] select-none overflow-hidden opacity-50 blur-[10px]">
+      <div inert aria-hidden="true" className="pointer-events-none max-h-[15rem] select-none overflow-hidden opacity-50 blur-[0.625rem]">
         {children}
       </div>
       <div className="absolute inset-0 flex items-center justify-center p-2">
@@ -104,8 +104,8 @@ export function SpoilerCover({ item, children }) {
       </span>
       <span className="absolute inset-0 flex flex-col items-center justify-center gap-1 bg-black/40 p-2 text-center text-white">
         <EyeOff size={18} />
-        <span className="text-[10px] font-semibold uppercase tracking-[0.22em]">Spoiler</span>
-        <span className="text-[11px] text-white/80">
+        <span className="text-[0.625rem] font-semibold uppercase tracking-[0.22em]">Spoiler</span>
+        <span className="text-[0.6875rem] text-white/80">
           {unitShort(s.type)} {s.n}
         </span>
       </span>

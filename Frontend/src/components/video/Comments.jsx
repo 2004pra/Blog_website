@@ -31,7 +31,7 @@ export default function Comments({ videoId }) {
       {!isAuthed ? (
         <div className="flex flex-col items-start gap-3 rounded-xl border border-line bg-surface p-5 sm:flex-row sm:items-center">
           <MessageCircle className="text-ember" size={22} />
-          <p className="flex-1 text-[15px] text-muted">Log in to read the conversation and join in.</p>
+          <p className="flex-1 text-[0.9375rem] text-muted">Log in to read the conversation and join in.</p>
           <Button to="/login" size="sm">Log in</Button>
         </div>
       ) : (
@@ -48,7 +48,7 @@ export default function Comments({ videoId }) {
                 rows={1}
                 maxLength={300}
                 placeholder="Add a comment…"
-                className="max-h-40 min-h-[38px] flex-1 resize-none bg-transparent py-2 text-[15px] placeholder:text-subtle focus:outline-none"
+                className="max-h-40 min-h-[2.375rem] flex-1 resize-none bg-transparent py-2 text-[0.9375rem] placeholder:text-subtle focus:outline-none"
                 onInput={(e) => {
                   e.currentTarget.style.height = 'auto';
                   e.currentTarget.style.height = `${e.currentTarget.scrollHeight}px`;
@@ -73,7 +73,7 @@ export default function Comments({ videoId }) {
               ))}
             </div>
           ) : comments.length === 0 ? (
-            <p className="rounded-xl border border-dashed border-line-strong px-5 py-8 text-center text-[15px] text-muted">
+            <p className="rounded-xl border border-dashed border-line-strong px-5 py-8 text-center text-[0.9375rem] text-muted">
               No comments yet. Start the conversation.
             </p>
           ) : (
@@ -91,7 +91,7 @@ export default function Comments({ videoId }) {
                       <Avatar name={c.username} src={c.profile_pic_url} size={36} />
                     </Link>
                     <div className="min-w-0">
-                      <p className="text-[13px]">
+                      <p className="text-[0.8125rem]">
                         <Link
                           to={c.user_id === user.id ? '/profile' : `/users/${c.user_id}`}
                           className="font-semibold hover:underline"
@@ -100,7 +100,7 @@ export default function Comments({ videoId }) {
                         </Link>
                         <span className="text-subtle" title={fullDate(c.created_at)}> · {timeAgo(c.created_at)}</span>
                       </p>
-                      <p className="mt-0.5 whitespace-pre-line text-[15px] leading-relaxed text-soft [overflow-wrap:anywhere]">
+                      <p className="mt-0.5 whitespace-pre-line text-[0.9375rem] leading-relaxed text-soft [overflow-wrap:anywhere]">
                         {c.comment}
                       </p>
                     </div>

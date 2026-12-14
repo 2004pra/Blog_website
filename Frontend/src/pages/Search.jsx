@@ -44,7 +44,7 @@ export default function Search() {
           value={query}
           onChange={(e) => setQuery(e.target.value)}
           placeholder="Search stories, videos and people"
-          className="w-full bg-transparent text-[16px] text-text placeholder:text-subtle focus:outline-none"
+          className="w-full bg-transparent text-[1rem] text-text placeholder:text-subtle focus:outline-none"
           aria-label="Search"
         />
         {query && (

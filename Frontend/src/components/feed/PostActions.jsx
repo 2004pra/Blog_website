@@ -98,7 +98,7 @@ export default function PostActions({ post }) {
                 placeholder="Say something"
                 maxLength={300}
                 aria-label="Write a comment"
-                className="h-10 min-w-0 flex-1 rounded-xl border border-line bg-elevated px-3.5 text-[14px] text-text placeholder:text-subtle focus:border-ember focus:outline-none"
+                className="h-10 min-w-0 flex-1 rounded-xl border border-line bg-elevated px-3.5 text-[0.875rem] text-text placeholder:text-subtle focus:border-ember focus:outline-none"
               />
               <button
                 type="submit"
@@ -111,9 +111,9 @@ export default function PostActions({ post }) {
             </form>
 
             <div className="mt-3 space-y-3">
-              {isLoading && <p className="text-[13px] text-subtle">Loading comments…</p>}
+              {isLoading && <p className="text-[0.8125rem] text-subtle">Loading comments…</p>}
               {!isLoading && comments.length === 0 && (
-                <p className="text-[13px] text-subtle">No comments yet. Be first.</p>
+                <p className="text-[0.8125rem] text-subtle">No comments yet. Be first.</p>
               )}
               {comments.map((c) => (
                 <div key={c.id} className="flex gap-2.5">
@@ -121,7 +121,7 @@ export default function PostActions({ post }) {
                     <Avatar name={c.username} src={c.profile_pic_url} size={30} />
                   </Link>
                   <div className="min-w-0 flex-1">
-                    <p className="text-[13px]">
+                    <p className="text-[0.8125rem]">
                       <Link
                         to={c.user_id === user?.id ? '/profile' : `/users/${c.user_id}`}
                         className="font-semibold hover:underline"
@@ -130,7 +130,7 @@ export default function PostActions({ post }) {
                       </Link>
                       <span className="text-subtle"> · {timeAgo(c.created_at)}</span>
                     </p>
-                    <p className="mt-0.5 text-[14px] leading-relaxed text-soft [overflow-wrap:anywhere]">
+                    <p className="mt-0.5 text-[0.875rem] leading-relaxed text-soft [overflow-wrap:anywhere]">
                       {c.comment}
                     </p>
                   </div>

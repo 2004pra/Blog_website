@@ -62,16 +62,16 @@ function Row({ note, index, onDismiss }) {
       </Link>
 
       <Link to={note.link} className="min-w-0 flex-1">
-        <p className="text-[14.5px] leading-snug">
+        <p className="text-[0.9062rem] leading-snug">
           <span className="font-bold">{note.actor_username}</span>{' '}
           <span className="text-muted">{kind.sentence(note)}</span>
         </p>
         {note.preview && (
-          <p className="mt-0.5 truncate text-[13.5px] text-soft [overflow-wrap:anywhere]">
+          <p className="mt-0.5 truncate text-[0.8438rem] text-soft [overflow-wrap:anywhere]">
             {note.type === 'comment' ? `“${note.preview}”` : note.preview}
           </p>
         )}
-        <p className="mt-1 text-[12px] text-subtle">{timeAgo(note.created_at)}</p>
+        <p className="mt-1 text-[0.75rem] text-subtle">{timeAgo(note.created_at)}</p>
       </Link>
 
       {!note.read && <span className="mt-1.5 h-2 w-2 shrink-0 rounded-full bg-ember" />}
@@ -129,7 +129,7 @@ export default function Notifications() {
       {isLoading ? (
         <div className="space-y-2">
           {[0, 1, 2, 3].map((i) => (
-            <div key={i} className="skeleton h-[72px]" />
+            <div key={i} className="skeleton h-[4.5rem]" />
           ))}
         </div>
       ) : items.length === 0 ? (

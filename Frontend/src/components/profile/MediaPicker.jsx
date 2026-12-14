@@ -80,13 +80,13 @@ function GifGrid({ onPick }) {
           value={text}
           onChange={(e) => setText(e.target.value)}
           placeholder="Search GIFs — try “gojo”, “one piece”, “sleepy”"
-          className="flex-1 bg-transparent text-[15px] placeholder:text-subtle focus:outline-none"
+          className="flex-1 bg-transparent text-[0.9375rem] placeholder:text-subtle focus:outline-none"
         />
       </label>
-      <p className="mb-3 mt-4 text-[11px] font-semibold uppercase tracking-[0.24em] text-subtle">{q ? `Results for “${q}”` : 'Trending'}</p>
+      <p className="mb-3 mt-4 text-[0.6875rem] font-semibold uppercase tracking-[0.24em] text-subtle">{q ? `Results for “${q}”` : 'Trending'}</p>
 
       {isError ? (
-        <p className="py-10 text-center text-[14px] text-muted">{error.message}</p>
+        <p className="py-10 text-center text-[0.875rem] text-muted">{error.message}</p>
       ) : isLoading ? (
         <div className="grid grid-cols-3 gap-2">
           {Array.from({ length: 9 }, (_, i) => (
@@ -94,7 +94,7 @@ function GifGrid({ onPick }) {
           ))}
         </div>
       ) : gifs.length === 0 ? (
-        <p className="py-10 text-center text-[14px] text-muted">No GIFs for that. Try another word.</p>
+        <p className="py-10 text-center text-[0.875rem] text-muted">No GIFs for that. Try another word.</p>
       ) : (
         <>
           <div className="columns-2 gap-2 sm:columns-3 [&>*]:mb-2">
@@ -115,14 +115,14 @@ function GifGrid({ onPick }) {
               type="button"
               onClick={() => fetchNextPage()}
               disabled={isFetchingNextPage}
-              className="mt-2 w-full rounded-md border border-line py-2.5 text-[14px] font-semibold text-soft hover:bg-hover disabled:opacity-50"
+              className="mt-2 w-full rounded-md border border-line py-2.5 text-[0.875rem] font-semibold text-soft hover:bg-hover disabled:opacity-50"
             >
               {isFetchingNextPage ? 'Loading…' : 'More GIFs'}
             </button>
           )}
         </>
       )}
-      <p className="mt-4 text-center text-[11px] tracking-[0.2em] text-subtle">POWERED BY KLIPY</p>
+      <p className="mt-4 text-center text-[0.6875rem] tracking-[0.2em] text-subtle">POWERED BY KLIPY</p>
     </div>
   );
 }
@@ -189,14 +189,14 @@ export default function MediaPicker({ open, shape = 'avatar', accent, onClose, o
     'group flex flex-col rounded-xl items-center gap-3 border-2 border-line bg-bg px-4 py-7 text-center transition-colors hover:border-[var(--pa,var(--color-accent))]';
 
   return (
-    <Modal open={open} onClose={close} title={TITLES[shape][step]} className="sm:!max-w-[660px]">
+    <Modal open={open} onClose={close} title={TITLES[shape][step]} className="sm:!max-w-[41.25rem]">
       {/* The dialog is portalled out of the profile, so it brings the accent along */}
       <div className="p-5" style={accent ? { '--pa': accent } : undefined}>
         {step !== 'choose' && !busy && (
           <button
             type="button"
             onClick={reset}
-            className="-mt-1 mb-3 flex items-center gap-1.5 text-[13px] font-semibold text-muted hover:text-text"
+            className="-mt-1 mb-3 flex items-center gap-1.5 text-[0.8125rem] font-semibold text-muted hover:text-text"
           >
             <ArrowLeft size={14} /> Back
           </button>
@@ -209,16 +209,16 @@ export default function MediaPicker({ open, shape = 'avatar', accent, onClose, o
                 <span className="flex h-14 w-14 items-center justify-center rounded-full bg-[var(--pa,var(--color-accent))]/15 text-[var(--pa,var(--color-accent))]">
                   <Upload size={24} />
                 </span>
-                <span className="text-[16px] font-semibold">Upload image</span>
-                <span className="text-[12.5px] text-muted">JPG, PNG, WebP or GIF · up to {MAX_MB} MB</span>
+                <span className="text-[1rem] font-semibold">Upload image</span>
+                <span className="text-[0.7812rem] text-muted">JPG, PNG, WebP or GIF · up to {MAX_MB} MB</span>
                 <input type="file" accept="image/jpeg,image/png,image/webp,image/gif,image/avif" hidden onChange={pickFile} />
               </label>
               <button type="button" onClick={() => setStep('gif')} className={tile}>
                 <span className="flex h-14 w-14 items-center justify-center rounded-full bg-[var(--pa,var(--color-accent))]/15 text-[var(--pa,var(--color-accent))]">
                   <Sparkles size={24} />
                 </span>
-                <span className="text-[16px] font-semibold">Choose a GIF</span>
-                <span className="text-[12.5px] text-muted">Search anime, moods, anything</span>
+                <span className="text-[1rem] font-semibold">Choose a GIF</span>
+                <span className="text-[0.7812rem] text-muted">Search anime, moods, anything</span>
               </button>
             </div>
             {onRemove && (
@@ -228,7 +228,7 @@ export default function MediaPicker({ open, shape = 'avatar', accent, onClose, o
                   await onRemove();
                   close();
                 }}
-                className="mx-auto mt-5 flex items-center gap-1.5 text-[13px] font-semibold text-muted hover:text-red-400"
+                className="mx-auto mt-5 flex items-center gap-1.5 text-[0.8125rem] font-semibold text-muted hover:text-red-400"
               >
                 <Trash2 size={14} /> Remove current {shape === 'avatar' ? 'photo' : 'cover'}
               </button>

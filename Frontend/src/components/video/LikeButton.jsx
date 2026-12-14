@@ -38,7 +38,7 @@ export default function LikeButton({ videoId, size = 'md', className = '' }) {
       aria-label={liked ? 'Unlike' : 'Like'}
       className={cn(
         'group relative inline-flex items-center gap-1.5 rounded-full font-semibold tabular-nums transition-colors',
-        size === 'lg' ? 'h-11 px-4 text-[15px]' : 'h-9 px-3 text-sm',
+        size === 'lg' ? 'h-11 px-4 text-[0.9375rem]' : 'h-9 px-3 text-sm',
         liked ? 'text-love' : 'text-muted hover:text-love',
         'hover:bg-love/10',
         className
