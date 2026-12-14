@@ -106,4 +106,8 @@ export const api = {
   userProfile: (id) => request(`/users/${id}/profile`, { auth: true }),
   followView: (id) => request(`/follow/view/${id}`, { auth: true }),
   toggleFollow: (id) => request(`/follow/${id}`, { method: 'POST', auth: true }),
+
+  // GIF picker (Klipy, through the API) and keeping a picked GIF
+  searchGifs: (q, page = 1) => request(`/gifs?q=${encodeURIComponent(q)}&page=${page}`, { auth: true }),
+  importMedia: (url) => request('/media/import', { method: 'POST', body: { url }, auth: true }),
 };

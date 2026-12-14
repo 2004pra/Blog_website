@@ -45,7 +45,8 @@ import {
   userProfile,
 } from './routes/profile.js';
 import { followView, toggleFollow } from './routes/follow.js';
-import { serveMedia, uploadMedia } from './lib/media.js';
+import { importMedia, serveMedia, uploadMedia } from './lib/media.js';
+import { searchGifs } from './routes/gifs.js';
 import {
   deleteNotification,
   listNotifications,
@@ -116,6 +117,8 @@ const ROUTES = [
 
   ['GET', '/get-signature', uploadSignature],
   ['PUT', '/media/upload', uploadMedia],
+  ['POST', '/media/import', importMedia],
+  ['GET', '/gifs', searchGifs],
 ];
 
 // Match "/posts/update/:postId" against "/posts/update/abc123".

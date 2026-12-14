@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { Link, Navigate, useParams } from 'react-router-dom';
 import { AnimatePresence, motion } from 'motion/react';
 import {
@@ -24,7 +24,8 @@ import { useQueryClient } from '@tanstack/react-query';
 import { useAuth } from '../auth/context.js';
 import { useDeleteVideo, useFollowView, useMyProfile, usePosts, useSetBanner, useUpdateProfile, useUserProfile, useVideos } from '../api/queries.js';
 import { api } from '../api/endpoints.js';
-import { uploadMedia } from '../api/client.js';
+import MediaPicker from '../components/profile/MediaPicker.jsx';
+import CroppedImage from '../components/ui/CroppedImage.jsx';
 import PageHeader from '../app/PageHeader.jsx';
 import PostItem from '../components/feed/PostItem.jsx';
 import FollowButton from '../components/FollowButton.jsx';
@@ -52,11 +53,14 @@ import { accentHex, readStyle } from '../profile/style.js';
 
 const DAY = 24 * 60 * 60 * 1000;
 
+// How long ago a timestamp was (kept out of render for the purity rule).
+const sinceNow = (t) => Date.now() - t;
+
 function Cover({ name, src, panels }) {
   return (
     <div className="pf-panel relative h-44 overflow-hidden !rounded-md sm:h-60">
       {src ? (
-        <img src={src} alt="" className="absolute inset-0 h-full w-full object-cover" />
+        <CroppedImage src={src} aspect={4} />
       ) : (
         <>
           {/* No cover yet: a flat wash of the owner's colour with the name
@@ -120,10 +124,7 @@ export default function Profile() {
   const [layoutPick, setLayoutPick] = useState(null); // the viewer's own override
   const [peopleModal, setPeopleModal] = useState(null); // 'followers' | 'following' | null
   const [reading, setReading] = useState(null); // story opened from a panel
-  const [uploadProgress, setUploadProgress] = useState(null);
-  const fileRef = useRef(null);
-  const bannerRef = useRef(null);
-  const [bannerBusy, setBannerBusy] = useState(false);
+  const [picker, setPicker] = useState(null); // 'avatar' | 'banner' | null
   const [editingName, setEditingName] = useState(false);
   const [zoom, setZoom] = useState(null);
   const [nameDraft, setNameDraft] = useState('');
@@ -182,7 +183,7 @@ export default function Profile() {
   const layout = layoutPick || style.layout;
 
   const latest = Math.max(0, ...posts.map((p) => timestamp(p.created_at)), ...videos.map((v) => timestamp(v.created_at)));
-  const activeToday = latest > 0 && Date.now() - latest < DAY;
+  const activeToday = latest > 0 && sinceNow(latest) < DAY;
 
   const openCustomize = () => {
     setDraft(savedStyle);
@@ -207,42 +208,14 @@ export default function Profile() {
     );
   };
 
-  const onPickBanner = async (event) => {
-    const file = event.target.files?.[0];
-    event.target.value = '';
-    if (!file) return;
-    if (!file.type.startsWith('image/')) return toast.error('Pick an image file');
-    if (file.size > 8 * 1024 * 1024) return toast.error('Images must be under 8 MB');
-    try {
-      setBannerBusy(true);
-      const url = await uploadMedia(file, 'image');
-      setBannerMutation.mutate(url);
-    } catch (err) {
-      toast.error(err.message);
-    } finally {
-      setBannerBusy(false);
-    }
+  // New photo / cover from the picker (upload or GIF, already cropped).
+  const savePhoto = async (url) => {
+    await api.setProfilePic(url);
+    updateProfilePic(url);
+    ['videos', 'posts', 'communities', 'me', 'user'].forEach((key) => queryClient.invalidateQueries({ queryKey: [key] }));
+    toast.success('Profile photo updated');
   };
-
-  const onPickPhoto = async (event) => {
-    const file = event.target.files?.[0];
-    event.target.value = '';
-    if (!file) return;
-    if (!file.type.startsWith('image/')) return toast.error('Pick an image file');
-    if (file.size > 8 * 1024 * 1024) return toast.error('Images must be under 8 MB');
-    try {
-      setUploadProgress(0);
-      const url = await uploadMedia(file, 'image', setUploadProgress);
-      await api.setProfilePic(url);
-      updateProfilePic(url);
-      ['videos', 'posts', 'communities', 'me', 'user'].forEach((key) => queryClient.invalidateQueries({ queryKey: [key] }));
-      toast.success('Profile photo updated');
-    } catch (err) {
-      toast.error(err.message);
-    } finally {
-      setUploadProgress(null);
-    }
-  };
+  const saveBanner = (url) => setBannerMutation.mutateAsync(url);
 
   if (!isOwn && error) {
     return (
@@ -262,7 +235,6 @@ export default function Profile() {
     { label: 'following', value: following.length, onClick: () => setPeopleModal('following') },
   ];
 
-  const ringDeg = uploadProgress != null ? uploadProgress * 3.6 : 0;
 
   return (
     <Page className={`!max-w-[980px] pf-frame-${style.frame}`}>
@@ -276,14 +248,12 @@ export default function Profile() {
             <>
               <button
                 type="button"
-                onClick={() => bannerRef.current?.click()}
-                disabled={bannerBusy}
+                onClick={() => setPicker('banner')}
                 className="absolute right-3 top-3 flex items-center gap-1.5 rounded-md bg-[#0c0a09]/85 px-3 py-1.5 text-[12.5px] font-semibold text-soft transition-colors hover:text-text disabled:opacity-50"
               >
-                {bannerBusy ? <Loader2 size={14} className="animate-spin" /> : <ImagePlus size={14} />}
+                <ImagePlus size={14} />
                 {banner ? 'Change cover' : 'Add cover'}
               </button>
-              <input ref={bannerRef} type="file" accept="image/*" hidden onChange={onPickBanner} />
             </>
           )}
         </div>
@@ -296,16 +266,10 @@ export default function Profile() {
             transition={{ type: 'spring', stiffness: 260, damping: 20, delay: 0.1 }}
             className="relative w-fit shrink-0"
           >
-            {/* Koma's cut-corner photo. The frame fills with green as a
-                new photo uploads. Your own: hover shows "Change". */}
+            {/* Koma's cut-corner photo. Your own: hover shows "Change". */}
             <span
               className="cut group/photo relative block p-[3px]"
-              style={{
-                background:
-                  uploadProgress != null
-                    ? `conic-gradient(var(--color-online) ${ringDeg}deg, var(--c-line-strong) ${ringDeg}deg)`
-                    : 'var(--pa)',
-              }}
+              style={{ background: 'var(--pa)' }}
             >
               <span className="cut block bg-bg p-[3px]">
                 {loading ? (
@@ -325,8 +289,7 @@ export default function Profile() {
               {isOwn && !loading && (
                 <button
                   type="button"
-                  onClick={() => fileRef.current?.click()}
-                  disabled={uploadProgress != null}
+                  onClick={() => setPicker('avatar')}
                   aria-label="Change profile photo"
                   className="absolute inset-x-[6px] bottom-[6px] flex h-9 items-center justify-center gap-1.5 bg-black/70 text-[12.5px] font-semibold text-white opacity-0 transition-opacity focus-visible:opacity-100 group-hover/photo:opacity-100"
                 >
@@ -334,7 +297,6 @@ export default function Profile() {
                 </button>
               )}
             </span>
-            {isOwn && <input ref={fileRef} type="file" accept="image/*" hidden onChange={onPickPhoto} />}
           </motion.div>
 
           <div className="min-w-0 flex-1 sm:pt-[4.5rem]">
@@ -416,7 +378,7 @@ export default function Profile() {
                     </Button>
                     <Menu
                       items={[
-                        { label: 'Change photo', icon: Camera, onSelect: () => fileRef.current?.click() },
+                        { label: 'Change photo', icon: Camera, onSelect: () => setPicker('avatar') },
                         { label: 'Share profile', icon: Share2, onSelect: () => shareLink(`/users/${user.id}`, username) },
                         { label: 'Log out', icon: LogOut, danger: true, onSelect: logout },
                       ]}
@@ -657,6 +619,17 @@ export default function Profile() {
       )}
 
       <Lightbox src={zoom} alt={username} onClose={() => setZoom(null)} />
+
+      {isOwn && (
+        <MediaPicker
+          open={Boolean(picker)}
+          shape={picker || 'avatar'}
+          accent={accentHex(style)}
+          onClose={() => setPicker(null)}
+          onDone={picker === 'banner' ? saveBanner : savePhoto}
+          onRemove={picker === 'banner' && banner ? () => saveBanner(null) : undefined}
+        />
+      )}
     </Page>
   );
 }

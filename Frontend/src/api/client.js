@@ -152,8 +152,10 @@ function put(body, query, onProgress) {
 
 // kind: 'image' | 'video' | 'raw' (PDF). Resolves to the file's URL.
 // `onProgress` gets 0–100.
-export async function uploadMedia(file, kind, onProgress) {
-  const body = kind === 'image' ? await shrinkImage(file) : file;
+// `keep` sends a photo exactly as it is (animated GIF / WebP would lose
+// their animation going through the canvas).
+export async function uploadMedia(file, kind, onProgress, { keep = false } = {}) {
+  const body = kind === 'image' && !keep ? await shrinkImage(file) : file;
   const { url, key } = await put(body, `kind=${kind}`, onProgress);
   if (kind === 'video') {
     const poster = await posterFrame(file);

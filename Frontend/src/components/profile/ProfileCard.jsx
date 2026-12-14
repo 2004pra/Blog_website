@@ -1,3 +1,4 @@
+import CroppedImage from '../ui/CroppedImage.jsx';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { AnimatePresence, motion } from 'motion/react';
@@ -91,7 +92,7 @@ function Card({ userId, rect, onClose, onOpenFull }) {
       <div className="pf-panel overflow-hidden !bg-surface">
         {/* Cover strip */}
         <div className="relative h-24 bg-[var(--pa)]/20">
-          {data.banner && <img src={data.banner} alt="" className="absolute inset-0 h-full w-full object-cover" />}
+          {data.banner && <CroppedImage src={data.banner} aspect={4} />}
           <span className="absolute inset-y-0 left-0 w-1.5 bg-[var(--pa)]" />
         </div>
 
