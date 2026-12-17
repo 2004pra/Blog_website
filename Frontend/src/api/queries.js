@@ -715,3 +715,51 @@ export function useRemoveProgress() {
     onSettled: () => queryClient.invalidateQueries({ queryKey: ['progress'] }),
   });
 }
+
+/* ── Stories (works and chapters) ────────────────────────────── */
+
+export function useWorks(filter = {}) {
+  return useQuery({
+    queryKey: ['works', filter],
+    queryFn: () => api.works(filter),
+    staleTime: MINUTE,
+  });
+}
+
+export function useWork(id) {
+  return useQuery({
+    queryKey: ['work', id],
+    queryFn: () => api.work(id),
+    enabled: Boolean(id),
+    staleTime: MINUTE,
+  });
+}
+
+export function useChapter(id) {
+  return useQuery({
+    queryKey: ['chapter', id],
+    queryFn: () => api.chapter(id),
+    enabled: Boolean(id),
+    staleTime: MINUTE,
+  });
+}
+
+// Anything that changes a story refreshes every story read.
+function useStoryMutation(fn, success) {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: fn,
+    onSuccess: (data, vars) => {
+      ['works', 'work', 'chapter'].forEach((key) => queryClient.invalidateQueries({ queryKey: [key] }));
+      success?.(data, vars);
+    },
+    onError: (error) => toast.error(error.message),
+  });
+}
+
+export const useCreateWork = () => useStoryMutation((body) => api.createWork(body));
+export const useUpdateWork = () => useStoryMutation(({ id, patch }) => api.updateWork(id, patch));
+export const useDeleteWork = () => useStoryMutation((id) => api.deleteWork(id));
+export const useContinueChapter = () => useStoryMutation(({ id, body }) => api.continueChapter(id, body));
+export const useUpdateChapter = () => useStoryMutation(({ id, body }) => api.updateChapter(id, body));
+export const useDeleteChapter = () => useStoryMutation((id) => api.deleteChapter(id));

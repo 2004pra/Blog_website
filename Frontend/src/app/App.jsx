@@ -22,6 +22,10 @@ const AuthPage = lazy(() => import('../pages/AuthPage.jsx'));
 const About = lazy(() => import('../pages/About.jsx'));
 const Terms = lazy(() => import('../pages/Terms.jsx'));
 const NotFound = lazy(() => import('../pages/NotFound.jsx'));
+const Library = lazy(() => import('../pages/Library.jsx'));
+const Story = lazy(() => import('../pages/Story.jsx'));
+const Read = lazy(() => import('../pages/Read.jsx'));
+const StoryEditor = lazy(() => import('../pages/StoryEditor.jsx'));
 
 // Jump to the top whenever the page changes
 function ScrollToTop() {
@@ -51,6 +55,8 @@ const PAGES = [
   () => import('../pages/Profile.jsx'),
   () => import('../pages/Notifications.jsx'),
   () => import('../pages/About.jsx'),
+  () => import('../pages/Library.jsx'),
+  () => import('../pages/Read.jsx'),
 ];
 function usePrefetchPages() {
   useEffect(() => {
@@ -100,6 +106,13 @@ export default function App() {
             <Route path="/create-post" element={<RequireAuth><PostEditor /></RequireAuth>} />
             <Route path="/edit-post/:postId" element={<RequireAuth><PostEditor /></RequireAuth>} />
             <Route path="/upload-video" element={<RequireAuth><UploadVideo /></RequireAuth>} />
+            <Route path="/library" element={<Library />} />
+            <Route path="/story/:workId" element={<Story />} />
+            <Route path="/read/:chapterId" element={<Read />} />
+            <Route path="/read/:chapterId/continue" element={<RequireAuth><StoryEditor mode="continue" /></RequireAuth>} />
+            <Route path="/read/:chapterId/edit" element={<RequireAuth><StoryEditor mode="edit" /></RequireAuth>} />
+            <Route path="/create" element={<RequireAuth><StoryEditor /></RequireAuth>} />
+            <Route path="/create/:format" element={<RequireAuth><StoryEditor /></RequireAuth>} />
             <Route path="*" element={<NotFound />} />
           </Route>
         </Routes>

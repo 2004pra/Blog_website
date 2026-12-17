@@ -15,16 +15,16 @@ import { timeAgo } from '../../lib/format.js';
 // Likes and comments for a story. Videos keep their own LikeButton and
 // Comments components; this is the post-shaped equivalent, built on the
 // generalised /likes/:type/:id and /comments/:type/:id routes.
-export default function PostActions({ post }) {
+export default function PostActions({ post, type = 'post' }) {
   const { isAuthed, user } = useAuth();
   const navigate = useNavigate();
   const [open, setOpen] = useState(false);
   const [draft, setDraft] = useState('');
 
-  const { count, liked } = useReaction('post', post.id);
-  const toggle = useToggleReaction('post', post.id);
-  const { data: comments = [], isLoading } = useTargetComments('post', post.id, { enabled: open });
-  const addComment = useAddTargetComment('post', post.id);
+  const { count, liked } = useReaction(type, post.id);
+  const toggle = useToggleReaction(type, post.id);
+  const { data: comments = [], isLoading } = useTargetComments(type, post.id, { enabled: open });
+  const addComment = useAddTargetComment(type, post.id);
 
   // The server already sends counts with the feed, so show those until the
   // per-post queries have answered.

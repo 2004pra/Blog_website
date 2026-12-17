@@ -49,6 +49,17 @@ import { serveMedia, uploadMedia } from './lib/media.js';
 import { searchGifs } from './routes/gifs.js';
 import { myProgress, removeProgress, saveProgress, userProgress } from './routes/progress.js';
 import {
+  continueChapter,
+  createWork,
+  deleteChapter,
+  deleteWork,
+  getChapter,
+  getWork,
+  listWorks,
+  updateChapter,
+  updateWork,
+} from './routes/works.js';
+import {
   deleteNotification,
   listNotifications,
   markNotificationsRead,
@@ -127,6 +138,18 @@ const ROUTES = [
   ['PUT', '/progress', saveProgress],
   ['DELETE', '/progress/:type/:malId', removeProgress],
   ['GET', '/users/:userId/progress', userProgress],
+
+  // Stories anyone can continue (PIVOT.md). A work is the story; chapters
+  // hang off each other, and every extra child of a chapter is a new branch.
+  ['GET', '/works', listWorks],
+  ['POST', '/works', createWork],
+  ['GET', '/works/:workId', getWork],
+  ['PATCH', '/works/:workId', updateWork],
+  ['DELETE', '/works/:workId', deleteWork],
+  ['GET', '/chapters/:chapterId', getChapter],
+  ['PUT', '/chapters/:chapterId', updateChapter],
+  ['DELETE', '/chapters/:chapterId', deleteChapter],
+  ['POST', '/chapters/:chapterId/continue', continueChapter],
 ];
 
 // Match "/posts/update/:postId" against "/posts/update/abc123".

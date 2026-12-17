@@ -37,7 +37,7 @@ export default function Footer() {
         <div>
           <Logo size={24} withWord />
           <p className="mt-4 max-w-[32ch] leading-relaxed text-muted">
-            Stories and video blogs, in the order they were posted.
+            Books, comics and stories anyone can continue.
           </p>
         </div>
 

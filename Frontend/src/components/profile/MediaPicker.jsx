@@ -52,7 +52,7 @@ async function cropStill(file, crop, [W, H]) {
   return new File([blob], 'photo.webp', { type: blob.type });
 }
 
-function GifGrid({ onPick }) {
+export function GifGrid({ onPick }) {
   const [text, setText] = useState('');
   const [q, setQ] = useState('');
 

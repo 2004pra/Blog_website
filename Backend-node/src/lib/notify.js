@@ -68,6 +68,7 @@ export async function notify(db, rows, { dedupeUnread = false } = {}) {
 // reaction to one lands on the profile that holds it.
 export function linkFor(targetType, targetId, communitySlug) {
   if (targetType === 'video') return `/watch/${targetId}`;
+  if (targetType === 'chapter') return `/read/${targetId}`;
   if (communitySlug) return `/communities/${communitySlug}`;
   return '/profile';
 }

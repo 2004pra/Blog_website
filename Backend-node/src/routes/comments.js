@@ -3,7 +3,7 @@ import { requireAuth } from '../lib/auth.js';
 import { bad, forbidden, notFound, readJson } from '../lib/respond.js';
 import { linkFor, notify, trim } from '../lib/notify.js';
 
-const TYPES = { post: 'posts', video: 'videos' };
+const TYPES = { post: 'posts', video: 'videos', chapter: 'chapters' };
 const MAX_LENGTH = 300;
 
 async function resolveTarget(db, type, id) {

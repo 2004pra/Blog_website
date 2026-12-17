@@ -1,5 +1,5 @@
 // Every backend endpoint the app uses, in one list. Paths match the Flask routes exactly.
-import { request } from './client.js';
+import { MEDIA_API_URL, request } from './client.js';
 
 export const api = {
   // Auth
@@ -112,10 +112,28 @@ export const api = {
   toggleFollow: (id) => request(`/follow/${id}`, { method: 'POST', auth: true }),
 
   // GIF picker (Klipy, through the API)
-  searchGifs: (q, page = 1) => request(`/gifs?q=${encodeURIComponent(q)}&page=${page}`, { auth: true }),
+  searchGifs: (q, page = 1) =>
+    request(`/gifs?q=${encodeURIComponent(q)}&page=${page}`, { auth: true, base: MEDIA_API_URL }),
   // How far you are in a series (spoiler gates, profile shelf)
   myProgress: () => request('/progress', { auth: true }),
   userProgress: (id) => request(`/users/${id}/progress`, { auth: true }),
   saveProgress: (row) => request('/progress', { method: 'PUT', body: row, auth: true }),
   removeProgress: (type, malId) => request(`/progress/${type}/${malId}`, { method: 'DELETE', auth: true }),
+
+  // Stories anyone can continue: a work, and chapters that branch
+  works: ({ format, sort, user } = {}) => {
+    const q = new URLSearchParams();
+    if (format) q.set('format', format);
+    if (sort) q.set('sort', sort);
+    if (user) q.set('user', user);
+    return request(`/works?${q}`, { authOptional: true });
+  },
+  work: (id) => request(`/works/${id}`, { authOptional: true }),
+  createWork: (body) => request('/works', { method: 'POST', body, auth: true }),
+  updateWork: (id, patch) => request(`/works/${id}`, { method: 'PATCH', body: patch, auth: true }),
+  deleteWork: (id) => request(`/works/${id}`, { method: 'DELETE', auth: true }),
+  chapter: (id) => request(`/chapters/${id}`, { authOptional: true }),
+  continueChapter: (id, body) => request(`/chapters/${id}/continue`, { method: 'POST', body, auth: true }),
+  updateChapter: (id, body) => request(`/chapters/${id}`, { method: 'PUT', body, auth: true }),
+  deleteChapter: (id) => request(`/chapters/${id}`, { method: 'DELETE', auth: true }),
 };

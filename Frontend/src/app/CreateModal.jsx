@@ -1,13 +1,20 @@
 import { useNavigate } from 'react-router-dom';
 import { motion } from 'motion/react';
-import { ArrowUpRight, Clapperboard, PenLine } from 'lucide-react';
+import { ArrowUpRight, BookOpen, Clapperboard, PenLine } from 'lucide-react';
 import Modal from '../components/ui/Modal.jsx';
 
 const OPTIONS = [
   {
+    to: '/create',
+    icon: BookOpen,
+    title: 'Start a story',
+    body: 'A book, comic, webtoon or panel comic — yours alone, or open for anyone to continue.',
+    tint: 'bg-accent text-on-accent',
+  },
+  {
     to: '/create-post',
     icon: PenLine,
-    title: 'Write a story',
+    title: 'Quick post',
     body: 'Share a thought, an idea or a long read.',
     tint: 'bg-ember text-white',
   },

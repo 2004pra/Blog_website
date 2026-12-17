@@ -1,7 +1,7 @@
 import { useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { motion } from 'motion/react';
-import { Bell, CheckCheck, Heart, MessageCircle, Users, X } from 'lucide-react';
+import { Bell, CheckCheck, GitBranch, Heart, MessageCircle, Users, X } from 'lucide-react';
 import {
   useDeleteNotification,
   useMarkNotificationsRead,
@@ -19,12 +19,17 @@ const KINDS = {
   like: {
     icon: Heart,
     className: 'bg-love/12 text-love',
-    sentence: (n) => `liked your ${n.target_type === 'video' ? 'video' : 'story'}`,
+    sentence: (n) => `liked your ${n.target_type === 'video' ? 'video' : n.target_type === 'chapter' ? 'chapter' : 'story'}`,
   },
   comment: {
     icon: MessageCircle,
     className: 'bg-brand/15 text-[#9cc5ff]',
-    sentence: (n) => `commented on your ${n.target_type === 'video' ? 'video' : 'story'}`,
+    sentence: (n) => `commented on your ${n.target_type === 'video' ? 'video' : n.target_type === 'chapter' ? 'chapter' : 'story'}`,
+  },
+  continue: {
+    icon: GitBranch,
+    className: 'bg-accent/12 text-accent',
+    sentence: (n) => `continued your chapter in ${n.context || 'a story'}`,
   },
   community_post: {
     icon: Users,

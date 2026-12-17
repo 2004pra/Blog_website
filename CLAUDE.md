@@ -1,6 +1,6 @@
 # Koma — project notes for Claude
 
-Social app: written stories + video blogs, likes/comments (videos only), follows.
+Stories anyone can continue (pivot in progress, see `PIVOT.md`): books, comics, webtoons, panel comics and picture books, read like real books; open stories branch at any chapter. The older social side (posts, video blogs, communities, follows) still runs.
 Live: https://koma-7.vercel.app (Vercel, auto-deploys on push to `main`) · API: https://koma-api.prashant37364.workers.dev (Cloudflare Worker in `Backend-node/`, Google Sign-In or email + password, ~1.3s per DB request). `Backend/` (Flask, Render) is kept for learning only.
 
 ## Working rules
@@ -21,6 +21,7 @@ React 19 + Vite, Tailwind CSS v4 (tokens in `src/index.css`), Motion (`motion/re
 - `api/queries.js` — all data hooks (`usePosts`, `useVideos`, `useToggleLike`, `useMyProfile`…). Components never call `fetch` directly.
 - `auth/` — `AuthProvider` (localStorage keys `authToken`, `user`, `profilePicUrl`; session JWT from the Worker lasts 7 days) and `useAuth()`
 - `app/` — `App.jsx` routes, `AppShell` layout (`Rail` icon sidebar, `SidePanel` trending, `TabBar` mobile, `PageHeader`, `CreateModal`)
+- Stories: `pages/Library.jsx` (`/library`), `Story.jsx` (`/story/:workId`, branch tree), `Read.jsx` (`/read/:chapterId`, book reader), `StoryEditor.jsx` (`/create`, `/create/:format`, `/read/:id/continue`, `/read/:id/edit`); `components/story/` (`Book` page-flip, `Faces` covers/end page, `TextEditor` Tiptap, `PageUploader`, `PanelComposer`/`PanelPage`, `StoryText` renders Tiptap JSON); `lib/story.js` formats, fonts, layouts. Worker: `routes/works.js`.
 - `pages/` — Landing (logged-out `/`), Home (`/`, `/explore`), Videos, Watch (`/watch/:id`), Profile (`/profile`, `/users/:id`), PostEditor (create + edit), UploadVideo, AuthPage, Search, About, Terms, NotFound
 - `components/ui/` — Button, Avatar, Menu, Modal, Logo, `bits.jsx` (Page, Reveal, Tag, EmptyState, WakeNote)
 - `components/feed/`, `components/video/` — feed items, VideoPlayer, LikeButton, Comments, VideoCard

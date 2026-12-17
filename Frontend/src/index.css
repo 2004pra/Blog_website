@@ -717,3 +717,78 @@
     animation-iteration-count: 1 !important;
   }
 }
+
+/* ── Books: paper, type and the editor ─────────────────────────────
+   Pages are warm paper with dark ink whatever the app theme, like a real
+   book lying on a dark desk. Flat colours only. */
+@layer components {
+  .book-page {
+    background: #f5efe3;
+    overflow: hidden;
+    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.25), 0 12px 30px -12px rgba(0, 0, 0, 0.65);
+  }
+  .paper-face,
+  .paper {
+    background: #f5efe3;
+    color: #2b2622;
+  }
+
+  .story-text {
+    line-height: 1.7;
+    overflow-wrap: break-word;
+  }
+  .story-text p { margin: 0 0 0.9em; }
+  .story-text h2,
+  .story-text h3 {
+    font-family: inherit;
+    font-weight: 600;
+    line-height: 1.25;
+    margin: 1.1em 0 0.55em;
+    break-after: avoid;
+  }
+  .story-text h2 { font-size: 1.45em; }
+  .story-text h3 { font-size: 1.2em; }
+  .story-text blockquote {
+    margin: 1em 0;
+    padding-left: 1em;
+    border-left: 3px solid #c9b79c;
+    color: #5a4d40;
+    font-style: italic;
+  }
+  .story-text img {
+    display: block;
+    max-width: 100%;
+    margin: 1em auto;
+    border-radius: 0.25rem;
+  }
+  .story-break,
+  .story-text hr {
+    margin: 1.3em 0;
+    border: 0;
+    text-align: center;
+    letter-spacing: 0.6em;
+    color: #a08c74;
+  }
+  .story-text hr::after { content: '⁂'; }
+
+  /* In the book, a picture never splits across pages and stays smaller
+     than one page. */
+  .book-text { color: #2b2622; }
+  .book-text p,
+  .book-text blockquote { orphans: 2; widows: 2; }
+  .book-text img {
+    width: auto;
+    max-height: calc(var(--page-h) * 0.62);
+    break-inside: avoid;
+  }
+
+  .story-editor { min-height: 20rem; font-size: 1.125rem; }
+  .story-editor p.is-editor-empty:first-child::before {
+    content: attr(data-placeholder);
+    float: left;
+    height: 0;
+    color: #a99a88;
+    pointer-events: none;
+  }
+  .story-editor .ProseMirror-selectednode { outline: 3px solid var(--color-accent); outline-offset: 2px; }
+}

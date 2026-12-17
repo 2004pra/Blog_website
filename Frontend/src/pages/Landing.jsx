@@ -121,27 +121,27 @@ export default function Landing() {
           <Reveal className="pointer-events-auto max-w-[32.5rem] pb-10">
             <p className="flex items-center gap-4 text-[0.6875rem] font-semibold uppercase tracking-[0.24em] text-accent">
               <span className="h-px w-10 bg-accent" />
-              No algorithm. Just people.
+              Stories that don’t have to end
             </p>
 
             <h1 className="mt-7 text-[clamp(3.25rem,6.6vw,6rem)] leading-[0.98] tracking-[-0.02em] text-[#f3e9df]">
-              Create.
+              Start a story.
               <br />
-              Express.
+              Let anyone
               <br />
-              <span className="text-accent">Connect.</span>
+              <span className="text-accent">continue it.</span>
             </h1>
 
             <p className="mt-7 max-w-[34ch] text-[1.0625rem] leading-[1.55] text-soft">
-              Write it. Film it. Post it. The people who follow you see it, in the order you
-              posted it.
+              Write a book, upload a comic, build one from pictures and GIFs. Keep it yours — or
+              leave it open and watch it grow endings you never planned.
             </p>
 
             <Link
-              to="/explore"
+              to="/library"
               className="group mt-9 inline-flex h-12 items-center gap-2.5 rounded-full bg-accent px-7 text-[0.9375rem] font-medium text-on-accent shadow-[0_12px_40px_-0.75rem_var(--c-glow)] transition-colors duration-200 hover:bg-accent-hi"
             >
-              See what people posted
+              Open the library
               <ArrowUpRight
                 size={17}
                 className="transition-transform duration-200 group-hover:-translate-y-0.5 group-hover:translate-x-0.5"
@@ -149,7 +149,7 @@ export default function Landing() {
             </Link>
 
             <nav className="mt-6 flex items-center gap-3 text-[0.75rem] tracking-[0.06em] text-subtle">
-              <Link to="/explore" className="transition-colors hover:text-accent">Stories</Link>
+              <Link to="/library" className="transition-colors hover:text-accent">Library</Link>
               <span aria-hidden="true">·</span>
               <Link to="/videos" className="transition-colors hover:text-accent">Videos</Link>
               <span aria-hidden="true">·</span>
@@ -180,9 +180,12 @@ export default function Landing() {
           file="pose-kneel"
           alt="Figure study, dropping to one knee and drawing a sword"
           side="right"
-          title="Write it down."
+          title="Start a story."
         >
-          <p className={BODY}>Two lines or two thousand words. Edit it whenever you want.</p>
+          <p className={BODY}>
+            A book with a real cover and pages that turn. A comic or webtoon from pages you drew
+            anywhere. Or panels built from pictures and GIFs — no drawing needed.
+          </p>
           <TryIt />
           {topStory && (
             <Link to="/explore" className="group mt-10 block text-[0.8125rem] text-subtle">
@@ -218,7 +221,8 @@ export default function Landing() {
           title="Find your people."
         >
           <p className={BODY}>
-            Follow someone and you see everything they post. Nothing hidden, nothing pushed.
+            Leave a story open and anyone can continue it from any chapter. Every new path is a
+            new ending — and you can read them all.
           </p>
           <ul className="mt-8 space-y-3 text-[0.9375rem] text-soft">
             {PROMISES.map((line) => (

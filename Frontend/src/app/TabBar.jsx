@@ -1,5 +1,5 @@
 import { NavLink } from 'react-router-dom';
-import { Bell, Home, LogIn, Plus, Search, Users } from 'lucide-react';
+import { Bell, BookOpen, Home, LogIn, Plus, Search } from 'lucide-react';
 import Avatar from '../components/ui/Avatar.jsx';
 import { useAuth } from '../auth/context.js';
 import { useUnreadCount } from '../api/queries.js';
@@ -44,7 +44,7 @@ export default function TabBar() {
       className="fixed inset-x-0 bottom-0 z-40 flex h-[calc(3.625rem+env(safe-area-inset-bottom))] items-stretch border-t border-line bg-panel pb-[env(safe-area-inset-bottom)] md:hidden"
     >
       {tab(isAuthed ? '/' : '/explore', 'Home', Home, { end: true })}
-      {tab('/communities', 'Communities', Users)}
+      {tab('/library', 'Library', BookOpen)}
       <button
         type="button"
         onClick={openCreate}

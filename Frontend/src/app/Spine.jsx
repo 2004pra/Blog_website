@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link, NavLink, useLocation, useSearchParams } from 'react-router-dom';
-import { Bell, Clapperboard, Feather, Home, LogOut, Moon, Plus, Search, Sun, User, Users } from 'lucide-react';
+import { Bell, BookOpen, Clapperboard, Home, LogOut, Moon, Plus, Search, Sun, User, Users } from 'lucide-react';
 import { useAuth } from '../auth/context.js';
 import { useUnreadCount } from '../api/queries.js';
 import { useCreate } from './createContext.js';
@@ -147,7 +147,7 @@ export default function Spine() {
 
   const chapters = [
     { n: '01', to: feed, label: 'Home', icon: Home, active: onFeed && !t },
-    { n: '02', to: `${feed}?t=post`, label: 'Stories', icon: Feather, active: onFeed && t === 'post' },
+    { n: '02', to: '/library', label: 'Library', icon: BookOpen, active: ['/library', '/story/', '/read/', '/create'].some((p) => pathname.startsWith(p)) },
     { n: '03', to: '/videos', label: 'Videos', icon: Clapperboard, active: pathname === '/videos' || pathname.startsWith('/watch/') },
     { n: '04', to: '/communities', label: 'Communities', icon: Users, active: pathname.startsWith('/communities') },
     ...(isAuthed
